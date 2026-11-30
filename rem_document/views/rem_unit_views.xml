@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Add Documents Smart Button to rem.unit -->
+    <record id="view_rem_unit_form_inherit_document" model="ir.ui.view">
+        <field name="name">rem.unit.form.inherit.document</field>
+        <field name="model">rem.unit</field>
+        <field name="inherit_id" ref="rem_base.view_rem_unit_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_documents" type="object" class="oe_stat_button" icon="article">
+                    <field name="rem_document_count" widget="statinfo" string="Documents"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Add Documents Smart Button to rem.building -->
+    <record id="view_rem_building_form_inherit_document" model="ir.ui.view">
+        <field name="name">rem.building.form.inherit.document</field>
+        <field name="model">rem.building</field>
+        <field name="inherit_id" ref="rem_base.view_rem_building_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_documents" type="object" class="oe_stat_button" icon="article">
+                    <field name="rem_document_count" widget="statinfo" string="Documents"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Add Documents Smart Button to rem.community -->
+    <record id="view_rem_community_form_inherit_document" model="ir.ui.view">
+        <field name="name">rem.community.form.inherit.document</field>
+        <field name="model">rem.community</field>
+        <field name="inherit_id" ref="rem_base.view_rem_community_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_documents" type="object" class="oe_stat_button" icon="article">
+                    <field name="rem_document_count" widget="statinfo" string="Documents"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Add Documents Smart Button to res.partner -->
+    <record id="view_partner_form_inherit_document" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.document</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_documents" type="object" class="oe_stat_button" icon="article">
+                    <field name="rem_document_count" widget="statinfo" string="Documents"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

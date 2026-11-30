@@ -30,23 +30,45 @@ class MrpProduction(models.Model):
     cost_per_hour = fields.Float(
         compute="_compute_cost_per_hour",
         store=True,
-        string="Cost per hour",
-        help="Cost per hour of production",
-    )
-    cost = fields.Float(
-        related="cost_per_hour", store=True, string="Cost", help="Cost of production"
+        string="Total Employee Cost",
+        help="Total employee labor cost calculated for this manufacturing order",
     )
 
-    @api.depends("workorder_ids", "workorder_ids.duration")
+    @api.depends(
+        "workorder_ids",
+        "workorder_ids.duration",
+        "workorder_ids.time_ids",
+        "workorder_ids.time_ids.duration",
+        "workorder_ids.time_ids.user_id",
+        "workorder_ids.workcenter_id.cost_per_employee_ids",
+        "workorder_ids.workcenter_id.cost_per_employee_ids.cost",
+    )
     def _compute_cost_per_hour(self):
-        """Calculate cost per hour of employee across work orders"""
+        """Calculate employee labor cost across work orders based on assigned operators."""
         for record in self:
-            logged_in_employee = record.env.user.employee_id
             total_cost = 0.0
-            if logged_in_employee:
-                hourly_cost = logged_in_employee.hour_per_cost or 0.0
-                for work_order in record.workorder_ids:
-                    work_center_employee_ids = work_order.workcenter_id.cost_per_employee_ids.employee_id.ids
-                    if logged_in_employee.id in work_center_employee_ids:
-                        total_cost += hourly_cost * (work_order.duration / 60.0)
+            for work_order in record.workorder_ids:
+                workcenter = work_order.workcenter_id
+                if not workcenter or not workcenter.cost_per_employee_ids:
+                    continue
+                rates_by_employee = {
+                    cpe.employee_id.id: cpe.cost or cpe.employee_id.hour_per_cost or 0.0
+                    for cpe in workcenter.cost_per_employee_ids
+                }
+                # Calculate from productivity time logs if operators are assigned
+                logged_cost = 0.0
+                has_valid_logs = False
+                for time_log in work_order.time_ids:
+                    emp = time_log.user_id.employee_id
+                    if emp and emp.id in rates_by_employee:
+                        logged_cost += rates_by_employee[emp.id] * (time_log.duration / 60.0)
+                        has_valid_logs = True
+
+                if has_valid_logs:
+                    total_cost += logged_cost
+                else:
+                    # Fallback to work order's assigned employee or last working user
+                    emp = work_order.employee_id or work_order.last_working_user_id.employee_id
+                    if emp and emp.id in rates_by_employee:
+                        total_cost += rates_by_employee[emp.id] * (work_order.duration / 60.0)
             record.cost_per_hour = total_cost

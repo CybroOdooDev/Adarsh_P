@@ -1,0 +1,58 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* rem_document
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 20.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-10-01 06:00+0000\n"
+"PO-Revision-Date: 2026-10-01 06:00+0000\n"
+"Last-Translator: Cybrosys Techno Solutions <https://www.cybrosys.com>\n"
+"Language-Team: Arabic <ar@li.org>\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5;\n"
+
+#. module: rem_document
+#: model:ir.model,name:rem_document.model_rem_document
+#: model:ir.ui.menu,name:rem_document.menu_rem_document
+#: model:ir.actions.act_window,name:rem_document.action_rem_document
+msgid "Documents"
+msgstr "المستندات والوثائق"
+
+#. module: rem_document
+#: model:ir.model,name:rem_document.model_rem_document_type
+#: model:ir.ui.menu,name:rem_document.menu_rem_document_type
+#: model:ir.actions.act_window,name:rem_document.action_rem_document_type
+msgid "Document Types"
+msgstr "أنواع المستندات"
+
+#. module: rem_document
+#: model:ir.model,name:rem_document.model_rem_document_requirement
+#: model:ir.ui.menu,name:rem_document.menu_rem_document_requirement
+#: model:ir.actions.act_window,name:rem_document.action_rem_document_requirement
+msgid "Document Requirements"
+msgstr "شروط المستندات الإلزامية"
+
+#. module: rem_document
+#: code:addons/rem_document/models/rem_document.py:0
+msgid "Valid"
+msgstr "ساري المفعول"
+
+#. module: rem_document
+#: code:addons/rem_document/models/rem_document.py:0
+msgid "Expiring Soon"
+msgstr "ينتهي قريباً"
+
+#. module: rem_document
+#: code:addons/rem_document/models/rem_document.py:0
+msgid "Expired"
+msgstr "منتهي الصلاحية"
+
+#. module: rem_document
+#: code:addons/rem_document/models/rem_document.py:0
+msgid "No Expiry"
+msgstr "بدون تاريخ انتهاء"

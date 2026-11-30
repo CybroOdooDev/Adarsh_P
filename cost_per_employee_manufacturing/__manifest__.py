@@ -20,10 +20,10 @@
 #
 #############################################################################
 {
-    "name": "Cost per Employees in Manufacturing",
+    "name": "Cost per Employee in Manufacturing",
     "version": "20.0.1.0.0",
     "category": "Manufacturing",
-    "summary": "Calculate Cost per Employees in Manufacturing",
+    "summary": "Calculate Cost per Employee in Manufacturing",
     "description": """This module helps to calculate employee costs in 
 manufacturing orders based on work center assignments and work order duration.""",
     "author": "Cybrosys Techno Solutions",

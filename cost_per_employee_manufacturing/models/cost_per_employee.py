@@ -26,7 +26,7 @@ class CostPerEmployee(models.Model):
     """Model for storing employee hourly cost linked to a work center."""
 
     _name = "cost.per.employee"
-    _description = "Storing cost per hour of employee"
+    _description = "Cost per Employee"
 
     employee_id = fields.Many2one(
         "hr.employee", string="Employee", required=True, help="Select Employee"

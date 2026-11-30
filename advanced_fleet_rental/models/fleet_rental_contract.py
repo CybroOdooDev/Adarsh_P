@@ -20,7 +20,7 @@
 #
 ###############################################################################
 from datetime import date
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from dateutil.relativedelta import relativedelta
 from odoo.exceptions import ValidationError
 
@@ -120,28 +120,15 @@ class FleetRentalContract(models.Model):
     model = fields.Char(related='vehicle_id.model_id.name',
                         help='Model of the rented vehicle.')
     transmission = fields.Selection(
-        [('automatic', 'Automatic'), ('manual', 'Manual')],
         related='vehicle_id.transmission',
         help='Transmission type of the rented vehicle.')
     fuel_type = fields.Selection(
-        [
-            ('diesel', 'Diesel'),
-            ('gasoline', 'Gasoline'),
-            ('full_hybrid', 'Full Hybrid'),
-            ('plug_in_hybrid_diesel', 'Plug-in Hybrid Diesel'),
-            ('plug_in_hybrid_gasoline', 'Plug-in Hybrid Gasoline'),
-            ('cng', 'CNG'),
-            ('lpg', 'LPG'),
-            ('hydrogen', 'Hydrogen'),
-            ('electric', 'Electric'),
-        ], related='vehicle_id.fuel_type',
+        related='vehicle_id.fuel_type',
         help='Fuel type of the rented vehicle.')
     last_odometer = fields.Float(
         related='vehicle_id.odometer',
         help='Last recorded odometer reading of the vehicle.')
     odometer_unit = fields.Selection(
-        [('kilometers', 'km'), ('miles', 'mi')],
-        default='kilometers',
         related='vehicle_id.odometer_unit',
         help='Unit of measurement for the odometer reading.')
 
@@ -396,7 +383,7 @@ class FleetRentalContract(models.Model):
             'move_type': 'out_invoice',
             'vehicle_rental_id': self.id,
             'invoice_date': date.today(),
-            'invoice_line_ids': [(0, 0, {
+            'invoice_line_ids': [Command.create({
                 'product_id': product_id.id,
                 'name': product_id.name,
                 'quantity': 1,
@@ -600,7 +587,7 @@ class FleetRentalContract(models.Model):
             invoice_vals = {
                 'move_type': 'out_invoice',
                 'partner_id': self.customer_id.id,
-                'invoice_line_ids': [(0, 0, line) for line in
+                'invoice_line_ids': [Command.create(line) for line in
                                      invoice_line_vals],
                 'vehicle_rental_id': self.id,
             }
@@ -613,8 +600,8 @@ class FleetRentalContract(models.Model):
 
     def action_damage_invoice(self):
         """
-        This method opens a new window to link invoices and remove invoices
-        for the current sale order.
+        Opens a wizard to record vehicle damage and generate a damage invoice
+        for this rental contract.
         """
         return {
             "type": "ir.actions.act_window",
@@ -648,7 +635,7 @@ class FleetRentalContract(models.Model):
                 'move_type': 'out_invoice',
                 'vehicle_rental_id': self.id,
                 'invoice_date': date.today(),
-                'invoice_line_ids': [(0, 0, {
+                'invoice_line_ids': [Command.create({
                     'product_id': product_id.id,
                     'name': self.cancellation_terms,
                     'quantity': 1,

@@ -233,7 +233,7 @@
                         </page>
                         <page string="Cancellation Policy"
                               invisible="state != 'cancel'">
-                            <group>>
+                            <group>
                                 <group>
                                     <field name="cancellation_policy_id"/>
                                 </group>

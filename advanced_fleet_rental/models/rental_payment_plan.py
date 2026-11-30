@@ -20,7 +20,7 @@
 #
 ###############################################################################
 from datetime import date
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 
 
 class RentalPaymentPlan(models.Model):
@@ -72,7 +72,7 @@ class RentalPaymentPlan(models.Model):
             'move_type': 'out_invoice',
             'invoice_date': self.payment_date,
             'vehicle_rental_id': self.contract_id.id,
-            'invoice_line_ids': [(0, 0, {
+            'invoice_line_ids': [Command.create({
                 'product_id': self.invoice_item_id.id,
                 'name': self.invoice_item_id.name,
                 'quantity': 1,

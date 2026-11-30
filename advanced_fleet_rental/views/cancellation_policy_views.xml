@@ -9,9 +9,6 @@
                     <h1>
                         <field name="name"/>
                     </h1>
-                    <group>
-                        <field name="create_date"/>
-                    </group>
                     <notebook>
                         <page string="Terms Conditions">
                             <field name="terms_conditions"/>
@@ -28,7 +25,6 @@
         <field name="arch" type="xml">
             <list string="Cancellation Policies">
                 <field name="name"/>
-                <field name="create_date"/>
             </list>
         </field>
     </record>

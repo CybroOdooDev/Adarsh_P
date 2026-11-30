@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Demo Documents across units and partners -->
+    <!-- 1. Title Deed Unit 101 -->
+    <record id="demo_doc_td_101" model="rem.document">
+        <field name="name">Title Deed - Unit 101</field>
+        <field name="type_id" ref="doc_type_title_deed"/>
+        <field name="res_model">rem.unit</field>
+        <field name="res_id" ref="rem_base.demo_unit_a_101"/>
+        <field name="unit_id" ref="rem_base.demo_unit_a_101"/>
+        <field name="partner_id" ref="rem_base.partner_owner_khalid"/>
+        <field name="number">TD-2024-00101</field>
+        <field name="issuing_authority">Dubai Land Department</field>
+        <field name="issue_date">2024-01-15</field>
+    </record>
+
+    <!-- 2. Title Deed Unit 102 -->
+    <record id="demo_doc_td_102" model="rem.document">
+        <field name="name">Title Deed - Unit 102</field>
+        <field name="type_id" ref="doc_type_title_deed"/>
+        <field name="res_model">rem.unit</field>
+        <field name="res_id" ref="rem_base.demo_unit_a_102"/>
+        <field name="unit_id" ref="rem_base.demo_unit_a_102"/>
+        <field name="number">TD-2024-00102</field>
+        <field name="issuing_authority">Dubai Land Department</field>
+        <field name="issue_date">2024-01-15</field>
+    </record>
+
+    <!-- 3. Title Deed Unit 201 -->
+    <record id="demo_doc_td_201" model="rem.document">
+        <field name="name">Title Deed - Unit 201</field>
+        <field name="type_id" ref="doc_type_title_deed"/>
+        <field name="res_model">rem.unit</field>
+        <field name="res_id" ref="rem_base.demo_unit_a_201"/>
+        <field name="unit_id" ref="rem_base.demo_unit_a_201"/>
+        <field name="partner_id" ref="rem_base.partner_owner_khalid"/>
+        <field name="number">TD-2024-00201</field>
+        <field name="issuing_authority">Dubai Land Department</field>
+        <field name="issue_date">2024-02-01</field>
+    </record>
+
+    <!-- 4. Insurance Policy Tower A (Valid) -->
+    <record id="demo_doc_ins_tower_a" model="rem.document">
+        <field name="name">Property Insurance - Tower A</field>
+        <field name="type_id" ref="doc_type_insurance"/>
+        <field name="res_model">rem.building</field>
+        <field name="res_id" ref="rem_base.demo_building_tower_a"/>
+        <field name="number">POL-AXA-99201</field>
+        <field name="issuing_authority">AXA Insurance Gulf</field>
+        <field name="issue_date">2026-01-01</field>
+        <field name="expiry_date">2027-01-01</field>
+    </record>
+
+    <!-- 5. Insurance Policy Tower B (Expired) -->
+    <record id="demo_doc_ins_tower_b" model="rem.document">
+        <field name="name">Property Insurance - Tower B (Old)</field>
+        <field name="type_id" ref="doc_type_insurance"/>
+        <field name="res_model">rem.building</field>
+        <field name="res_id" ref="rem_base.demo_building_tower_b"/>
+        <field name="number">POL-AXA-88102</field>
+        <field name="issuing_authority">AXA Insurance Gulf</field>
+        <field name="issue_date">2025-01-01</field>
+        <field name="expiry_date">2026-01-01</field>
+    </record>
+
+    <!-- 6. Completion Certificate Tower A -->
+    <record id="demo_doc_bcc_tower_a" model="rem.document">
+        <field name="name">Building Completion Certificate - Tower A</field>
+        <field name="type_id" ref="doc_type_completion"/>
+        <field name="res_model">rem.building</field>
+        <field name="res_id" ref="rem_base.demo_building_tower_a"/>
+        <field name="number">BCC-DM-2024-001</field>
+        <field name="issuing_authority">Dubai Municipality</field>
+        <field name="issue_date">2024-06-01</field>
+    </record>
+
+    <!-- 7. Completion Certificate Tower B -->
+    <record id="demo_doc_bcc_tower_b" model="rem.document">
+        <field name="name">Building Completion Certificate - Tower B</field>
+        <field name="type_id" ref="doc_type_completion"/>
+        <field name="res_model">rem.building</field>
+        <field name="res_id" ref="rem_base.demo_building_tower_b"/>
+        <field name="number">BCC-DM-2025-002</field>
+        <field name="issuing_authority">Dubai Municipality</field>
+        <field name="issue_date">2025-03-15</field>
+    </record>
+
+    <!-- 8. Khalid National ID (Valid) -->
+    <record id="demo_doc_nid_khalid" model="rem.document">
+        <field name="name">Emirates ID - Khalid Al Mansoori</field>
+        <field name="type_id" ref="doc_type_national_id"/>
+        <field name="res_model">res.partner</field>
+        <field name="res_id" ref="rem_base.partner_owner_khalid"/>
+        <field name="partner_id" ref="rem_base.partner_owner_khalid"/>
+        <field name="number">784-1985-1234567-1</field>
+        <field name="issuing_authority">ICP UAE</field>
+        <field name="issue_date">2023-05-10</field>
+        <field name="expiry_date">2028-05-09</field>
+    </record>
+
+    <!-- 9. Fatima National ID (Expiring Soon - within 30 days) -->
+    <record id="demo_doc_nid_fatima" model="rem.document">
+        <field name="name">Emirates ID - Fatima Al Suwaidi</field>
+        <field name="type_id" ref="doc_type_national_id"/>
+        <field name="res_model">res.partner</field>
+        <field name="res_id" ref="rem_base.partner_owner_fatima"/>
+        <field name="partner_id" ref="rem_base.partner_owner_fatima"/>
+        <field name="number">784-1990-7654321-2</field>
+        <field name="issuing_authority">ICP UAE</field>
+        <field name="issue_date">2021-10-15</field>
+        <field name="expiry_date" eval="(datetime.now() + timedelta(days=15)).strftime('%Y-%m-%d')"/>
+    </record>
+
+    <!-- 10. Developer Trade Licence (Valid) -->
+    <record id="demo_doc_tl_developer" model="rem.document">
+        <field name="name">Commercial Licence - Marina Horizon Developer</field>
+        <field name="type_id" ref="doc_type_trade_licence"/>
+        <field name="res_model">res.partner</field>
+        <field name="res_id" ref="rem_base.partner_developer_emaar"/>
+        <field name="partner_id" ref="rem_base.partner_developer_emaar"/>
+        <field name="number">CN-1029384</field>
+        <field name="issuing_authority">Dubai Economy &amp; Tourism (DET)</field>
+        <field name="issue_date">2026-02-01</field>
+        <field name="expiry_date">2027-02-01</field>
+    </record>
+
+    <!-- 11. NOC Unit G01 Alteration -->
+    <record id="demo_doc_noc_g01" model="rem.document">
+        <field name="name">NOC Fit-Out - Unit G01</field>
+        <field name="type_id" ref="doc_type_noc"/>
+        <field name="res_model">rem.unit</field>
+        <field name="res_id" ref="rem_base.demo_unit_a_g01"/>
+        <field name="unit_id" ref="rem_base.demo_unit_a_g01"/>
+        <field name="number">NOC-2026-901</field>
+        <field name="issuing_authority">Building Management</field>
+        <field name="issue_date">2026-08-01</field>
+    </record>
+
+    <!-- 12. Retail Unit G02 Trade Licence (Expired) -->
+    <record id="demo_doc_tl_g02" model="rem.document">
+        <field name="name">Commercial License - G02 Tenant</field>
+        <field name="type_id" ref="doc_type_trade_licence"/>
+        <field name="res_model">rem.unit</field>
+        <field name="res_id" ref="rem_base.demo_unit_a_g02"/>
+        <field name="unit_id" ref="rem_base.demo_unit_a_g02"/>
+        <field name="number">CR-887766</field>
+        <field name="issuing_authority">DET</field>
+        <field name="issue_date">2024-01-01</field>
+        <field name="expiry_date">2025-01-01</field>
+    </record>
+
+    <!-- 13. Office B101 Trade Licence (Valid) -->
+    <record id="demo_doc_tl_b101" model="rem.document">
+        <field name="name">Corporate Trade Licence - Office B101</field>
+        <field name="type_id" ref="doc_type_trade_licence"/>
+        <field name="res_model">rem.unit</field>
+        <field name="res_id" ref="rem_base.demo_unit_b_101"/>
+        <field name="unit_id" ref="rem_base.demo_unit_b_101"/>
+        <field name="number">CR-554433</field>
+        <field name="issuing_authority">DED</field>
+        <field name="issue_date">2026-04-01</field>
+        <field name="expiry_date">2027-04-01</field>
+    </record>
+
+    <!-- 14. Community Master NOC -->
+    <record id="demo_doc_noc_community" model="rem.document">
+        <field name="name">Master Development NOC - Dubai Marina Gateway</field>
+        <field name="type_id" ref="doc_type_noc"/>
+        <field name="res_model">rem.community</field>
+        <field name="res_id" ref="rem_base.demo_community_marina"/>
+        <field name="number">NOC-MDEV-2022-01</field>
+        <field name="issuing_authority">RERA Dubai</field>
+        <field name="issue_date">2022-01-10</field>
+    </record>
+
+    <!-- 15. Passport Khalid (Valid) -->
+    <record id="demo_doc_pass_khalid" model="rem.document">
+        <field name="name">Passport - Khalid Al Mansoori</field>
+        <field name="type_id" ref="doc_type_passport"/>
+        <field name="res_model">res.partner</field>
+        <field name="res_id" ref="rem_base.partner_owner_khalid"/>
+        <field name="partner_id" ref="rem_base.partner_owner_khalid"/>
+        <field name="number">A12345678</field>
+        <field name="issuing_authority">UAE MOI</field>
+        <field name="issue_date">2022-01-01</field>
+        <field name="expiry_date">2027-01-01</field>
+    </record>
+</odoo>

@@ -19,6 +19,8 @@
 #    THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 #
 #############################################################################
+from datetime import timedelta
+from odoo import fields
 from odoo.tests import common, tagged
 
 
@@ -30,35 +32,65 @@ class TestMrpProductionCost(common.TransactionCase):
         super().setUp()
         self.env = self.env(context=dict(self.env.context, tracking_disable=True))
 
-        self.test_user = self.env['res.users'].create({
-            'name': 'Test User Cost',
-            'login': 'test_user_cost',
-            'email': 'test_user_cost@example.com',
+        # First operator
+        self.user_operator1 = self.env['res.users'].create({
+            'name': 'Operator One',
+            'login': 'operator_one_cost',
+            'email': 'op1@example.com',
+            'group_ids': [(6, 0, [self.env.ref('mrp.group_mrp_user').id, self.env.ref('base.group_user').id])]
+        })
+        self.employee1 = self.env['hr.employee'].create({
+            'name': 'Employee One',
+            'user_id': self.user_operator1.id,
+            'hour_per_cost': 50.0,
+        })
+        self.user_operator1.employee_id = self.employee1.id
+
+        # Second operator
+        self.user_operator2 = self.env['res.users'].create({
+            'name': 'Operator Two',
+            'login': 'operator_two_cost',
+            'email': 'op2@example.com',
+            'group_ids': [(6, 0, [self.env.ref('mrp.group_mrp_user').id, self.env.ref('base.group_user').id])]
+        })
+        self.employee2 = self.env['hr.employee'].create({
+            'name': 'Employee Two',
+            'user_id': self.user_operator2.id,
+            'hour_per_cost': 30.0,
+        })
+        self.user_operator2.employee_id = self.employee2.id
+
+        # Viewer / Admin user with no employee or different rate
+        self.user_admin = self.env['res.users'].create({
+            'name': 'Admin Viewer',
+            'login': 'admin_viewer_cost',
+            'email': 'admin_view@example.com',
             'group_ids': [(6, 0, [self.env.ref('mrp.group_mrp_manager').id, self.env.ref('base.group_user').id])]
         })
 
-        self.test_employee = self.env['hr.employee'].create({
-            'name': 'Test Employee',
-            'user_id': self.test_user.id,
-            'hour_per_cost': 50.0,
+        self.workcenter1 = self.env['mrp.workcenter'].create({
+            'name': 'Workcenter Assembly',
         })
-        self.test_user.employee_id = self.test_employee.id
-
-        self.workcenter = self.env['mrp.workcenter'].create({
-            'name': 'Test Workcenter',
+        self.workcenter2 = self.env['mrp.workcenter'].create({
+            'name': 'Workcenter Finishing',
         })
 
+        # Register employees on respective work centers
         self.env['cost.per.employee'].create({
-            'employee_id': self.test_employee.id,
-            'mrp_workcenter_id': self.workcenter.id,
+            'employee_id': self.employee1.id,
+            'mrp_workcenter_id': self.workcenter1.id,
+        })
+        self.env['cost.per.employee'].create({
+            'employee_id': self.employee2.id,
+            'mrp_workcenter_id': self.workcenter2.id,
         })
 
         self.product = self.env['product.product'].create({
-            'name': 'Test Final Product',
+            'name': 'Manufactured Desk',
             'is_storable': True,
         })
         self.component = self.env['product.product'].create({
-            'name': 'Test Component',
+            'name': 'Wood Planks',
             'is_storable': True,
         })
 
@@ -71,8 +103,13 @@ class TestMrpProductionCost(common.TransactionCase):
             ],
             'operation_ids': [
                 (0, 0, {
-                    'name': 'Test Operation',
-                    'workcenter_id': self.workcenter.id,
+                    'name': 'Assembly Operation',
+                    'workcenter_id': self.workcenter1.id,
+                    'time_cycle_manual': 60,
+                }),
+                (0, 0, {
+                    'name': 'Finishing Operation',
+                    'workcenter_id': self.workcenter2.id,
                     'time_cycle_manual': 60,
                 })
             ]
@@ -85,16 +122,83 @@ class TestMrpProductionCost(common.TransactionCase):
             'bom_id': self.bom.id,
         })
 
-    def test_cost_per_hour_computation(self):
-        """Test the cost per hour computation for an employee."""
+    def test_cost_per_hour_computation_single_operator(self):
+        """Test cost calculation with a single assigned operator."""
         self.production.action_confirm()
-        self.production = self.production.with_user(self.test_user)
+        self.assertEqual(len(self.production.workorder_ids), 2)
 
-        self.assertTrue(self.production.workorder_ids, "Workorders should be created")
-        workorder = self.production.workorder_ids[0]
-        workorder.duration = 120.0
+        wo1 = self.production.workorder_ids[0]
+        wo1.employee_id = self.employee1
+        wo1.duration = 120.0  # 2 hours * $50/hr = $100
+
+        wo2 = self.production.workorder_ids[1]
+        wo2.duration = 0.0
 
         self.production._compute_cost_per_hour()
+        self.assertEqual(self.production.cost_per_hour, 100.0)
 
-        # 50.0 per hour * (120 min / 60) = 100.0
-        self.assertEqual(self.production.cost_per_hour, 100.0, "Cost per hour computation failed.")
+    def test_cost_per_hour_multi_operator_different_workcenters(self):
+        """Test multi-operator calculation across different work centers."""
+        self.production.action_confirm()
+        wo1, wo2 = self.production.workorder_ids[0], self.production.workorder_ids[1]
+
+        # Operator 1 on Workcenter 1: 60 min * $50/hr = $50
+        wo1.employee_id = self.employee1
+        wo1.duration = 60.0
+
+        # Operator 2 on Workcenter 2: 120 min * $30/hr = $60
+        wo2.employee_id = self.employee2
+        wo2.duration = 120.0
+
+        self.production._compute_cost_per_hour()
+        # Total = $50 + $60 = $110
+        self.assertEqual(self.production.cost_per_hour, 110.0)
+
+    def test_recompute_independent_of_logged_in_user(self):
+        """Verify that triggering recompute as another user does NOT alter the stored cost."""
+        self.production.action_confirm()
+        wo1 = self.production.workorder_ids[0]
+        wo1.employee_id = self.employee1
+        wo1.duration = 60.0  # $50.0
+
+        self.production.workorder_ids[1].duration = 0.0
+        self.production._compute_cost_per_hour()
+        self.assertEqual(self.production.cost_per_hour, 50.0)
+
+        # Now recompute with admin_user who has no employee record
+        production_as_admin = self.production.with_user(self.user_admin)
+        production_as_admin._compute_cost_per_hour()
+        self.assertEqual(
+            production_as_admin.cost_per_hour,
+            50.0,
+            "Cost per hour should stay stable regardless of who triggers the recompute."
+        )
+
+    def test_productivity_time_ids_multi_operator(self):
+        """Test calculation when work orders log time through productivity time tracking."""
+        self.production.action_confirm()
+        wo1 = self.production.workorder_ids[0]
+
+        # Productivity loss
+        loss = self.env['mrp.workcenter.productivity.loss'].search([('loss_type', '=', 'productive')], limit=1)
+        if not loss:
+            loss = self.env['mrp.workcenter.productivity.loss'].create({
+                'name': 'Productive Test',
+                'loss_type': 'productive',
+                'sequence': 1,
+            })
+
+        now = fields.Datetime.now()
+        # Time log by Operator 1 on WO1 (60 min)
+        self.env['mrp.workcenter.productivity'].create({
+            'workorder_id': wo1.id,
+            'workcenter_id': self.workcenter1.id,
+            'user_id': self.user_operator1.id,
+            'loss_id': loss.id,
+            'date_start': now - timedelta(hours=1),
+            'date_end': now,
+        })
+
+        self.production.workorder_ids[1].duration = 0.0
+        self.production._compute_cost_per_hour()
+        self.assertEqual(self.production.cost_per_hour, 50.0)
