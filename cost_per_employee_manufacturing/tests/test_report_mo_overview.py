@@ -92,6 +92,7 @@ class TestReportMoOverviewCost(common.TransactionCase):
 
         self.assertTrue(self.production.workorder_ids, "Workorders should be created")
         workorder = self.production.workorder_ids[0]
+        workorder.employee_id = self.test_employee
         workorder.duration = 90.0
 
         self.production._compute_cost_per_hour()

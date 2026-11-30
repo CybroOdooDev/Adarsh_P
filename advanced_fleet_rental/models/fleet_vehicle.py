@@ -43,5 +43,3 @@ class FleetVehicle(models.Model):
 
     charge_kilometer = fields.Float(string='Extra Charge / Kilometer',
                                     help="Extra charge per kilometer")
-    contract_renewal_name = fields.Char()
-    contract_renewal_total = fields.Float()

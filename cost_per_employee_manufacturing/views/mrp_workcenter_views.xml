@@ -7,7 +7,7 @@
         <field name="model">mrp.workcenter</field>
         <field name="arch" type="xml">
             <xpath expr="//form/sheet/notebook" position="inside">
-                <page string="Cost Per Employees">
+                <page string="Cost per Employee">
                     <field name="cost_per_employee_ids">
                         <list editable="bottom">
                             <field name="employee_id"/>

@@ -6,3 +6,5 @@ access_insurance_policy,access.insurance.policy.user,insurance.policy,base.group
 access_multi_image,access.multi.image.user,multi.image,base.group_user,crud,
 access_damage_invoice,access.damage.invoice.user,damage.invoice,base.group_user,crud,
 access_cancellation_policy,access.cancellation.policy.user,cancellation.policy,base.group_user,crud,
+access_fleet_dashboard,access.fleet.dashboard.user,fleet.dashboard,base.group_user,crud,
+

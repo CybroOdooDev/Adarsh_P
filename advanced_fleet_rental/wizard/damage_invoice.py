@@ -19,13 +19,13 @@
 #    DEALINGS IN THE SOFTWARE.
 #
 ###############################################################################
-from odoo import _, fields, models
+from odoo import Command, fields, models
 from odoo.exceptions import ValidationError
 
 
 class DamageInvoice(models.TransientModel):
     """
-    This model handles the linking of invoices to sale orders.
+    Transient model for generating damage invoices for rental contracts.
     """
     _name = 'damage.invoice'
     _description = "Damage Report"
@@ -39,6 +39,11 @@ class DamageInvoice(models.TransientModel):
         'fleet.rental.contract',
         string='Contract Rent',
         help='Reference to the vehicle rent.')
+    currency_id = fields.Many2one(
+        'res.currency',
+        related='contract_id.currency_id',
+        string='Currency',
+        help='Currency of the rental contract.')
 
     def action_create_damage_invoice(self):
         """
@@ -47,9 +52,9 @@ class DamageInvoice(models.TransientModel):
         """
         self.ensure_one()
         if not self.contract_id:
-            raise ValidationError(_("No contract associated with this damage report."))
+            raise ValidationError(self.env._("No contract associated with this damage report."))
         if not self.damage_amount:
-            raise ValidationError(_("Damage amount is required to create an invoice."))
+            raise ValidationError(self.env._("Damage amount is required to create an invoice."))
 
         product_id = self.env.ref(
             'advanced_fleet_rental.product_product_vehicle_damage_charge')
@@ -58,7 +63,7 @@ class DamageInvoice(models.TransientModel):
             'move_type': 'out_invoice',
             'invoice_date': fields.Date.today(),
             'vehicle_rental_id': self.contract_id.id,
-            'invoice_line_ids': [(0, 0, {
+            'invoice_line_ids': [Command.create({
                 'product_id': product_id.id,
                 'name': self.description or '',
                 'quantity': 1,

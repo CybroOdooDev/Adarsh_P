@@ -10,7 +10,6 @@
             <field name="sale_ok" eval="True"/>
             <field name="purchase_ok" eval="False"/>
             <field name="list_price">0.0</field>
-            <field name="invoice_policy">order</field>
         </record>
         <!--Extra Charge-->
         <record id="product_product_vehicle_extra_rental_charge" model="product.product">
@@ -21,7 +20,6 @@
             <field name="sale_ok" eval="True"/>
             <field name="purchase_ok" eval="False"/>
             <field name="list_price">0.0</field>
-            <field name="invoice_policy">order</field>
         </record>
         <!--Damage Charge-->
         <record id="product_product_vehicle_damage_charge" model="product.product">
@@ -32,7 +30,6 @@
             <field name="sale_ok" eval="True"/>
             <field name="purchase_ok" eval="False"/>
             <field name="list_price">0.0</field>
-            <field name="invoice_policy">order</field>
         </record>
         <!--Cancellation Charge-->
         <record id="product_product_vehicle_cancel_charge" model="product.product">
@@ -43,7 +40,6 @@
             <field name="sale_ok" eval="True"/>
             <field name="purchase_ok" eval="False"/>
             <field name="list_price">0.0</field>
-            <field name="invoice_policy">order</field>
         </record>
     </data>
 </odoo>

@@ -16,8 +16,8 @@
 
 |license| |odoo| |edition| |maintainer|
 
-Cost per Employees in Manufacturing
-===================================
+Cost per Employee in Manufacturing
+==================================
 
 Calculate employee hourly costs in manufacturing orders and work centers, tracking
 individual labor expenses and displaying employee cost breakdowns in the MO Overview report.
@@ -27,7 +27,7 @@ Key Features
 
 * Configure custom hourly labor costs per employee in Employee profiles.
 * Assign employees with their hourly rates to specific Work Centers.
-* Automatically compute employee labor costs on Manufacturing Orders based on work order duration.
+* Automatically compute employee labor costs on Manufacturing Orders based on work order duration and assigned operators.
 * Display total employee labor costs seamlessly in both interactive and PDF MO Overview reports.
 * Compatible with both Community and Enterprise editions of Odoo 20.0.
 
@@ -40,8 +40,8 @@ Configuration
 -------------
 
 1. Go to Employees > Employees, open an employee profile, and under the Work Information tab set the **Hourly Cost**.
-2. Go to Manufacturing > Configuration > Work Centers, open a work center, and under the **Cost Per Employees** tab assign employees.
-3. When creating and progressing Manufacturing Orders with work orders, employee labor costs are calculated and reflected in the MO Overview report.
+2. Go to Manufacturing > Configuration > Work Centers, open a work center, and under the **Cost per Employee** tab assign employees.
+3. When creating and progressing Manufacturing Orders with work orders, employee labor costs are calculated based on the assigned operators and reflected in the MO Overview report.
 
 Company
 -------

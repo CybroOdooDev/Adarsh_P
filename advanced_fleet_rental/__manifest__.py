@@ -22,8 +22,8 @@
 {
     'name': 'Advanced Fleet Rental Management',
     'version': '20.0.1.0.0',
-    'category': "Extra Tools",
-    'summary': """This module will helps you to give the vehicles for Rent.""",
+    'category': "Services/Fleet",
+    'summary': """Helps you manage and rent out vehicles efficiently.""",
     'description': "This module enhances Odoo’s fleet management "
                    "functionality for vehicle rentals, including cars, "
                    "vans, bikes, and jeeps. Key features include:"
@@ -36,7 +36,7 @@
     'company': 'Cybrosys Techno Solutions',
     'maintainer': 'Cybrosys Techno Solutions',
     'website': "https://www.cybrosys.com",
-    'depends': ['fleet', 'mail', 'sale_management', 'account'],
+    'depends': ['fleet', 'mail', 'account'],
     'data': [
         'security/ir.access.csv',
         'data/ir_cron_data.xml',
@@ -56,7 +56,6 @@
     ],
     'assets': {
         'web.assets_backend': [
-            ('include', 'web.chartjs_lib'),
             'advanced_fleet_rental/static/src/js/fleet_dashboard.js',
             'advanced_fleet_rental/static/src/xml/fleet_dashboard.xml',
             'advanced_fleet_rental/static/src/css/xero_dashboard.css',

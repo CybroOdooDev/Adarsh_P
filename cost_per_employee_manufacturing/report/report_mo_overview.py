@@ -28,7 +28,7 @@ class ReportMoOverview(models.AbstractModel):
     _inherit = 'report.mrp.report_mo_overview'
 
     def _get_report_data(self, production_id):
-        """Add employee cost to MO overview report data."""
+        """Add employee cost to MO Overview report data."""
         res = super()._get_report_data(production_id)
         production = self.env['mrp.production'].browse(production_id)
         res['cost_per_employ'] = production.cost_per_hour

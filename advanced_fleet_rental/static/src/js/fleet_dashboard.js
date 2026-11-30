@@ -29,8 +29,9 @@ export class FleetDashboard extends Component {
         try {
             this.state.data = await this.orm.call("fleet.dashboard", "get_datas");
             this.state.monthlyInvoices = await this.orm.call("fleet.dashboard", "get_monthly_contract_invoices");
-        } catch (error) {
-            console.error("Failed to fetch dashboard data:", error);
+        } catch {
+            this.state.data = {};
+            this.state.monthlyInvoices = {};
         }
     }
 
@@ -96,7 +97,7 @@ export class FleetDashboard extends Component {
                 labels: labels,
                 datasets: [
                     {
-                        label: 'Travel',
+                        label: 'Vehicle Status',
                         data: data,
                         backgroundColor: backgroundColors,
                         borderColor: borderColors,
@@ -112,7 +113,7 @@ export class FleetDashboard extends Component {
                     },
                     title: {
                         display: true,
-                        text: 'Travel'
+                        text: 'Vehicle Status'
                     }
                 }
             }
