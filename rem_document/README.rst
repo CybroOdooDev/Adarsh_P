@@ -31,14 +31,14 @@ Key Features
 Installation
 ------------
 
-Ensure the core dependency ``rem_base`` is installed.
+No external dependencies. Ensure the core dependency ``rem_base`` is installed.
 
 Configuration
 -------------
 
-1. Go to **Real Estate -> Configuration -> Document Types** to define document types, categories, and reminder days.
-2. Go to **Real Estate -> Configuration -> Document Requirements** to set mandatory document rules for workflow actions.
-3. Access documents directly from property records, units, or via **Real Estate -> Documents**.
+1. Go to Real Estate -> Configuration -> Document Types to define document types, categories, and reminder days.
+2. Go to Real Estate -> Configuration -> Document Requirements to set mandatory document rules for workflow actions.
+3. Access documents directly from property records, units, or via Real Estate -> Documents.
 
 Company
 -------

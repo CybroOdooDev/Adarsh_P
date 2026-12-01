@@ -1,0 +1,23 @@
+id,name,model_id,group_id/id,operation,domain
+access_rem_turnover_clause_user,rem.turnover.clause.user,rem.turnover.clause,rem_lease.group_rem_leasing_user,cru,
+access_rem_turnover_clause_manager,rem.turnover.clause.manager,rem.turnover.clause,rem_lease.group_rem_leasing_manager,crud,
+rem_turnover_clause_comp_rule,Turnover Clause Multi-Company,rem.turnover.clause,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_sales_report_user,rem.sales.report.user,rem.sales.report,rem_lease.group_rem_leasing_user,cru,
+access_rem_sales_report_manager,rem.sales.report.manager,rem.sales.report,rem_lease.group_rem_leasing_manager,crud,
+rem_sales_report_comp_rule,Sales Report Multi-Company,rem.sales.report,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_sc_category_user,rem.sc.category.user,rem.sc.category,rem_lease.group_rem_leasing_user,r,
+access_rem_sc_category_manager,rem.sc.category.manager,rem.sc.category,rem_lease.group_rem_leasing_manager,crud,
+access_rem_sc_key_user,rem.sc.key.user,rem.sc.key,rem_lease.group_rem_leasing_user,r,
+access_rem_sc_key_manager,rem.sc.key.manager,rem.sc.key,rem_lease.group_rem_leasing_manager,crud,
+access_rem_sc_key_line_user,rem.sc.key.line.user,rem.sc.key.line,rem_lease.group_rem_leasing_user,r,
+access_rem_sc_key_line_manager,rem.sc.key.line.manager,rem.sc.key.line,rem_lease.group_rem_leasing_manager,crud,
+access_rem_sc_budget_user,rem.sc.budget.user,rem.sc.budget,rem_lease.group_rem_leasing_user,cru,
+access_rem_sc_budget_manager,rem.sc.budget.manager,rem.sc.budget,rem_lease.group_rem_leasing_manager,crud,
+rem_sc_budget_comp_rule,SC Budget Multi-Company,rem.sc.budget,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_sc_budget_line_user,rem.sc.budget.line.user,rem.sc.budget.line,rem_lease.group_rem_leasing_user,cru,
+access_rem_sc_budget_line_manager,rem.sc.budget.line.manager,rem.sc.budget.line,rem_lease.group_rem_leasing_manager,crud,
+access_rem_sc_reconciliation_user,rem.sc.reconciliation.user,rem.sc.reconciliation,rem_lease.group_rem_leasing_user,cru,
+access_rem_sc_reconciliation_manager,rem.sc.reconciliation.manager,rem.sc.reconciliation,rem_lease.group_rem_leasing_manager,crud,
+rem_sc_reconciliation_comp_rule,SC Reconciliation Multi-Company,rem.sc.reconciliation,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_sc_reconciliation_line_user,rem.sc.reconciliation.line.user,rem.sc.reconciliation.line,rem_lease.group_rem_leasing_user,cru,
+access_rem_sc_reconciliation_line_manager,rem.sc.reconciliation.line.manager,rem.sc.reconciliation.line,rem_lease.group_rem_leasing_manager,crud,

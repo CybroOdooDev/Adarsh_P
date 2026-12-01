@@ -44,7 +44,6 @@
     "demo": [
         "demo/rem_document_demo.xml",
     ],
-    "assets": {},
     "installable": True,
     "application": False,
 }
