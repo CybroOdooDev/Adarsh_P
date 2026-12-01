@@ -15,7 +15,8 @@
 #    GNU LESSER GENERAL PUBLIC LICENSE (LGPL v3) for more details.
 #
 #############################################################################
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class AccountJournal(models.Model):
@@ -27,27 +28,36 @@ class AccountJournal(models.Model):
         string='Journal Entry Sequence',
         help='Select the sequence or create one.'
     )
-    step_size = fields.Integer(related='sequence_id.number_next_actual',
-                               string='Step',
-                               help="Step size, how a sequence's next number"
-                                    " is calculated")
-    default_step_size = fields.Integer(default=1, string="Default Step Size",
-                                       help='Step size of journal')
-    is_custom_sequence = fields.Boolean(default=False, string="Custom Sequence",)
+    # Read-only on purpose: the sequence may be shared by several journals, so
+    # the number is edited on the sequence itself, never from a journal.
+    step_size = fields.Integer(
+        related='sequence_id.number_next_actual',
+        string='Next Number',
+        readonly=True,
+        help="Number given to the first entry of a period. Edit it on the "
+             "sequence itself.")
+    is_custom_sequence = fields.Boolean(default=False, string="Custom Sequence")
+
+    @api.constrains('sequence_id')
+    def _check_sequence_increment(self):
+        for journal in self:
+            if journal.sequence_id and journal.sequence_id.number_increment < 1:
+                raise ValidationError(_(
+                    "The sequence of journal %s must have a step of at least "
+                    "1.", journal.display_name))
 
     @api.onchange('sequence_id')
     def _onchange_sequence_id(self):
-        """writing the prefix value to the short code field"""
-        self.code = self.sequence_id.prefix
-        self.sequence_id.account_journal_id = self._origin.id
-
-    @api.onchange('code')
-    def _onchange_code(self):
-        """change the value in prefix field in ir.sequence model when the
-        value in code field is changed"""
-        if not self.sequence_id:
+        """Copy the sequence prefix to the short code, only when it fits.
+        Prefixes with %(...)s tokens or longer than the code are skipped, as
+        copying them would corrupt the code."""
+        prefix = self.sequence_id.prefix
+        if not prefix or '%' in prefix:
             return
-        self.sequence_id.prefix = self.code
+        size = self._fields['code'].size
+        if size and len(prefix) > size:
+            return
+        self.code = prefix
 
     @api.onchange('is_custom_sequence')
     def _onchange_is_custom_sequence(self):

@@ -22,7 +22,7 @@ Key Features
 
 * Configure custom sequence rules for each accounting journal.
 * Support for dynamic date-based prefixes and suffixes, including month names and abbreviations.
-* Step size and sequence increment settings.
+* Next number and step (increment) settings on the sequence.
 * Seamless integration with standard Odoo account moves and invoices.
 
 Installation
@@ -35,7 +35,7 @@ Configuration
 
 1. Go to **Invoicing / Accounting -> Configuration -> Accounting -> Journals**.
 2. Select or edit a journal.
-3. Enable **Custom Sequence** and configure the desired sequence or step size under the **Sequence** tab.
+3. Enable **Custom Sequence**, then pick or create a sequence under the **Sequence** tab. Set its prefix, suffix, step and next number on the sequence form. Journals without Custom Sequence keep standard Odoo numbering.
 
 Company
 -------

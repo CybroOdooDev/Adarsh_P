@@ -17,11 +17,11 @@
 #############################################################################
 {
     'name': 'Sequence For Journal',
-    'version': '20.0.1.0.0',
+    'version': '20.0.1.0.1',
     'category': 'Accounting',
-    'summary': """Customise sequence number of journals""",
-    'description': """Users can customise the sequence number of journals,
-     Users can edit the journal's sequence still after a entry is posted""",
+    'summary': """Customize sequence number of journals""",
+    'description': """Users can customize the sequence number of journals,
+     Users can edit the journal's sequence even after an entry is posted""",
     'author': 'Cybrosys Techno Solutions',
     'company': 'Cybrosys Techno Solutions',
     'maintainer': 'Cybrosys Techno Solutions',

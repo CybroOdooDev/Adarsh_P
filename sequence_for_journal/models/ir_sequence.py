@@ -20,25 +20,22 @@ from datetime import datetime
 import pytz
 
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 
 class IrSequence(models.Model):
     """inherit ir.sequence to add fields and methods"""
     _inherit = "ir.sequence"
 
-    account_journal_id = fields.Many2one('account.journal',
-                                         help="To add the prefix entered in "
-                                              "sequence to journal",
-                                         string="Journals")
-
-    @api.onchange('prefix')
-    def _onchange_prefix(self):
-        """change the value in code field in account.journal model when
-        value in prefix changed"""
-        if not self.account_journal_id:
-            return
-        self.account_journal_id.code = self.prefix
+    @api.constrains('number_increment')
+    def _check_journal_number_increment(self):
+        """A sequence used by a journal must always move forward."""
+        invalid = self.filtered(lambda seq: seq.number_increment < 1)
+        if invalid and self.env['account.journal'].sudo().search_count(
+                [('sequence_id', 'in', invalid.ids)]):
+            raise ValidationError(_(
+                "The step of a sequence used by a journal must be at least "
+                "1."))
 
     def _get_prefix_suffix(self, date=None, date_range=None):
         """Return interpolated prefix/suffix with extra month text tokens."""
