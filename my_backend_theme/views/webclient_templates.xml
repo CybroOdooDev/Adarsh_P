@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Load the settings-driven stylesheet after the core backend CSS. -->
+    <template id="webclient_bootstrap" inherit_id="web.webclient_bootstrap">
+        <xpath expr="//t[@t-call='web.conditional_assets_tests']" position="before">
+            <link rel="stylesheet" type="text/css" href="/my_theme/theme.css"/>
+        </xpath>
+    </template>
+</odoo>
