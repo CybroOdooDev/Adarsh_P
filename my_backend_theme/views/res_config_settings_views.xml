@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.my_backend_theme</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Backend Theme" string="Backend Theme" name="my_backend_theme" groups="base.group_system">
+                    <block title="Colours and Font" name="mbt_style_container">
+                        <setting id="mbt_primary_color_setting" string="Primary Colour" help="Main accent colour of the backend">
+                            <field name="mbt_primary_color" widget="color" required="1"/>
+                        </setting>
+                        <setting id="mbt_secondary_color_setting" string="Secondary Colour" help="Colour for secondary highlights">
+                            <field name="mbt_secondary_color" widget="color" required="1"/>
+                        </setting>
+                        <setting id="mbt_font_family_setting" string="Font" help="Font used throughout the backend">
+                            <field name="mbt_font_family" required="1"/>
+                        </setting>
+                    </block>
+                    <block title="Layout and Appearance" name="mbt_layout_container">
+                        <setting id="mbt_layout_setting" string="Menu Layout" help="How the main menu is displayed">
+                            <field name="mbt_layout" required="1"/>
+                        </setting>
+                        <setting id="mbt_color_scheme_setting" string="Default Colour Scheme" help="Light or dark mode for users who have not chosen one">
+                            <field name="mbt_color_scheme" required="1"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>
