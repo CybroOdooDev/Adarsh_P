@@ -37,6 +37,11 @@ export class ThemeSettingsPanel extends Component {
             // What the drawer shows for each picture (URL or data URL).
             pictures: {},
             uploadError: null,
+            // Copilot API key typed in the drawer (never the saved one).
+            copilotKey: "",
+            copilotKeyRemoved: false,
+            copilotTesting: false,
+            copilotTest: null,
         });
         this.tabs = [
             { key: "style", label: _t("Style") },
@@ -80,6 +85,11 @@ export class ThemeSettingsPanel extends Component {
                 help: _t("Change the interface language from the top bar. Shown when several languages are installed."),
             },
         ];
+        this.copilotSwitch = {
+            key: "copilot",
+            label: _t("AI copilot"),
+            help: _t("A chat panel for every user that answers with Claude. It can look records up, with each user's own access rights, but never changes anything."),
+        };
         this.brandingSwitches = [
             {
                 key: "hide_powered_by",
@@ -107,11 +117,29 @@ export class ThemeSettingsPanel extends Component {
                 help: _t("Community: settings that need Odoo Enterprise. Enterprise: the Studio icon in the top bar."),
             },
         ];
+        this.colourSwitches = [
+            {
+                key: "pwa_colors",
+                label: _t("Installed app"),
+                help: _t("The title bar of Odoo installed as an app, its splash screen and the browser toolbar on phones."),
+            },
+            {
+                key: "portal_colors",
+                label: _t("Customer portal"),
+                help: _t("Colours and font of the portal pages. With the Website app, the website's own theme is used instead."),
+            },
+            {
+                key: "pos_colors",
+                label: _t("Point of Sale"),
+                help: _t("Buttons and highlights of the Point of Sale. Open sessions pick it up when they reload."),
+            },
+        ];
         this.themeLayouts = [
             { key: "classic", label: _t("Classic") },
-            { key: "cards", label: _t("Cards") },
+            { key: "workspace", label: _t("Workspace") },
             { key: "banner", label: _t("Banner") },
-            { key: "contrast", label: _t("Contrast") },
+            { key: "aurora", label: _t("Aurora") },
+            { key: "studio", label: _t("Studio") },
         ];
         this.layouts = [
             { key: "top_menu", label: _t("Top menu") },
@@ -204,6 +232,11 @@ export class ThemeSettingsPanel extends Component {
         this.pictureFields = [
             { key: "logo", label: _t("Logo"), help: _t("Sidebar, icon bar and login page.") },
             { key: "favicon", label: _t("Browser tab icon"), help: _t("Square PNG or ICO, 64 × 64 or larger.") },
+            {
+                key: "app_icon",
+                label: _t("App icon"),
+                help: _t("Odoo installed as an app on phones and desktops. Square PNG, 512 × 512 (at least 192 × 192)."),
+            },
         ];
         this.loginPicture = {
             key: "login_background",
@@ -231,6 +264,7 @@ export class ThemeSettingsPanel extends Component {
             logo: settings.branding.logo_url,
             favicon: settings.branding.favicon_url,
             login_background: settings.branding.login_background_url,
+            app_icon: settings.branding.app_icon_url,
         };
         this.state.loaded = true;
         this.loadFontSamples();
@@ -350,6 +384,41 @@ export class ThemeSettingsPanel extends Component {
         this.preview();
     }
 
+    get copilotKeyPlaceholder() {
+        const info = this.settings.copilot;
+        if (info.key_hint && !this.state.copilotKeyRemoved) {
+            return _t("Saved key %s", info.key_hint);
+        }
+        return info.env_key ? _t("Using ANTHROPIC_API_KEY of the server") : "sk-ant-…";
+    }
+
+    setCopilotKey(value) {
+        this.state.copilotKey = value;
+        this.state.copilotTest = null;
+    }
+
+    removeCopilotKey() {
+        this.state.copilotKey = "";
+        this.state.copilotKeyRemoved = true;
+        this.state.copilotTest = null;
+    }
+
+    /** Check the typed key (or the saved one) with the chosen model. */
+    async testCopilot() {
+        this.state.copilotTesting = true;
+        try {
+            const result = await this.orm.silent.call("mbt.copilot", "test_connection", [
+                this.state.copilotKey.trim() || null,
+                this.state.values.copilot_model,
+            ]);
+            this.state.copilotTest = { ok: true, message: _t("Connected: %s is ready.", result.model) };
+        } catch (error) {
+            this.state.copilotTest = { ok: false, message: error.data?.message || error.message };
+        } finally {
+            this.state.copilotTesting = false;
+        }
+    }
+
     // ------------------------------------------------------------------
     // Actions
     // ------------------------------------------------------------------
@@ -374,9 +443,11 @@ export class ThemeSettingsPanel extends Component {
         const defaultSchemeChanged = this.settings.values.color_scheme !== this.state.values.color_scheme;
         let result;
         try {
+            const key = this.state.copilotKey.trim();
             result = await this.orm.call("mbt.theme", "save_settings", [
                 { ...this.state.values },
                 { ...this.state.branding },
+                key || (this.state.copilotKeyRemoved ? "" : null),
             ]);
         } finally {
             this.state.saving = false;

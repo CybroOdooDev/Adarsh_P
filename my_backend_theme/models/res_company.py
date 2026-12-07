@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools.image import binary_to_image
 
 from odoo.addons.my_backend_theme.models.theme import get_theme_values
 
@@ -7,7 +8,10 @@ from odoo.addons.my_backend_theme.models.theme import get_theme_values
 ALLOWED_IMAGE_TYPES = {
     "image/png", "image/jpeg", "image/gif", "image/webp", "image/vnd.microsoft.icon",
 }
-IMAGE_FIELDS = ("mbt_logo", "mbt_favicon", "mbt_login_background")
+IMAGE_FIELDS = ("mbt_logo", "mbt_favicon", "mbt_login_background", "mbt_app_icon")
+# The app icon is resized to PNG for phones and desktops (see controllers/main.py).
+APP_ICON_TYPES = {"image/png", "image/jpeg", "image/webp"}
+APP_ICON_MIN_SIZE = 192
 
 
 class ResCompany(models.Model):
@@ -20,6 +24,10 @@ class ResCompany(models.Model):
     mbt_logo = fields.Binary(string="Backend Logo", attachment=True)
     mbt_favicon = fields.Binary(string="Backend Favicon", attachment=True)
     mbt_login_background = fields.Binary(string="Login Picture", attachment=True)
+    mbt_app_icon = fields.Binary(
+        string="App Icon", attachment=True,
+        help="Icon of Odoo installed as an app on phones and desktops.",
+    )
 
     @api.constrains(*IMAGE_FIELDS)
     def _check_mbt_images(self):
@@ -35,13 +43,25 @@ class ResCompany(models.Model):
                         field=company._fields[field_name].string,
                         mimetype=mimetype,
                     ))
+            icon = company.mbt_app_icon
+            if icon:
+                if icon.mimetype not in APP_ICON_TYPES:
+                    raise ValidationError(self.env._("The app icon must be a PNG, JPEG or WebP picture."))
+                width, height = binary_to_image(icon).size
+                if min(width, height) < APP_ICON_MIN_SIZE:
+                    raise ValidationError(self.env._(
+                        "The app icon must be at least %(size)s × %(size)s pixels (512 × 512 looks best).",
+                        size=APP_ICON_MIN_SIZE,
+                    ))
+
+    def _mbt_unique(self):
+        return int(self.write_date.timestamp()) if self.write_date else 0
 
     def _mbt_image_url(self, field_name):
         self.ensure_one()
         if not self.sudo()[field_name]:
             return None
-        unique = int(self.write_date.timestamp()) if self.write_date else 0
-        return f"/my_theme/image/{self.id}/{field_name}?unique={unique}"
+        return f"/my_theme/image/{self.id}/{field_name}?unique={self._mbt_unique()}"
 
     def _mbt_branding(self):
         """Branding shown on the login page and in the backend shell."""
@@ -51,7 +71,15 @@ class ResCompany(models.Model):
             "logo_url": self._mbt_image_url("mbt_logo"),
             "favicon_url": self._mbt_image_url("mbt_favicon"),
             "login_background_url": self._mbt_image_url("mbt_login_background"),
+            "app_icon_url": self._mbt_image_url("mbt_app_icon"),
         }
+
+    def _mbt_app_icon_url(self, size):
+        """The app icon as a square PNG of ``size`` pixels, or None."""
+        self.ensure_one()
+        if not self.sudo().mbt_app_icon:
+            return None
+        return f"/my_theme/app_icon/{self.id}/{size}?unique={self._mbt_unique()}"
 
     def _mbt_login_values(self):
         """Everything web.login needs (see views/login_templates.xml)."""

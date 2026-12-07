@@ -1,0 +1,47 @@
+// Point of Sale with the "Point of Sale" colour switch on (see pos_colors.js).
+// The POS is compiled with Odoo's purple; these swap in the theme colours.
+
+body.mbt_pos_colors {
+    --primary: var(--mbt-primary);
+    --primary-rgb: var(--mbt-primary-rgb);
+    --link-color: var(--mbt-primary);
+    --link-color-rgb: var(--mbt-primary-rgb);
+
+    .btn-primary {
+        --btn-color: var(--mbt-on-primary);
+        --btn-bg: var(--mbt-primary);
+        --btn-border-color: var(--mbt-primary);
+        --btn-hover-color: var(--mbt-on-primary);
+        --btn-hover-bg: color-mix(in srgb, var(--mbt-primary) 85%, black);
+        --btn-hover-border-color: color-mix(in srgb, var(--mbt-primary) 85%, black);
+        --btn-active-color: var(--mbt-on-primary);
+        --btn-active-bg: color-mix(in srgb, var(--mbt-primary) 75%, black);
+        --btn-active-border-color: color-mix(in srgb, var(--mbt-primary) 75%, black);
+        --btn-disabled-color: var(--mbt-on-primary);
+        --btn-disabled-bg: var(--mbt-primary);
+        --btn-disabled-border-color: var(--mbt-primary);
+        --btn-focus-shadow-rgb: var(--mbt-primary-rgb);
+    }
+    .btn-outline-primary {
+        --btn-color: var(--mbt-primary);
+        --btn-border-color: var(--mbt-primary);
+        --btn-hover-color: var(--mbt-on-primary);
+        --btn-hover-bg: var(--mbt-primary);
+        --btn-hover-border-color: var(--mbt-primary);
+        --btn-active-color: var(--mbt-on-primary);
+        --btn-active-bg: var(--mbt-primary);
+        --btn-active-border-color: var(--mbt-primary);
+    }
+    .border-primary {
+        border-color: var(--mbt-primary) !important;
+    }
+    .form-check-input:checked {
+        background-color: var(--mbt-primary);
+        border-color: var(--mbt-primary);
+    }
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--mbt-primary);
+        box-shadow: 0 0 0 .2rem rgba(var(--mbt-primary-rgb), .2);
+    }
+}

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="my_backend_theme.CopilotButton">
+        <button t-if="this.theme.state.values.copilot" type="button"
+                class="o_nav_entry btn border-0 mbt_copilot_button" t-att-class="{ active: this.copilot.state.open }"
+                title="AI Copilot" aria-label="AI Copilot" t-on-click="() => this.copilot.toggle()">
+            <i class="oi" data-icon="wand_stars"/>
+        </button>
+    </t>
+
+    <t t-name="my_backend_theme.CopilotContainer">
+        <CopilotPanel t-if="this.copilot.state.open and this.theme.state.values.copilot"/>
+    </t>
+
+    <t t-name="my_backend_theme.CopilotPanel">
+        <aside class="mbt_copilot d-print-none" role="complementary" aria-labelledby="mbt_copilot_title">
+            <header class="mbt_copilot_header">
+                <i class="oi fs-4" data-icon="wand_stars"/>
+                <div class="flex-grow-1">
+                    <h2 id="mbt_copilot_title" class="h5 mb-0">AI Copilot</h2>
+                    <div class="text-muted small">Reads your data, never changes it</div>
+                </div>
+                <button type="button" class="btn btn-light btn-sm mbt_copilot_new" title="New chat" aria-label="New chat"
+                        t-att-disabled="this.state.sending or !this.state.messages.length" t-on-click="() => this.newChat()">
+                    <i class="oi" data-icon="edit_square"/>
+                </button>
+                <button type="button" class="btn btn-light btn-sm" title="Close" aria-label="Close"
+                        t-on-click="() => this.copilot.close()">
+                    <i class="oi" data-icon="close"/>
+                </button>
+            </header>
+
+            <div class="mbt_copilot_messages" t-ref="this.list" aria-live="polite">
+                <t t-if="!this.state.loaded">
+                    <div class="text-center text-muted p-4"><i class="fa fa-circle-o-notch fa-spin"/></div>
+                </t>
+                <t t-elif="!this.state.configured">
+                    <div class="alert alert-warning m-3">
+                        The copilot has no Claude API key yet. An administrator can add one in
+                        Theme Settings, under Features.
+                    </div>
+                </t>
+                <t t-elif="!this.state.messages.length">
+                    <div class="mbt_copilot_welcome">
+                        <p class="mb-2">Ask about your records, totals and the page you have open.</p>
+                        <button t-foreach="this.suggestions" t-as="suggestion" t-key="suggestion_index"
+                                type="button" class="btn btn-outline-primary btn-sm mbt_copilot_suggestion"
+                                t-on-click="() => this.send(suggestion)" t-out="suggestion"/>
+                    </div>
+                </t>
+                <t t-foreach="this.state.messages" t-as="message" t-key="message_index">
+                    <div t-if="message.role === 'user'" class="mbt_copilot_msg mbt_copilot_msg_user" t-out="message.text"/>
+                    <div t-else="" class="mbt_copilot_msg mbt_copilot_msg_assistant" t-out="message.html"/>
+                </t>
+                <div t-if="this.state.sending" class="mbt_copilot_msg mbt_copilot_msg_assistant mbt_copilot_typing">
+                    <span/><span/><span/>
+                    <span class="visually-hidden">Thinking</span>
+                </div>
+            </div>
+
+            <div t-if="this.state.error" class="alert alert-danger mx-3 mb-0 py-2 small mbt_copilot_error" role="alert"
+                 t-out="this.state.error"/>
+
+            <footer class="mbt_copilot_footer">
+                <textarea class="form-control" rows="2" t-ref="this.input" name="question"
+                          placeholder="Ask a question…" aria-label="Question" maxlength="4000"
+                          t-att-value="this.state.question" t-att-disabled="!this.state.configured"
+                          t-on-input="(ev) => this.state.question = ev.target.value"
+                          t-on-keydown="(ev) => this.onKeydown(ev)"/>
+                <button type="button" class="btn btn-primary mbt_copilot_send" title="Send" aria-label="Send"
+                        t-att-disabled="this.state.sending or !this.state.question.trim() or !this.state.configured"
+                        t-on-click="() => this.send()">
+                    <i class="oi" data-icon="send"/>
+                </button>
+            </footer>
+            <div class="mbt_copilot_note">Answers come from Claude and can be wrong. Check important figures.</div>
+        </aside>
+    </t>
+
+</templates>

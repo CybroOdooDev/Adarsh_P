@@ -35,6 +35,7 @@ export class AppSidebar extends Component {
         // Let the stylesheet drop the space kept for the menu when it is not shown.
         useEffect(() => {
             document.body.classList.toggle("mbt_sidebar_hidden", !this.isVisible);
+            document.body.classList.toggle("mbt_panel_hidden", this.isVisible && !this.hasPanel);
         });
     }
 
@@ -62,8 +63,9 @@ export class AppSidebar extends Component {
         return this.layout === "sidebar";
     }
 
+    /** The panel beside the icons, only when the current app has menus to list. */
     get hasPanel() {
-        return this.layout === "icon_panel";
+        return this.layout === "icon_panel" && this.currentAppSections.length > 0;
     }
 
     get apps() {

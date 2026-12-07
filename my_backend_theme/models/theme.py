@@ -7,6 +7,7 @@ The browser edits the settings in the theme drawer through ``mbt.theme``.
 """
 import base64
 import binascii
+import os
 import re
 from urllib.parse import quote_plus
 
@@ -84,9 +85,10 @@ LAYOUTS = {
 }
 THEME_LAYOUTS = {
     "classic": "Classic",
-    "cards": "Cards",
+    "workspace": "Workspace",
     "banner": "Banner",
-    "contrast": "Contrast",
+    "aurora": "Aurora",
+    "studio": "Studio",
 }
 TOPBAR_STYLES = {
     "solid": "Solid",
@@ -146,6 +148,14 @@ LOGIN_SCHEMES = {
 # Where the chatter sits in forms: Odoo's rule (beside the form on very wide
 # screens), beside it from 1200px wide, or always below.
 CHATTER_POSITIONS = {"auto": "Automatic", "side": "Beside the form", "bottom": "Below the form"}
+
+
+# Claude models for the AI copilot.
+COPILOT_MODELS = {
+    "claude-opus-5-5": "Claude Opus 5.5",
+    "claude-sonnet-5-5": "Claude Sonnet 5.5",
+    "claude-haiku-5-5": "Claude Haiku 5.5",
+}
 
 
 class Setting:
@@ -233,6 +243,17 @@ SETTINGS = {
     # Odoo Community: Enterprise-only settings and their "Enterprise" badge.
     # Odoo Enterprise: the Studio promotion icon in the top bar.
     "hide_upgrade_prompts": Setting("bool", False, body_class=True),
+    # Colours outside the backend.
+    # Installed app (PWA): title bar, splash screen and browser toolbar.
+    "pwa_colors": Setting("bool", True),
+    # Customer portal pages (without the Website app, which has its own theme).
+    "portal_colors": Setting("bool", False),
+    # Point of Sale buttons and highlights.
+    "pos_colors": Setting("bool", False),
+    # AI copilot (Claude): a chat panel for every internal user. The API key
+    # is a separate system parameter, never sent to the browser (copilot.py).
+    "copilot": Setting("bool", False),
+    "copilot_model": Setting("choice", "claude-opus-5-5", choices=COPILOT_MODELS),
 }
 
 
@@ -324,6 +345,31 @@ def _color_vars(name, hex_color):
     )
 
 
+# Background of the backend in dark mode (see primary_variables.dark.scss)
+# and of the dark top bar (see theme.scss).
+DARK_BACKGROUND = "#1a1c22"
+DARK_CHROME_BASE = "#16181d"
+
+
+def _mix(rgb, other_rgb, ratio):
+    """``ratio`` of ``rgb`` and the rest of ``other_rgb``, like CSS color-mix."""
+    return tuple(round(a * ratio + b * (1 - ratio)) for a, b in zip(rgb, other_rgb))
+
+
+def chrome_color(values, dark=False):
+    """Colour of the backend top bar, for the browser's and the installed
+    app's title bar (``theme-color``). Mirrors --mbt-chrome in theme.scss
+    and the layouts/*.scss files."""
+    if not values["pwa_colors"]:
+        return None
+    if values["topbar_style"] != "solid":
+        return DARK_BACKGROUND if dark else "#ffffff"
+    if not dark:
+        return values["primary_color"]
+    primary = values["dark_primary_color"] or _hex(_lighten(_rgb(values["primary_color"]), 0.25))
+    return _hex(_mix(_rgb(primary), _rgb(DARK_CHROME_BASE), 0.3))
+
+
 def font_family(values):
     """(CSS family name or None, loaded from Google Fonts)."""
     if values["custom_font"]:
@@ -374,6 +420,7 @@ BRANDING_FIELDS = {
     "logo": "mbt_logo",
     "favicon": "mbt_favicon",
     "login_background": "mbt_login_background",
+    "app_icon": "mbt_app_icon",
 }
 
 
@@ -410,6 +457,16 @@ class MbtTheme(models.AbstractModel):
                 "company_name": company.name,
                 **company._mbt_branding(),
             },
+            "copilot": self._copilot_info(),
+        }
+
+    def _copilot_info(self):
+        """API key status for the drawer (never the key itself)."""
+        key = self.env["mbt.copilot"]._api_key()
+        return {
+            "key_hint": f"…{key[-4:]}" if key else None,
+            "env_key": bool(os.environ.get("ANTHROPIC_API_KEY")),
+            "models": [{"key": code, "label": label} for code, label in COPILOT_MODELS.items()],
         }
 
     @api.model
@@ -419,12 +476,13 @@ class MbtTheme(models.AbstractModel):
         return build_theme_css({**get_theme_values(self.env), **check_theme_values(self.env, values)})
 
     @api.model
-    def save_settings(self, values, branding=None):
+    def save_settings(self, values, branding=None, copilot_api_key=None):
         """Save theme values (for every user) and the current company's branding.
 
         ``branding`` maps brand_name to a string, and logo, favicon and
         login_background to base64 content, False to remove it, or None
-        (or absent) to keep it.
+        (or absent) to keep it. ``copilot_api_key``: a new key, "" to remove
+        the saved one, None to keep it.
         """
         self._check_theme_admin()
         cleaned = check_theme_values(self.env, values)
@@ -434,13 +492,21 @@ class MbtTheme(models.AbstractModel):
             icp.set_str(PARAM_PREFIX + key, SETTINGS[key].to_param(value))
         if branding:
             self._save_branding(branding)
+        if copilot_api_key is not None:
+            if not isinstance(copilot_api_key, str) or len(copilot_api_key) > 300:
+                raise ValidationError(self.env._("Invalid API key."))
+            icp.set_str(PARAM_PREFIX + "copilot_api_key", copilot_api_key.strip() or None)
         new_values = get_theme_values(self.env)
         if new_values["color_scheme"] != old_scheme:
             # Users who follow the company default must see the new default.
             self.env["res.users"].sudo().search([
                 ("share", "=", False), ("mbt_color_scheme", "=", "default"),
             ])._mbt_sync_enterprise_scheme()
-        return {"values": new_values, "branding": self.env.company._mbt_branding()}
+        return {
+            "values": new_values,
+            "branding": self.env.company._mbt_branding(),
+            "copilot": self._copilot_info(),
+        }
 
     def _save_branding(self, branding):
         vals = {}

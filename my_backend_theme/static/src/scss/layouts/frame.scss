@@ -1,0 +1,322 @@
+// The frame shared by every screen layout: top bar styles, menu positions
+// (the app rail, the icon panel, the apps bar) and their entries.
+//
+// Layouts, menu positions and top bar styles are classes on <body>
+// (mbt_theme_layout_*, mbt_layout_*, mbt_topbar_style_*) set by the server
+// and changed live by the theme drawer (theme_plugin.js). The files of this
+// folder are one bundle, compiled together, in the manifest's order:
+//   frame.scss       this file
+//   floating.scss    what the styled layouts share (canvas, top bar menus, ...)
+//   <layout>.scss    one file per layout; Classic is Odoo's own frame and has none
+
+// Layouts with a canvas: the top bar, the menus and each screen float on it.
+$mbt-floating-layouts: ".mbt_theme_layout_workspace, .mbt_theme_layout_banner, .mbt_theme_layout_aurora";
+// Every layout but Classic.
+$mbt-styled-layouts: "#{$mbt-floating-layouts}, .mbt_theme_layout_studio";
+// Menu positions with a rail or a bar in place of the apps menu.
+$mbt-rail-layouts: ".mbt_layout_sidebar, .mbt_layout_icon_bar, .mbt_layout_icon_panel";
+
+$mbt-card-shadow: 0 .125rem .5rem rgba(15, 23, 42, .06), 0 0 0 1px rgba(15, 23, 42, .04);
+
+:root {
+    --mbt-sidebar-width: 15rem;
+    --mbt-iconbar-width: 4.25rem;
+    --mbt-panel-width: 13.5rem;
+    --mbt-appsbar-height: 3.25rem;
+    // Space around the floating parts (Workspace, Banner and Aurora layouts), and their corners.
+    --mbt-gap: 0px;
+    --mbt-radius: 0px;
+    --mbt-canvas: #eef1f5;
+    // Odoo's view colour (white, or dark grey in dark mode): --body-bg is
+    // the page colour, a shade darker. Compiled into each bundle.
+    --mbt-view-bg: #{$o-view-background-color};
+}
+html[data-theme="dark"] {
+    --mbt-canvas: #121419;
+}
+
+// ---- Top bar styles --------------------------------------------------------------
+// The top bar and the app rail are the "chrome" (see theme.scss): solid uses
+// the primary colour, light and glass the page colours.
+body.mbt_topbar_style_light,
+body.mbt_topbar_style_glass {
+    --mbt-chrome: var(--body-bg);
+    --mbt-on-chrome: var(--body-color);
+    --mbt-rail-bg: var(--body-bg);
+    --mbt-on-rail: var(--body-color);
+
+    .o_main_navbar {
+        box-shadow: 0 1px 0 var(--border-color);
+    }
+    .o_main_navbar .o_menu_brand {
+        color: var(--mbt-primary);
+        font-weight: 600;
+    }
+}
+body.mbt_topbar_style_glass {
+    --mbt-chrome: color-mix(in srgb, var(--body-bg) 72%, transparent);
+    --mbt-chrome-blur: blur(12px) saturate(1.4);
+}
+
+// Enterprise makes the top bar transparent on its home menu; keep ours, or
+// the top bar icons can't be told from the background.
+body.o_web_client.o_home_menu_background:not(.o_in_studio):not(.o_home_menu_background_custom):not(.mbt_topbar_style_glass, .mbt_theme_layout_aurora) .o_main_navbar {
+    background: var(--mbt-chrome);
+}
+
+// See-through top bars. The colour and the blur sit on a layer behind the
+// bar: a backdrop-filter on the bar itself traps fixed pop-ups in it, and
+// Chrome then draws a dark box behind the systray (its badge has a transform).
+// Entries are see-through too, or their colour would stack on the bar's.
+body:is(.mbt_topbar_style_glass, .mbt_theme_layout_aurora) .o_main_navbar {
+    --NavBar-entry-backgroundColor: transparent;
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: var(--mbt-chrome);
+        backdrop-filter: var(--mbt-chrome-blur, none);
+        pointer-events: none;
+    }
+    .o_menu_systray {
+        background-color: transparent;
+    }
+}
+
+// ---- Menu positions --------------------------------------------------------------
+// On <body>, so the top bar style classes on <body> change what they resolve to.
+body {
+    --mbt-rail-bg: color-mix(in srgb, var(--mbt-chrome) 88%, black);
+    --mbt-on-rail: var(--mbt-on-chrome);
+}
+body.mbt_layout_sidebar {
+    --mbt-rail-width: var(--mbt-sidebar-width);
+    --mbt-menu-width: var(--mbt-rail-width);
+}
+body.mbt_layout_icon_bar {
+    --mbt-rail-width: var(--mbt-iconbar-width);
+    --mbt-menu-width: var(--mbt-rail-width);
+}
+body.mbt_layout_icon_panel {
+    --mbt-rail-width: var(--mbt-iconbar-width);
+    --mbt-menu-width: calc(var(--mbt-iconbar-width) + var(--mbt-gap) + var(--mbt-panel-width));
+}
+// No panel when the current app has no menus (the home screen, Dashboard...):
+// the page takes its place.
+body.mbt_layout_icon_panel.mbt_panel_hidden {
+    --mbt-menu-width: var(--mbt-rail-width);
+}
+// The rail or the apps bar replaces the apps dropdown (Community) and the
+// app icon of Enterprise's home menu toggle, which keeps the app name.
+body:is(#{$mbt-rail-layouts}, .mbt_layout_apps_bar):not(.mbt_sidebar_hidden) {
+    .o_main_navbar :is(.o_navbar_apps_menu, .o_menu_toggle > .o_menu_brand_icon) {
+        display: none !important;
+    }
+    .o_main_navbar .o_menu_toggle.hasImage > .o_menu_brand {
+        margin-inline-start: 0 !important;
+    }
+    // Community: the app name has no start padding of its own (the apps
+    // menu sits before it); without that menu it would touch the edge.
+    .o_main_navbar > .o_menu_brand {
+        padding-inline-start: 1.5rem;
+    }
+}
+body:is(#{$mbt-rail-layouts}):not(.mbt_sidebar_hidden) {
+    padding-inline-start: calc(var(--mbt-menu-width) + var(--mbt-gap));
+
+    // Website's fullscreen hint is absolute and full width: without a start
+    // offset it begins after the padding and overflows the page.
+    .o_fullscreen_indication {
+        inset-inline-start: 0;
+    }
+}
+// The rail or panel lists the current app's menus.
+body:is(.mbt_layout_sidebar, .mbt_layout_icon_panel):not(.mbt_sidebar_hidden) .o_main_navbar .o_menu_sections {
+    visibility: hidden;
+}
+body.mbt_layout_apps_bar:not(.mbt_sidebar_hidden) {
+    padding-top: calc(var(--mbt-appsbar-height) + var(--mbt-gap));
+}
+
+.mbt_app_sidebar,
+.mbt_app_panel,
+.mbt_apps_bar {
+    position: fixed;
+    z-index: 1029;
+    background: var(--mbt-rail-bg);
+    color: var(--mbt-on-rail);
+    border-radius: var(--mbt-radius);
+    scrollbar-width: thin;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+}
+.mbt_app_sidebar,
+.mbt_app_panel {
+    inset-block: var(--mbt-gap);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.mbt_app_sidebar {
+    inset-inline-start: var(--mbt-gap);
+    width: var(--mbt-rail-width);
+}
+.mbt_app_panel {
+    inset-inline-start: calc(var(--mbt-gap) * 2 + var(--mbt-rail-width));
+    width: var(--mbt-panel-width);
+    padding-top: .5rem;
+    // Beside a solid rail the panel is a shade lighter.
+    background: color-mix(in srgb, var(--mbt-rail-bg) 92%, var(--mbt-on-rail));
+
+    .mbt_sidebar_sections {
+        margin-inline-start: .5rem;
+    }
+}
+.mbt_app_panel_title {
+    padding: .5rem 1rem;
+    font-size: 1.05em;
+    font-weight: 600;
+}
+.mbt_apps_bar {
+    top: var(--mbt-gap);
+    inset-inline: var(--mbt-gap);
+    height: var(--mbt-appsbar-height);
+    display: flex;
+    align-items: center;
+    padding-inline: .5rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    .mbt_sidebar_apps {
+        display: flex;
+        gap: .25rem;
+    }
+    .mbt_sidebar_app {
+        margin: 0;
+        padding: .25rem .625rem .25rem .375rem;
+    }
+    .mbt_sidebar_icon {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+    .mbt_active > .mbt_sidebar_app {
+        box-shadow: inset 0 -3px 0 var(--mbt-secondary);
+    }
+}
+// With a rail in a page-coloured style, separate it from the content.
+body:is(.mbt_topbar_style_light, .mbt_topbar_style_glass):not(#{$mbt-styled-layouts}) {
+    .mbt_app_sidebar,
+    .mbt_app_panel {
+        border-inline-end: 1px solid var(--border-color);
+    }
+    .mbt_apps_bar {
+        border-bottom: 1px solid var(--border-color);
+    }
+}
+
+.mbt_sidebar_brand {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: var(--o-navbar-height, 46px);
+    padding: .5rem .75rem;
+    font-weight: 600;
+
+    img {
+        max-height: 2rem;
+        max-width: 100%;
+    }
+    body:is(.mbt_layout_icon_bar, .mbt_layout_icon_panel) & {
+        justify-content: center;
+    }
+}
+.mbt_sidebar_initial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border-radius: .5rem;
+    background: var(--mbt-secondary);
+    color: var(--mbt-on-secondary);
+}
+.mbt_sidebar_app {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin: .125rem .5rem;
+    padding: .375rem .5rem;
+    border-radius: .5rem;
+    opacity: .85;
+    white-space: nowrap;
+
+    &:hover {
+        background: color-mix(in srgb, var(--mbt-on-rail) 10%, transparent);
+        opacity: 1;
+    }
+    body:is(.mbt_layout_icon_bar, .mbt_layout_icon_panel) & {
+        justify-content: center;
+    }
+}
+.mbt_active > .mbt_sidebar_app {
+    background: color-mix(in srgb, var(--mbt-on-rail) 14%, transparent);
+    box-shadow: inset 3px 0 0 var(--mbt-secondary);
+    opacity: 1;
+    font-weight: 600;
+}
+.mbt_sidebar_icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border-radius: .5rem;
+    overflow: hidden;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+}
+.mbt_sidebar_label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mbt_sidebar_sections {
+    margin: .25rem .5rem .5rem 3.25rem;
+    padding: 0;
+    font-size: .925em;
+
+    a {
+        display: block;
+        padding: .25rem .5rem;
+        border-radius: .375rem;
+        opacity: .85;
+
+        &:hover {
+            background: color-mix(in srgb, var(--mbt-on-rail) 10%, transparent);
+            opacity: 1;
+        }
+    }
+}
+.mbt_sidebar_group {
+    padding: .5rem .5rem .125rem;
+    font-size: .8em;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    opacity: .6;
+}

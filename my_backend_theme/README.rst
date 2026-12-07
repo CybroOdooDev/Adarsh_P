@@ -3,8 +3,8 @@ My Backend Theme
 ================
 
 A settings-driven theme for the Odoo 20 backend, for Community and Enterprise.
-It covers colours, fonts, three menu layouts, dark mode, branding, a styled
-login page and a personal home dashboard.
+It covers colours, fonts, screen layouts, menu layouts, dark mode, branding,
+a styled login page and a personal home dashboard.
 
 License: LGPL-3. Depends on ``web`` and ``mail``.
 
@@ -19,6 +19,22 @@ Features
 * **Fonts.** Choose the system font, a font shipped with Odoo (Roboto, Open
   Sans, Lato, Montserrat, Raleway), or a Google font (Inter, Poppins, Nunito).
   There are three text sizes.
+* **Screen layouts.** How each screen is framed (they change the look, not the
+  row height):
+
+  * *Classic*: Odoo's own frame, in the theme colours.
+  * *Workspace*: the top bar and each screen float on a canvas tinted with
+    the primary colour; the screen header is its own card, and list rows,
+    kanban cards and form sheets are rounded tiles.
+  * *Banner*: a band of the primary colour behind each screen header, with
+    the content overlapping it as a card.
+  * *Aurora*: a soft gradient of the two theme colours behind frosted-glass
+    panels. Where the browser cannot blur, or the user asked for reduced
+    transparency, the panels are opaque.
+  * *Studio*: a page-coloured top bar with a primary-colour accent, a large
+    title with the breadcrumbs above it, the search on its own row, and thin
+    lines instead of boxes.
+
 * **Menu layouts.**
 
   * *Top menu*: Odoo's own layout.
@@ -34,6 +50,38 @@ Features
   backend logo, a favicon and a login picture.
 * **Login page.** A centred card or a split screen with the picture, in light,
   dark or follow-the-device colours.
+* **Installed app (PWA).** When Odoo is installed as an app on a phone or
+  desktop, its title bar, splash screen and the mobile browser toolbar take
+  the top bar colour (switch *Installed app*, on by default). Each company can
+  upload an app icon (PNG, JPEG or WebP, square, at least 192 × 192), served
+  as 192, 512 and 180 px (iPhone and iPad) PNGs. The app is named after the
+  brand name, unless *Web App Name* is set in the general settings.
+* **Customer portal and Point of Sale.** Two switches, off by default, give
+  portal pages (without the Website app) and the Point of Sale the theme
+  colours. The Point of Sale gets its stylesheet inside the page, so it keeps
+  the colours offline.
+* **AI copilot (Claude).** Off by default. A chat panel, opened from the top
+  bar, that answers questions about the business data: "my overdue
+  activities", "top customers this year", "summarise this quotation". It
+  knows the page and record that is open, and links records in its answers.
+
+  * It only *reads*: its tools search, count, group and read records, with
+    the asking user's own access rights and record rules. It cannot create,
+    change or delete anything.
+  * Some data is never given to it, even for administrators: system
+    parameters (the API key among them), API keys, login logs, devices, other
+    people's copilot chats, passwords, tokens, signatures and pictures.
+  * The administrator chooses the model (Claude Opus 5.5 by default, Sonnet
+    5.5 or Haiku 5.5) and enters an Anthropic API key in the drawer
+    (*Features > AI copilot*); *Test* checks the key without spending tokens.
+    The key is stored as the system parameter
+    ``my_backend_theme.copilot_api_key`` and never sent to the browser.
+    Without it, the server's ``ANTHROPIC_API_KEY`` environment variable is
+    used.
+  * Each user has one conversation (``mbt.copilot.chat``), visible only to
+    them, until they start a new chat.
+  * Needs the ``anthropic`` Python package on the server
+    (``pip install anthropic``). The rest of the theme works without it.
 * **Home dashboard.** An app opened by default, showing the current user's:
 
   * overdue activities and tasks, and those due today;
@@ -58,13 +106,19 @@ Primary Colour             ``my_backend_theme.primary_color``          ``#2f5d8a
 Secondary Colour           ``my_backend_theme.secondary_color``        ``#e07a3f``
 Font                       ``my_backend_theme.font_family``            System default
 Text Size                  ``my_backend_theme.font_size``              Medium
+Screen Layout              ``my_backend_theme.theme_layout``           Classic
 Menu Layout                ``my_backend_theme.layout``                 Top menu
 Default Colour Scheme      ``my_backend_theme.color_scheme``           Light
 Login Page Style           ``my_backend_theme.login_style``            Centred card
 Login Page Colours         ``my_backend_theme.login_color_scheme``     Light
+Installed App Colours      ``my_backend_theme.pwa_colors``             On
+Portal Colours             ``my_backend_theme.portal_colors``          Off
+Point of Sale Colours      ``my_backend_theme.pos_colors``             Off
+AI Copilot                 ``my_backend_theme.copilot``                Off
+AI Copilot Model           ``my_backend_theme.copilot_model``          ``claude-opus-5-5``
 =========================  ==========================================  ===============
 
-Brand name, logo, favicon and login picture are fields on the company
+Brand name, logo, favicon, login picture and app icon are fields on the company
 (``res.company``). The per-user colour scheme is ``res.users.mbt_color_scheme``,
 and users can change their own.
 
@@ -93,9 +147,12 @@ How it works
     and its own dark palette.
   * *Follow the device:* the device's preference is passed to the server in a
     cookie (``mbt_os_scheme``).
-* **Layouts.** A ``mbt_layout_*`` class on ``<body>`` selects the layout. The
-  rail is an OWL component in the ``main_components`` registry. No core
-  component is patched.
+* **Layouts.** ``mbt_theme_layout_*`` and ``mbt_layout_*`` classes on
+  ``<body>`` select the screen and menu layouts. The rail is an OWL component
+  in the ``main_components`` registry. No core component is patched.
+  Version 20.0.3.5.0 replaced the *Cards* and *Contrast* screen layouts,
+  which were too close to Odoo's own: on upgrade, *Cards* becomes
+  *Workspace* and *Contrast* becomes *Classic*.
 * **Dashboard.** ``res.users.mbt_get_dashboard_data`` runs with the caller's
   own rights. A card appears only when the user can read its model and the
   app is installed (Sales, Invoicing, Project). Record rules apply to every
@@ -114,16 +171,69 @@ Limitations
   contacts Google. Choose a local font if that is not wanted.
 * Dashboard: "Payments" are inbound payments created by the user, and
   "today" for task deadlines uses the server's UTC day.
-* Not included: an AI assistant, chatter position, record preview,
-  bookmarks, a language switcher and PWA settings.
+* With the Website app installed, the portal switch does nothing: portal
+  pages use the website's theme (edit it in the website editor).
+* Apps installed from a single Odoo app's "Install" shortcut (scoped apps)
+  keep Odoo's colours and icons.
+* The Point of Sale picks up a colour change when it reloads.
+* AI copilot: questions, the page context and the records Claude looks up
+  are sent to Anthropic, and every question is billed to the API key (the
+  conversation is sent again with each question; prompt caching makes the
+  repeated part cheaper). Answers can be wrong. While Claude answers, the
+  request keeps a database transaction open (up to a few minutes for
+  questions that need many look-ups). Requests use Anthropic's beta
+  server-side fallback: if Opus or Sonnet declines a request, another Claude
+  model answers it.
+
+Installation
+============
+
+1. Put ``my_backend_theme`` in a folder on the addons path.
+2. Install it, from *Apps* or from the command line::
+
+       tools/dev.sh install <db>
+
+3. Optional, for the AI copilot only: install the ``anthropic`` package in
+   the Python that runs Odoo::
+
+       tools/dev.sh copilot-deps
+
+4. Open *Settings > Backend Theme*, or the palette button (*Theme Settings*)
+   in the top bar.
+
+After changing the module's files, run ``tools/dev.sh update <db>`` and
+restart the server.
+
+Development
+===========
+
+``tools/dev.sh`` runs everything with one command. It finds ``odoo-bin``,
+the virtualenv's Python and ``odoo.conf`` from its own place
+(``<odoo>/custom_addons/my_backend_theme/tools``); set ``ODOO_DIR``,
+``ODOO_PYTHON``, ``ODOO_CONF`` or ``ODOO_ENTERPRISE`` when yours are
+elsewhere. Tests use ports 8071 and 8073, so a running server on 8069 can
+stay up.
+
+===================================  ============================================
+Command                              What it does
+===================================  ============================================
+``tools/dev.sh install <db>``        installs the module
+``tools/dev.sh update <db>``         upgrades it
+``tools/dev.sh test <db>``           upgrades it and runs all its tests
+``tools/dev.sh test <db> <tags>``    runs some, e.g. ``/my_backend_theme:TestUi``
+``tools/dev.sh shots <db>``          screenshots of every layout, light and dark
+``tools/dev.sh copilot-deps``        installs ``anthropic`` for the AI copilot
+===================================  ============================================
+
+Put ``--ee`` before the command to run on Odoo Enterprise (its addons are
+expected in ``<odoo>/enterprise-20.0``). Use a test database: tests and
+screenshots change the theme settings.
+
+Browser tests are skipped by Odoo when Chrome does not start in time;
+``dev.sh`` runs those again, up to three times.
 
 Tests
-=====
-
-::
-
-    ./odoo-bin -c odoo.conf -d <test_db> -i my_backend_theme \
-        --test-tags /my_backend_theme --stop-after-init
+-----
 
 The tests cover:
 
@@ -133,8 +243,35 @@ The tests cover:
 * branding: picture types, the image route, the login and backend pages;
 * dark mode: the preference, page load, follow-the-device and Enterprise
   sync;
-* dashboard access rights.
+* dashboard access rights, the apps, the copilot's tools and access rules.
 
-One browser tour (``test_ui``) runs the sidebar, the dashboard and the dark
-toggle. It needs the ``websocket-client`` Python package and Chrome, and Odoo
-skips it otherwise.
+Browser tours (``test_ui``) run the sidebar, the dashboard, the dark toggle,
+the theme drawer, record preview, line search and the top bar menus. They need Chrome and the ``websocket-client``
+Python package.
+
+Screenshots
+-----------
+
+``tools/dev.sh shots <db>`` takes 40 pictures: each of the five screen
+layouts, in light and dark, on a list and a form, each with a top bar menu
+open as well. They are written to ``/tmp/odoo_tests/<db>/screenshots``
+(or the ``screenshots`` folder of ``odoo.conf``), named
+``mbt_<layout>_<light|dark>_<list|form>[_menu]_*.png``. Moving things
+(the cursor, animations, onboarding pointers) are hidden, so two runs give
+the same pictures: compare them before and after a style change. These
+tests are tagged ``mbt_screenshots`` and are not part of the normal run.
+
+Where the styles are
+--------------------
+
+=============================================  ====================================
+File                                           Contents
+=============================================  ====================================
+``static/src/scss/theme.scss``                 theme colours and fonts on Odoo
+``static/src/scss/layouts/frame.scss``         top bar styles, rail, apps bar
+``static/src/scss/layouts/floating.scss``      what the styled layouts share
+``static/src/scss/layouts/<layout>.scss``      Workspace, Banner, Aurora, Studio
+``static/src/scss/style.scss``                 tab, button, field, checkbox styles
+``static/src/scss/login.scss``                 the login page
+``static/src/webclient/<feature>/``            each OWL component with its styles
+=============================================  ====================================

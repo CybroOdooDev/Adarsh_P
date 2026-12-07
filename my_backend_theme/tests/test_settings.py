@@ -1,10 +1,12 @@
 import base64
+import importlib.util
 import io
 
 from PIL import Image
 
 from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import TransactionCase, new_test_user, tagged
+from odoo.tools import file_path
 
 from odoo.addons.my_backend_theme.models.theme import (
     COLOR_PRESETS,
@@ -46,6 +48,11 @@ NEW_VALUES = {
     "hide_help_link": True,
     "hide_odoo_account": True,
     "hide_upgrade_prompts": True,
+    "pwa_colors": False,
+    "portal_colors": True,
+    "pos_colors": True,
+    "copilot": True,
+    "copilot_model": "claude-sonnet-5-5",
 }
 
 
@@ -174,10 +181,10 @@ class TestThemeSettings(TransactionCase):
             " mbt_popup_animation_default mbt_chatter_position_auto"
         )
         self.assertEqual(body_classes(default_theme_values()), defaults)
-        classes = body_classes({**default_theme_values(), "theme_layout": "cards", "layout": "icon_panel",
+        classes = body_classes({**default_theme_values(), "theme_layout": "workspace", "layout": "icon_panel",
                                 "topbar_style": "light", "button_style": "pill",
                                 "chatter_position": "bottom"}).split()
-        for cls in ("mbt_theme_layout_cards", "mbt_layout_icon_panel", "mbt_topbar_style_light",
+        for cls in ("mbt_theme_layout_workspace", "mbt_layout_icon_panel", "mbt_topbar_style_light",
                     "mbt_button_style_pill", "mbt_chatter_position_bottom"):
             self.assertIn(cls, classes)
 
@@ -207,3 +214,22 @@ class TestThemeSettings(TransactionCase):
             self.Theme.save_settings({"print_preview": "maybe"})
         with self.assertRaises(ValidationError):
             self.Theme.save_settings({"chatter_position": "left"})
+
+
+@tagged("post_install", "-at_install")
+class TestLayoutMigration(TransactionCase):
+
+    def test_removed_layouts_are_renamed(self):
+        path = file_path("my_backend_theme/migrations/20.0.3.5.0/post-migrate.py")
+        spec = importlib.util.spec_from_file_location("mbt_post_migrate_20_0_3_5_0", path)
+        migration = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(migration)
+        icp = self.env["ir.config_parameter"].sudo()
+        for old, new in (("cards", "workspace"), ("contrast", "classic"), ("banner", "banner")):
+            with self.subTest(old=old):
+                icp.set_str("my_backend_theme.theme_layout", old)
+                self.env.flush_all()  # the SQL below must see the value
+                migration.migrate(self.env.cr, "20.0.3.4.0")
+                self.env.invalidate_all()
+                self.env.transaction.invalidate_ormcache('stable')  # system parameters are cached
+                self.assertEqual(icp.get_str("my_backend_theme.theme_layout"), new)

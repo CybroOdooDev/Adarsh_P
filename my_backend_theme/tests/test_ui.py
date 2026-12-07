@@ -54,3 +54,33 @@ class TestUi(HttpCase):
         self.assertEqual(bookmarks.mapped("name"), ["Model list"])
         self.assertTrue(bookmarks.url.startswith(f"/odoo/action-{models.id}"))
         self.assertEqual(admin.lang, "fr_FR")
+
+    def test_icon_panel_only_with_menus(self):
+        """Icons + panel: no empty panel for an app without menus (Dashboard);
+        the page starts right after the icons. Settings has menus: panel shown."""
+        reset_theme_settings(self.env)
+        self.env["ir.config_parameter"].sudo().set_str("my_backend_theme.layout", "icon_panel")
+        self.env.ref("base.user_admin").mbt_color_scheme = "light"
+        check = """
+            (async () => {
+                const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+                await wait(500);
+                const panel = document.querySelector(".mbt_app_panel");
+                const rail = document.querySelector(".mbt_app_sidebar");
+                const content = document.querySelector(".o_action_manager");
+                const gap = content.getBoundingClientRect().left - rail.getBoundingClientRect().right;
+                const expectPanel = %s;
+                if (!!panel !== expectPanel) {
+                    console.error(`panel shown: ${!!panel}, expected: ${expectPanel}`);
+                } else if (!expectPanel && gap > 40) {
+                    console.error(`${gap}px of empty space between the icons and the page`);
+                } else if (expectPanel && content.getBoundingClientRect().left < panel.getBoundingClientRect().right) {
+                    console.error("the page is under the panel");
+                } else {
+                    console.log("test successful");
+                }
+            })();
+        """
+        ready = "!!document.querySelector('.mbt_app_sidebar') && !!document.querySelector('.o_action_manager .o_action')"
+        self.browser_js("/odoo/action-my_backend_theme.action_dashboard", check % "false", ready=ready, login="admin")
+        self.browser_js("/odoo/action-base.action_res_users", check % "true", ready=ready, login="admin")

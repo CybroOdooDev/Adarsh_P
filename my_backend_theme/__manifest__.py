@@ -18,13 +18,25 @@
         "web.assets_backend": [
             "my_backend_theme/static/src/scss/fonts.scss",
             "my_backend_theme/static/src/scss/theme.scss",
-            "my_backend_theme/static/src/scss/layout.scss",
+            # The frame, then what the styled layouts share, then each layout.
+            "my_backend_theme/static/src/scss/layouts/frame.scss",
+            "my_backend_theme/static/src/scss/layouts/floating.scss",
+            "my_backend_theme/static/src/scss/layouts/workspace.scss",
+            "my_backend_theme/static/src/scss/layouts/banner.scss",
+            "my_backend_theme/static/src/scss/layouts/aurora.scss",
+            "my_backend_theme/static/src/scss/layouts/studio.scss",
             "my_backend_theme/static/src/scss/style.scss",
             "my_backend_theme/static/src/webclient/**/*",
         ],
         "web.assets_frontend": [
             "my_backend_theme/static/src/scss/fonts.scss",
             "my_backend_theme/static/src/scss/login.scss",
+            "my_backend_theme/static/src/portal/portal.scss",
+        ],
+        # Point of Sale (only used when it is installed).
+        "point_of_sale._assets_pos": [
+            "my_backend_theme/static/src/pos/pos_colors.js",
+            "my_backend_theme/static/src/pos/pos_colors.scss",
         ],
         # Dark backend for Odoo Community (Enterprise has its own, see ir.http).
         "my_backend_theme.assets_web_dark": [

@@ -1,5 +1,6 @@
 from . import (
     bookmark,
+    copilot,
     dashboard,
     ir_http,
     ir_ui_view,

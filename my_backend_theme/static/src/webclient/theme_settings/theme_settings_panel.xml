@@ -50,7 +50,7 @@
                     <t t-if="this.state.tab === 'style'">
                         <section class="mbt_panel_section">
                             <h3 class="mbt_panel_heading">Layout</h3>
-                            <div class="mbt_tiles mbt_tiles_4">
+                            <div class="mbt_tiles mbt_tiles_5">
                                 <t t-foreach="this.themeLayouts" t-as="option" t-key="option.key">
                                     <t t-call="my_backend_theme.ThemeSettings.Tile" value="option.key" label="option.label"
                                        active="values.theme_layout === option.key" thumbClass="'mbt_thumb_theme mbt_thumb_theme_' + option.key"
@@ -174,6 +174,12 @@
                                 </t>
                             </div>
                         </section>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Other places</h3>
+                            <t t-foreach="this.colourSwitches" t-as="feature" t-key="feature.key">
+                                <t t-call="my_backend_theme.ThemeSettings.Switch"/>
+                            </t>
+                        </section>
                     </t>
 
                     <!-- Fonts -->
@@ -228,7 +234,7 @@
                             <input id="mbt_brand_name" type="text" class="form-control" name="brand_name" maxlength="64"
                                    t-att-value="this.state.branding.brand_name"
                                    t-on-input="(ev) => this.setBrandName(ev.target.value)"/>
-                            <p class="mbt_panel_help mt-1">Browser tab, sidebar and login page. Empty: Odoo's usual title.</p>
+                            <p class="mbt_panel_help mt-1">Browser tab, sidebar, login page and the installed app (unless "Web App Name" is set in Settings). Empty: Odoo&apos;s usual title.</p>
                         </section>
                         <t t-foreach="this.pictureFields" t-as="picture" t-key="picture.key">
                             <t t-call="my_backend_theme.ThemeSettings.Picture"/>
@@ -297,6 +303,43 @@
                             <h3 class="mbt_panel_heading">Top bar</h3>
                             <t t-foreach="this.topbarSwitches" t-as="feature" t-key="feature.key">
                                 <t t-call="my_backend_theme.ThemeSettings.Switch"/>
+                            </t>
+                        </section>
+                        <section class="mbt_panel_section mbt_copilot_settings">
+                            <h3 class="mbt_panel_heading">AI copilot</h3>
+                            <t t-set="feature" t-value="this.copilotSwitch"/>
+                            <t t-call="my_backend_theme.ThemeSettings.Switch"/>
+                            <t t-if="values.copilot">
+                                <label class="form-label small fw-semibold mt-2" for="mbt_copilot_model">Claude model</label>
+                                <select id="mbt_copilot_model" class="form-select form-select-sm" name="copilot_model"
+                                        t-on-change="(ev) => this.set('copilot_model', ev.target.value)">
+                                    <option t-foreach="this.settings.copilot.models" t-as="model" t-key="model.key"
+                                            t-att-value="model.key" t-att-selected="values.copilot_model === model.key"
+                                            t-out="model.label"/>
+                                </select>
+                                <p class="mbt_panel_help mt-1">Opus answers best; Sonnet and Haiku are faster and cost less per question.</p>
+
+                                <label class="form-label small fw-semibold mt-2" for="mbt_copilot_key">Anthropic API key</label>
+                                <div class="d-flex gap-2">
+                                    <input id="mbt_copilot_key" type="password" class="form-control form-control-sm" name="copilot_api_key"
+                                           autocomplete="off" t-att-value="this.state.copilotKey"
+                                           t-att-placeholder="this.copilotKeyPlaceholder"
+                                           t-on-input="(ev) => this.setCopilotKey(ev.target.value)"/>
+                                    <button type="button" class="btn btn-secondary btn-sm mbt_copilot_test"
+                                            t-att-disabled="this.state.copilotTesting" t-on-click="() => this.testCopilot()">Test</button>
+                                    <button t-if="this.settings.copilot.key_hint and !this.state.copilotKeyRemoved" type="button"
+                                            class="btn btn-link btn-sm text-danger" title="Remove the key" aria-label="Remove the key"
+                                            t-on-click="() => this.removeCopilotKey()">
+                                        <i class="oi" data-icon="delete"/>
+                                    </button>
+                                </div>
+                                <p t-if="this.state.copilotTest" class="small mt-1 mb-0" t-att-class="this.state.copilotTest.ok ? 'text-success' : 'text-danger'"
+                                   t-out="this.state.copilotTest.message"/>
+                                <p class="mbt_panel_help mt-1">
+                                    From the Anthropic Console (console.anthropic.com). Kept on the server, never shown again.
+                                    Questions, the page context and the records Claude looks up are sent to Anthropic,
+                                    and usage is billed to this key.
+                                </p>
                             </t>
                         </section>
                     </t>

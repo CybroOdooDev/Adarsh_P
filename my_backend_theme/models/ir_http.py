@@ -1,7 +1,9 @@
 from odoo import models
 from odoo.http import request
 
-from odoo.addons.my_backend_theme.models.theme import body_classes, get_theme_values
+from odoo.addons.my_backend_theme.models.theme import (
+    body_classes, build_theme_css, chrome_color, get_theme_values,
+)
 from odoo.addons.my_backend_theme.models.res_users import OS_SCHEME_COOKIE
 
 
@@ -23,12 +25,16 @@ class IrHttp(models.AbstractModel):
         context = super().webclient_rendering_context()
         user = self.env.user
         values = get_theme_values(self.env)
-        branding = self.env.company.sudo()._mbt_branding()
+        company = self.env.company.sudo()
+        branding = company._mbt_branding()
         context["mbt"] = {
             "body_classes": body_classes(values),
             "follows_device": user._mbt_color_scheme_preference() == "system",
             "brand_name": branding["brand_name"],
             "favicon_url": branding["favicon_url"],
+            # Browser toolbar and installed app title bar (None: Odoo's own).
+            "theme_color": chrome_color(values, dark=self.color_scheme() == "dark"),
+            "apple_touch_icon": company._mbt_app_icon_url(180),
             # Odoo Enterprise ships a complete dark stylesheet and registers
             # ``color_scheme`` on user settings; Community gets ours.
             "own_dark_bundle": "color_scheme" not in self.env["res.users.settings"]._fields,
@@ -46,4 +52,8 @@ class IrHttp(models.AbstractModel):
                 "brand_name": branding["brand_name"],
                 "logo_url": branding["logo_url"],
             }
+            if values["pos_colors"]:
+                # The Point of Sale works offline: it gets the stylesheet in
+                # the page instead of loading /my_theme/theme.css.
+                info["mbt_theme"]["css"] = build_theme_css(values)
         return info
