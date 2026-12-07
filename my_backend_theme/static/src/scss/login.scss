@@ -1,0 +1,272 @@
+// Login page. The look is driven by classes on .mbt_login (style and colour
+// scheme) inside web.login. Page-wide rules only apply to the plain login
+// layout; with the Website app the page keeps the website's header and look.
+
+$-plain: "body:has(.mbt_login):not(:has(header#top))";
+
+.mbt_login_logo {
+    max-height: 4.5rem;
+    max-width: 100%;
+}
+.mbt_login_brand_name {
+    font-family: var(--mbt-font-family);
+    color: var(--mbt-primary);
+
+    &::after {
+        content: "";
+        display: block;
+        width: 2.5rem;
+        height: 3px;
+        margin: .5rem auto 0;
+        border-radius: 3px;
+        background: var(--mbt-secondary);
+    }
+}
+.mbt_login_picture {
+    display: none;
+}
+.oe_login_form .form-control:focus {
+    border-color: var(--mbt-primary);
+    box-shadow: 0 0 0 .2rem rgba(var(--mbt-primary-rgb), .2);
+}
+
+// Without Website, the portal layout paints every primary button and link
+// with the company's email colours (--portal-*, with !important).
+.oe_login_form .btn-primary {
+    --portal-primary-color: var(--mbt-primary);
+    --portal-text-color: var(--mbt-on-primary);
+    --btn-bg: var(--mbt-primary);
+    --btn-border-color: var(--mbt-primary);
+    --btn-color: var(--mbt-on-primary);
+    --btn-hover-bg: color-mix(in srgb, var(--mbt-primary) 85%, black);
+    --btn-hover-border-color: color-mix(in srgb, var(--mbt-primary) 85%, black);
+    --btn-hover-color: var(--mbt-on-primary);
+    --btn-active-bg: color-mix(in srgb, var(--mbt-primary) 75%, black);
+    --btn-active-color: var(--mbt-on-primary);
+}
+
+#{$-plain} {
+    --portal-primary-color: var(--mbt-primary);
+    min-height: 100vh;
+    font-family: var(--mbt-font-family);
+    background:
+        linear-gradient(135deg, rgba(var(--mbt-primary-rgb), .16), rgba(var(--mbt-secondary-rgb), .12)),
+        var(--body-bg, #f5f6f8);
+
+    .card {
+        border-radius: 1rem;
+        background-color: #ffffff !important;
+        box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, .12);
+    }
+    // Core paints the card body white; the card carries the colour instead.
+    .card-body {
+        padding: 2rem;
+        background: transparent !important;
+        color: inherit;
+    }
+    .card-body .btn-link {
+        --btn-color: var(--mbt-primary);
+        --btn-hover-color: color-mix(in srgb, var(--mbt-primary) 80%, black);
+    }
+    .card-body a:not(.btn, .list-group-item) {
+        color: var(--mbt-primary);
+    }
+}
+
+// Centred card: the picture covers the whole page behind the card.
+#{$-plain}:has(.mbt_login_centered) .mbt_login_picture {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-size: cover;
+    background-position: center;
+}
+
+// Footer links: drop the separator and the empty footer when a branding
+// switch hides one or both links.
+#{$-plain} .card-body .small.border-top {
+    > a.border-end:last-child {
+        border: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+    &:not(:has(a)) {
+        display: none;
+    }
+}
+
+// Glass and side panel: the picture (or a strong gradient) fills the page.
+// The picture comes from --mbt-login-picture (set in the page head), as the
+// card's blur would trap a fixed element inside it.
+@mixin mbt-login-page-picture {
+    background: var(--mbt-login-picture, linear-gradient(160deg, var(--mbt-primary), var(--mbt-secondary)))
+        center / cover no-repeat fixed !important;
+}
+#{$-plain}:has(:is(.mbt_login_glass, .mbt_login_panel)) {
+    @include mbt-login-page-picture;
+}
+
+// Glass: a frosted card over the picture.
+#{$-plain}:has(.mbt_login_glass) {
+    .container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+    }
+    .card {
+        width: 100%;
+        max-width: 360px !important;
+        background-color: rgba(255, 255, 255, .72) !important;
+        border: 1px solid rgba(255, 255, 255, .6) !important;
+        backdrop-filter: blur(18px) saturate(1.4);
+        box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, .2);
+    }
+}
+
+// Side panel: the form in a full-height panel at the end of the page.
+@media (min-width: 992px) {
+    #{$-plain}:has(.mbt_login_panel) {
+        .container {
+            position: fixed;
+            inset-block: 0;
+            inset-inline-end: 0;
+            width: 30rem;
+            max-width: none;
+            margin: 0;
+            padding: 0 !important;
+            display: flex;
+            align-items: center;
+            overflow-y: auto;
+            background-color: #ffffff;
+            box-shadow: 0 0 3rem rgba(0, 0, 0, .25);
+        }
+        .card {
+            width: 100%;
+            max-width: 340px !important;
+            box-shadow: none;
+            background: transparent !important;
+        }
+    }
+}
+
+// Minimal: no card and no gradient, a line of the primary colour on top.
+#{$-plain}:has(.mbt_login_minimal) {
+    background: var(--body-bg, #ffffff) !important;
+    border-top: 4px solid var(--mbt-primary);
+
+    .container {
+        min-height: calc(100vh - 4px);
+        display: flex;
+        align-items: center;
+    }
+    .card {
+        width: 100%;
+        box-shadow: none;
+        background: transparent !important;
+    }
+    .mbt_login_brand_name {
+        font-size: 1.75rem;
+    }
+}
+
+// Split screen: picture (or a gradient) on the start half, form on the other.
+@media (min-width: 992px) {
+    #{$-plain}:has(.mbt_login_split) {
+        &::before {
+            content: "";
+            position: fixed;
+            inset-block: 0;
+            inset-inline-start: 0;
+            width: 50vw;
+            background: linear-gradient(160deg, var(--mbt-primary), var(--mbt-secondary));
+        }
+        .mbt_login_picture {
+            display: block;
+            position: fixed;
+            inset-block: 0;
+            inset-inline-start: 0;
+            z-index: 1;
+            width: 50vw;
+            background-size: cover;
+            background-position: center;
+        }
+        .container {
+            max-width: none;
+            width: 50vw;
+            margin-inline-start: 50vw;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .card {
+            box-shadow: none;
+            background: transparent !important;
+        }
+    }
+}
+
+@mixin mbt-login-dark {
+    color-scheme: dark;
+    color: #e6e8ee;
+    background-image: linear-gradient(135deg, rgba(var(--mbt-primary-rgb), .22), rgba(var(--mbt-secondary-rgb), .14));
+    background-color: #15171c !important; // over the layout's .bg-100
+
+    .card {
+        // Links (the portal layout colours every <a> with it); the Log in
+        // button sets its own.
+        --portal-primary-color: color-mix(in srgb, var(--mbt-primary) 70%, white);
+        background-color: #20232b !important;
+        color: #e6e8ee;
+    }
+    .form-control,
+    .input-group .btn,
+    .list-group-item {
+        --btn-border-color: #3a3e49;
+        background-color: #181a20;
+        border-color: #3a3e49;
+        color: #e6e8ee;
+    }
+    .card-body :is(.border, .border-top, .border-end, hr) {
+        border-color: #3a3e49 !important;
+    }
+    .card-body .btn-link {
+        --btn-color: color-mix(in srgb, var(--mbt-primary) 70%, white);
+        --btn-hover-color: color-mix(in srgb, var(--mbt-primary) 55%, white);
+    }
+    .card-body a:not(.btn, .list-group-item),
+    .mbt_login_brand_name {
+        color: color-mix(in srgb, var(--mbt-primary) 70%, white);
+    }
+    .text-muted,
+    label {
+        color: #b4b9c6 !important;
+    }
+}
+@mixin mbt-login-dark-designs {
+    &:has(.mbt_login_glass) .card {
+        background-color: rgba(24, 26, 32, .7) !important;
+        border-color: rgba(255, 255, 255, .12) !important;
+    }
+    @media (min-width: 992px) {
+        &:has(.mbt_login_panel) .container {
+            background-color: #20232b;
+        }
+    }
+    &:has(.mbt_login_minimal) {
+        background: #15171c !important;
+    }
+    &:has(:is(.mbt_login_glass, .mbt_login_panel)) {
+        @include mbt-login-page-picture;
+    }
+}
+#{$-plain}:has(.mbt_login_scheme_dark) {
+    @include mbt-login-dark;
+    @include mbt-login-dark-designs;
+}
+@media (prefers-color-scheme: dark) {
+    #{$-plain}:has(.mbt_login_scheme_auto) {
+        @include mbt-login-dark;
+        @include mbt-login-dark-designs;
+    }
+}

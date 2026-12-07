@@ -1,0 +1,115 @@
+// ---- Chatter position --------------------------------------------------------------
+// Below the form: on very wide screens Odoo lays the form out in a row; stack
+// the form and the chatter instead, and scroll them together.
+body.mbt_chatter_position_bottom .o_form_view.o_xxl_form_view
+    .o_form_renderer:has(> .o-mail-Form-chatter:not(.o-aside)) {
+    flex-direction: column !important;
+    overflow-y: auto;
+
+    > .o_form_sheet_bg {
+        flex: 0 0 auto;
+        overflow: visible;
+    }
+}
+
+// Beside the form from 1200px: the renderer is a column below Odoo's own
+// breakpoint, make it a row.
+body.mbt_chatter_position_side .o_form_view.o_xxl_form_view .o_form_renderer.flex-column {
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    height: 100%;
+}
+
+// ---- Line search -------------------------------------------------------------------
+.mbt_line_search {
+    display: flex;
+    align-items: center;
+    align-self: flex-end;
+    gap: .5rem;
+    width: 20rem;
+    max-width: 100%;
+    margin: .5rem 0;
+    padding: .2rem .625rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--mbt-radius, .5rem);
+    background-color: var(--body-bg);
+
+    &:focus-within {
+        border-color: var(--mbt-primary, var(--primary));
+    }
+
+    > .oi {
+        color: var(--gray-500);
+    }
+}
+.mbt_line_search_input.o_input {
+    flex: 1;
+    min-width: 0;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    padding: .125rem 0;
+}
+.mbt_line_search_count {
+    color: var(--gray-600);
+    font-size: .8125rem;
+    white-space: nowrap;
+}
+.mbt_line_search_clear {
+    padding: 0 .125rem;
+    color: var(--gray-600);
+}
+
+// ---- Record preview ----------------------------------------------------------------
+// Fixed next to the hovered row, its right edge 0.5rem inside the list.
+.mbt_record_preview_btn {
+    position: fixed;
+    z-index: 1040;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    box-shadow: 0 .125rem .5rem rgba(15, 23, 42, .12);
+    transform: translate(calc(-100% - .5rem), -50%);
+    color: var(--mbt-primary, var(--primary));
+
+    &:hover {
+        background-color: var(--mbt-primary, var(--primary));
+        color: var(--mbt-on-primary, #fff);
+    }
+}
+
+// ---- Print preview -----------------------------------------------------------------
+.mbt_print_preview {
+    .modal-body {
+        padding: 0;
+    }
+    .modal-footer {
+        justify-content: flex-start;
+    }
+}
+.mbt_print_preview_frame {
+    position: relative;
+    height: 75vh;
+    background-color: var(--gray-200);
+
+    iframe {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border: 0;
+    }
+}
+.mbt_print_preview_loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    color: var(--gray-600);
+}

@@ -1,0 +1,444 @@
+// Layouts, menu positions and top bar styles. Each is a class on <body>
+// (mbt_theme_layout_*, mbt_layout_*, mbt_topbar_style_*) set by the server
+// and changed live by the theme drawer (theme_plugin.js).
+
+$-card-shadow: 0 .125rem .5rem rgba(15, 23, 42, .06), 0 0 0 1px rgba(15, 23, 42, .04);
+
+:root {
+    --mbt-sidebar-width: 15rem;
+    --mbt-iconbar-width: 4.25rem;
+    --mbt-panel-width: 13.5rem;
+    --mbt-appsbar-height: 3.25rem;
+    // Space around the floating parts (Cards and Banner layouts), and their corners.
+    --mbt-gap: 0px;
+    --mbt-radius: 0px;
+    --mbt-canvas: #eef1f5;
+}
+html[data-theme="dark"] {
+    --mbt-canvas: #121419;
+}
+
+// ---- Top bar styles --------------------------------------------------------------
+// The top bar and the app rail are the "chrome" (see theme.scss): solid uses
+// the primary colour, light and glass the page colours.
+body.mbt_topbar_style_light,
+body.mbt_topbar_style_glass {
+    --mbt-chrome: var(--body-bg);
+    --mbt-on-chrome: var(--body-color);
+    --mbt-rail-bg: var(--body-bg);
+    --mbt-on-rail: var(--body-color);
+
+    .o_main_navbar {
+        box-shadow: 0 1px 0 var(--border-color);
+    }
+    .o_main_navbar .o_menu_brand {
+        color: var(--mbt-primary);
+        font-weight: 600;
+    }
+}
+body.mbt_topbar_style_glass {
+    --mbt-chrome: color-mix(in srgb, var(--body-bg) 72%, transparent);
+
+    .o_main_navbar {
+        backdrop-filter: blur(12px) saturate(1.4);
+    }
+}
+
+// Enterprise makes the top bar transparent on its home menu; keep ours, or
+// the top bar icons can't be told from the background.
+body.o_web_client.o_home_menu_background:not(.o_in_studio):not(.o_home_menu_background_custom) .o_main_navbar {
+    background: var(--mbt-chrome);
+}
+
+// ---- Menu positions --------------------------------------------------------------
+// On <body>, so the top bar style classes on <body> change what they resolve to.
+body {
+    --mbt-rail-bg: color-mix(in srgb, var(--mbt-chrome) 88%, black);
+    --mbt-on-rail: var(--mbt-on-chrome);
+}
+body.mbt_layout_sidebar {
+    --mbt-rail-width: var(--mbt-sidebar-width);
+    --mbt-menu-width: var(--mbt-rail-width);
+}
+body.mbt_layout_icon_bar {
+    --mbt-rail-width: var(--mbt-iconbar-width);
+    --mbt-menu-width: var(--mbt-rail-width);
+}
+body.mbt_layout_icon_panel {
+    --mbt-rail-width: var(--mbt-iconbar-width);
+    --mbt-menu-width: calc(var(--mbt-iconbar-width) + var(--mbt-gap) + var(--mbt-panel-width));
+}
+body:is(.mbt_layout_sidebar, .mbt_layout_icon_bar, .mbt_layout_icon_panel):not(.mbt_sidebar_hidden) {
+    padding-inline-start: calc(var(--mbt-menu-width) + var(--mbt-gap));
+
+    // The rail replaces the apps dropdown (Community) and the app icon of
+    // Enterprise's home menu toggle, which keeps the app name.
+    .o_main_navbar :is(.o_navbar_apps_menu, .o_menu_toggle > .o_menu_brand_icon) {
+        display: none !important;
+    }
+    .o_main_navbar .o_menu_toggle.hasImage > .o_menu_brand {
+        margin-inline-start: 0 !important;
+    }
+    // Website's fullscreen hint is absolute and full width: without a start
+    // offset it begins after the padding and overflows the page.
+    .o_fullscreen_indication {
+        inset-inline-start: 0;
+    }
+}
+// The rail or panel lists the current app's menus.
+body:is(.mbt_layout_sidebar, .mbt_layout_icon_panel):not(.mbt_sidebar_hidden) .o_main_navbar .o_menu_sections {
+    visibility: hidden;
+}
+body.mbt_layout_apps_bar:not(.mbt_sidebar_hidden) {
+    padding-top: calc(var(--mbt-appsbar-height) + var(--mbt-gap));
+
+    .o_main_navbar :is(.o_navbar_apps_menu, .o_menu_toggle > .o_menu_brand_icon) {
+        display: none !important;
+    }
+    .o_main_navbar .o_menu_toggle.hasImage > .o_menu_brand {
+        margin-inline-start: 0 !important;
+    }
+}
+
+.mbt_app_sidebar,
+.mbt_app_panel,
+.mbt_apps_bar {
+    position: fixed;
+    z-index: 1029;
+    background: var(--mbt-rail-bg);
+    color: var(--mbt-on-rail);
+    border-radius: var(--mbt-radius);
+    scrollbar-width: thin;
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+}
+.mbt_app_sidebar,
+.mbt_app_panel {
+    inset-block: var(--mbt-gap);
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.mbt_app_sidebar {
+    inset-inline-start: var(--mbt-gap);
+    width: var(--mbt-rail-width);
+}
+.mbt_app_panel {
+    inset-inline-start: calc(var(--mbt-gap) * 2 + var(--mbt-rail-width));
+    width: var(--mbt-panel-width);
+    padding-top: .5rem;
+    // Beside a solid rail the panel is a shade lighter.
+    background: color-mix(in srgb, var(--mbt-rail-bg) 92%, var(--mbt-on-rail));
+
+    .mbt_sidebar_sections {
+        margin-inline-start: .5rem;
+    }
+}
+.mbt_app_panel_title {
+    padding: .5rem 1rem;
+    font-size: 1.05em;
+    font-weight: 600;
+}
+.mbt_apps_bar {
+    top: var(--mbt-gap);
+    inset-inline: var(--mbt-gap);
+    height: var(--mbt-appsbar-height);
+    display: flex;
+    align-items: center;
+    padding-inline: .5rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    .mbt_sidebar_apps {
+        display: flex;
+        gap: .25rem;
+    }
+    .mbt_sidebar_app {
+        margin: 0;
+        padding: .25rem .625rem .25rem .375rem;
+    }
+    .mbt_sidebar_icon {
+        width: 1.75rem;
+        height: 1.75rem;
+    }
+    .mbt_active > .mbt_sidebar_app {
+        box-shadow: inset 0 -3px 0 var(--mbt-secondary);
+    }
+}
+// With a rail in a page-coloured style, separate it from the content.
+body:is(.mbt_topbar_style_light, .mbt_topbar_style_glass):not(.mbt_theme_layout_cards, .mbt_theme_layout_banner) {
+    .mbt_app_sidebar,
+    .mbt_app_panel {
+        border-inline-end: 1px solid var(--border-color);
+    }
+    .mbt_apps_bar {
+        border-bottom: 1px solid var(--border-color);
+    }
+}
+
+.mbt_sidebar_brand {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: var(--o-navbar-height, 46px);
+    padding: .5rem .75rem;
+    font-weight: 600;
+
+    img {
+        max-height: 2rem;
+        max-width: 100%;
+    }
+    body.mbt_layout_icon_bar &,
+    body.mbt_layout_icon_panel & {
+        justify-content: center;
+    }
+}
+.mbt_sidebar_initial {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border-radius: .5rem;
+    background: var(--mbt-secondary);
+    color: var(--mbt-on-secondary);
+}
+.mbt_sidebar_app {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin: .125rem .5rem;
+    padding: .375rem .5rem;
+    border-radius: .5rem;
+    opacity: .85;
+    white-space: nowrap;
+
+    &:hover {
+        background: color-mix(in srgb, var(--mbt-on-rail) 10%, transparent);
+        opacity: 1;
+    }
+    body.mbt_layout_icon_bar &,
+    body.mbt_layout_icon_panel & {
+        justify-content: center;
+    }
+}
+.mbt_active > .mbt_sidebar_app {
+    background: color-mix(in srgb, var(--mbt-on-rail) 14%, transparent);
+    box-shadow: inset 3px 0 0 var(--mbt-secondary);
+    opacity: 1;
+    font-weight: 600;
+}
+.mbt_sidebar_icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: none;
+    border-radius: .5rem;
+    overflow: hidden;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+}
+.mbt_sidebar_label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mbt_sidebar_sections {
+    margin: .25rem .5rem .5rem 3.25rem;
+    padding: 0;
+    font-size: .925em;
+
+    a {
+        display: block;
+        padding: .25rem .5rem;
+        border-radius: .375rem;
+        opacity: .85;
+
+        &:hover {
+            background: color-mix(in srgb, var(--mbt-on-rail) 10%, transparent);
+            opacity: 1;
+        }
+    }
+}
+.mbt_sidebar_group {
+    padding: .5rem .5rem .125rem;
+    font-size: .8em;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    opacity: .6;
+}
+
+// ---- Layouts ---------------------------------------------------------------------
+// Cards: every part floats as a rounded card on a soft background.
+body.mbt_theme_layout_cards,
+body.mbt_theme_layout_banner {
+    --mbt-gap: .625rem;
+    --mbt-radius: .875rem;
+    background: var(--mbt-canvas);
+
+    // <body> is the web client (.o_web_client).
+    > .o_navbar,
+    > .o_action_manager {
+        width: auto;
+        margin: var(--mbt-gap);
+    }
+    > .o_action_manager {
+        margin-top: 0;
+        height: auto;
+        min-height: 0;
+    }
+    .o_main_navbar {
+        border-radius: var(--mbt-radius);
+        box-shadow: $-card-shadow;
+    }
+    .mbt_app_sidebar,
+    .mbt_app_panel,
+    .mbt_apps_bar {
+        box-shadow: $-card-shadow;
+    }
+}
+body.mbt_theme_layout_cards {
+    .o_action_manager > .o_action {
+        border-radius: var(--mbt-radius);
+        background-color: var(--body-bg);
+        box-shadow: $-card-shadow;
+    }
+    .o_action_manager > .o_action .o_control_panel {
+        border-radius: var(--mbt-radius) var(--mbt-radius) 0 0;
+    }
+}
+// Enterprise's home menu has its own background picture: no cards there.
+body.o_home_menu_background:is(.mbt_theme_layout_cards, .mbt_theme_layout_banner) {
+    background: none;
+}
+
+// Banner: a band of the primary colour behind each screen's header, the
+// content overlapping it as a card.
+body.mbt_theme_layout_banner {
+    .o_action_manager > .o_action {
+        border-radius: var(--mbt-radius);
+        background-color: transparent;
+    }
+    .o_action_manager .o_control_panel {
+        --mbt-band-text: var(--mbt-on-primary);
+        padding-top: .75rem;
+        padding-bottom: 2.75rem;
+        border: 0;
+        border-radius: var(--mbt-radius);
+        background: linear-gradient(120deg, var(--mbt-primary), color-mix(in srgb, var(--mbt-primary) 70%, var(--mbt-secondary)));
+        color: var(--mbt-band-text);
+
+        .o_breadcrumb,
+        .breadcrumb-item,
+        .breadcrumb-item a,
+        .breadcrumb-item + .breadcrumb-item::before,
+        .o_pager,
+        .o_pager_counter,
+        .o_control_panel_breadcrumbs .btn-link,
+        .o_last_breadcrumb_item {
+            color: var(--mbt-band-text);
+        }
+        .breadcrumb {
+            --breadcrumb-bg: transparent;
+            background: transparent;
+        }
+        .breadcrumb-item a:hover {
+            text-decoration: underline;
+        }
+        // Buttons read on the band: light outlines, the main one inverted.
+        .btn-primary {
+            --btn-bg: var(--mbt-band-text);
+            --btn-border-color: var(--mbt-band-text);
+            --btn-color: var(--mbt-primary);
+            --btn-hover-bg: color-mix(in srgb, var(--mbt-band-text) 88%, var(--mbt-primary));
+            --btn-hover-border-color: var(--btn-hover-bg);
+            --btn-hover-color: var(--mbt-primary);
+        }
+        // The view switcher keeps its own white group; other secondary
+        // buttons become translucent.
+        .btn-secondary:not(.o_switch_view),
+        .btn-light {
+            --btn-bg: color-mix(in srgb, var(--mbt-band-text) 14%, transparent);
+            --btn-border-color: color-mix(in srgb, var(--mbt-band-text) 25%, transparent);
+            --btn-color: var(--mbt-band-text);
+            --btn-hover-bg: color-mix(in srgb, var(--mbt-band-text) 24%, transparent);
+            --btn-hover-border-color: color-mix(in srgb, var(--mbt-band-text) 35%, transparent);
+            --btn-hover-color: var(--mbt-band-text);
+            --btn-active-bg: color-mix(in srgb, var(--mbt-band-text) 30%, transparent);
+            --btn-active-color: var(--mbt-band-text);
+        }
+    }
+    .o_action_manager .o_control_panel + .o_content,
+    .o_action_manager .o_control_panel + * .o_content {
+        position: relative;
+        margin: -2rem var(--mbt-gap) 0;
+        border-radius: var(--mbt-radius) var(--mbt-radius) 0 0;
+        background-color: var(--body-bg);
+        box-shadow: $-card-shadow;
+    }
+}
+
+// Contrast: ink-dark top bar, rail and main buttons; the primary colour is
+// kept for links and selections.
+body.mbt_theme_layout_contrast {
+    --mbt-ink: #15181e;
+    --mbt-on-ink: #ffffff;
+    --mbt-chrome: var(--mbt-ink);
+    --mbt-on-chrome: var(--mbt-on-ink);
+    --mbt-rail-bg: var(--mbt-ink);
+    --mbt-on-rail: var(--mbt-on-ink);
+
+    .btn-primary {
+        --btn-bg: var(--mbt-ink);
+        --btn-border-color: var(--mbt-ink);
+        --btn-color: var(--mbt-on-ink);
+        --btn-hover-bg: color-mix(in srgb, var(--mbt-ink) 80%, var(--mbt-on-ink));
+        --btn-hover-border-color: var(--btn-hover-bg);
+        --btn-hover-color: var(--mbt-on-ink);
+        --btn-active-bg: color-mix(in srgb, var(--mbt-ink) 70%, var(--mbt-on-ink));
+        --btn-active-border-color: var(--btn-active-bg);
+        --btn-active-color: var(--mbt-on-ink);
+    }
+    .o_control_panel {
+        border-bottom: 2px solid var(--mbt-ink);
+    }
+    .o_breadcrumb .active,
+    .o_last_breadcrumb_item,
+    h1, h2, .o_form_view .oe_title h1 {
+        font-weight: 700;
+    }
+    .o_main_navbar {
+        box-shadow: inset 0 -3px 0 var(--mbt-secondary);
+    }
+}
+html[data-theme="dark"] body.mbt_theme_layout_contrast {
+    --mbt-ink: #eef0f4;
+    --mbt-on-ink: #111318;
+    // A light top bar would glare in dark mode; keep it deep.
+    --mbt-chrome: #0b0c0f;
+    --mbt-on-chrome: #eef0f4;
+    --mbt-rail-bg: #0b0c0f;
+    --mbt-on-rail: #eef0f4;
+}
+// The contrast top bar stays ink whatever the top bar style.
+body.mbt_theme_layout_contrast:is(.mbt_topbar_style_light, .mbt_topbar_style_glass) {
+    --mbt-chrome: var(--mbt-ink);
+    --mbt-on-chrome: var(--mbt-on-ink);
+    --mbt-rail-bg: var(--mbt-ink);
+    --mbt-on-rail: var(--mbt-on-ink);
+
+    .o_main_navbar .o_menu_brand {
+        color: inherit;
+    }
+}

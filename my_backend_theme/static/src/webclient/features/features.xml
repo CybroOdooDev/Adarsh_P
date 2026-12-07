@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Line search box, above one2many lists (Odoo moves their control panel below). -->
+    <t t-inherit="web.X2ManyField" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_x2m_control_panel')]" position="before">
+            <div t-if="this.mbtShowLineSearch" class="mbt_line_search" role="search">
+                <i class="oi" data-icon="search" aria-hidden="true"/>
+                <input type="search" class="o_input mbt_line_search_input" placeholder="Search lines"
+                       aria-label="Search lines" t-att-value="this.mbtLineSearch.term"
+                       t-on-input="(ev) => this.mbtSetSearchTerm(ev.target.value)"/>
+                <span t-if="this.mbtSearchTerm" class="mbt_line_search_count">
+                    <t t-out="this.mbtMatchCount"/> / <t t-out="this.list.records.length"/>
+                    <t t-if="this.list.count > this.list.records.length"> on this page</t>
+                </span>
+                <button t-if="this.mbtLineSearch.term" type="button" class="btn btn-link btn-sm mbt_line_search_clear"
+                        title="Clear" aria-label="Clear" t-on-click="(ev) => this.mbtClearSearch(ev)">
+                    <i class="oi" data-icon="close"/>
+                </button>
+            </div>
+        </xpath>
+    </t>
+
+    <!-- Record preview: one button for the page, next to the hovered list row. -->
+    <t t-name="my_backend_theme.RecordPreviewButton">
+        <button t-if="this.target.recordId" type="button" class="btn btn-light mbt_record_preview_btn"
+                title="Preview" aria-label="Preview" t-att-style="this.style"
+                t-on-mouseenter="() => this.onEnter()" t-on-mouseleave="() => this.onLeave()"
+                t-on-click="() => this.open()">
+            <i class="oi" data-icon="visibility"/>
+        </button>
+    </t>
+
+    <t t-name="my_backend_theme.PrintPreviewDialog">
+        <Dialog title="this.title" size="'xl'" contentClass="'mbt_print_preview'">
+            <div class="mbt_print_preview_frame">
+                <div t-if="!this.state.loaded" class="mbt_print_preview_loading">
+                    <i class="oi oi-spin" data-icon="progress_activity"/>
+                    <span>Preparing the document…</span>
+                </div>
+                <iframe t-ref="this.frame" t-att-src="this.props.url" t-att-title="this.title"/>
+            </div>
+            <t t-set-slot="footer">
+                <button type="button" class="btn btn-primary mbt_print_preview_print"
+                        t-att-disabled="!this.state.loaded" t-on-click="() => this.print()">
+                    <i class="oi" data-icon="print"/> Print
+                </button>
+                <button type="button" class="btn btn-secondary mbt_print_preview_download"
+                        t-att-disabled="this.state.downloading" t-on-click="() => this.download()">
+                    <i class="oi" data-icon="download"/> Download
+                </button>
+                <a class="btn btn-secondary" t-att-href="this.props.url" target="_blank" rel="noopener">
+                    <i class="oi" data-icon="open_in_new"/> New tab
+                </a>
+                <button type="button" class="btn btn-link ms-auto" t-on-click="() => this.props.close()">Close</button>
+            </t>
+        </Dialog>
+    </t>
+
+</templates>

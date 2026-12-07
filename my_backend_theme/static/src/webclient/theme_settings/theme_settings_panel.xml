@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="my_backend_theme.ThemeSettingsContainer">
+        <ThemeSettingsPanel t-if="this.theme.state.panelOpen"/>
+    </t>
+
+    <!-- One option tile: illustration (slot "thumb") and label. -->
+    <t t-name="my_backend_theme.ThemeSettings.Tile">
+        <button type="button" class="mbt_tile" t-att-class="{ mbt_tile_active: active }"
+                t-att-aria-pressed="active ? 'true' : 'false'" t-att-data-value="value" t-att-title="label"
+                t-on-click="onSelect">
+            <span class="mbt_thumb" t-att-class="thumbClass"><t t-out="0"/></span>
+            <span class="mbt_tile_label" t-out="label"/>
+        </button>
+    </t>
+
+    <t t-name="my_backend_theme.ThemeSettingsPanel">
+        <div class="mbt_panel_backdrop" t-on-click="() => this.cancel()"/>
+        <aside class="mbt_panel d-print-none" role="dialog" aria-modal="true" aria-labelledby="mbt_panel_title">
+            <header class="mbt_panel_header">
+                <div class="flex-grow-1">
+                    <h2 id="mbt_panel_title" class="h4 mb-0">Theme Settings</h2>
+                    <div class="text-muted small">Changes show live. Save applies them for all users.</div>
+                </div>
+                <button type="button" class="btn btn-light mbt_panel_close" title="Close" aria-label="Close"
+                        t-on-click="() => this.cancel()">
+                    <i class="oi" data-icon="close"/>
+                </button>
+            </header>
+
+            <nav class="mbt_panel_tabs" role="tablist">
+                <button t-foreach="this.tabs" t-as="tab" t-key="tab.key" type="button" role="tab"
+                        class="mbt_panel_tab" t-att-class="{ active: this.state.tab === tab.key }"
+                        t-att-aria-selected="this.state.tab === tab.key ? 'true' : 'false'"
+                        t-att-data-tab="tab.key"
+                        t-on-click="() => this.state.tab = tab.key" t-out="tab.label"/>
+            </nav>
+
+            <div class="mbt_panel_body">
+                <div t-if="!this.state.loaded" class="text-center text-muted py-5">
+                    <i class="oi oi-spin" data-icon="autorenew"/>
+                </div>
+                <t t-else="">
+                    <t t-set="values" t-value="this.state.values"/>
+                    <div t-if="this.theme.state.previewError" class="alert alert-warning py-2" role="alert"
+                         t-out="this.theme.state.previewError"/>
+
+                    <!-- Style -->
+                    <t t-if="this.state.tab === 'style'">
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Layout</h3>
+                            <div class="mbt_tiles mbt_tiles_4">
+                                <t t-foreach="this.themeLayouts" t-as="option" t-key="option.key">
+                                    <t t-call="my_backend_theme.ThemeSettings.Tile" value="option.key" label="option.label"
+                                       active="values.theme_layout === option.key" thumbClass="'mbt_thumb_theme mbt_thumb_theme_' + option.key"
+                                       onSelect="() => this.set('theme_layout', option.key)">
+                                        <span class="mbt_thumb_bar"/><span class="mbt_thumb_band"/><span class="mbt_thumb_page"/>
+                                    </t>
+                                </t>
+                            </div>
+                        </section>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Menu position</h3>
+                            <div class="mbt_tiles mbt_tiles_3">
+                                <t t-foreach="this.layouts" t-as="option" t-key="option.key">
+                                    <t t-call="my_backend_theme.ThemeSettings.Tile" value="option.key" label="option.label"
+                                       active="values.layout === option.key" thumbClass="'mbt_thumb_layout mbt_thumb_layout_' + option.key"
+                                       onSelect="() => this.set('layout', option.key)">
+                                        <span class="mbt_thumb_rail"/><span class="mbt_thumb_bar"/><span class="mbt_thumb_page"/>
+                                    </t>
+                                </t>
+                            </div>
+                        </section>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Top bar</h3>
+                            <div class="mbt_tiles mbt_tiles_3">
+                                <t t-foreach="this.topbarStyles" t-as="option" t-key="option.key">
+                                    <t t-call="my_backend_theme.ThemeSettings.Tile" value="option.key" label="option.label"
+                                       active="values.topbar_style === option.key" thumbClass="'mbt_thumb_topbar mbt_thumb_topbar_' + option.key"
+                                       onSelect="() => this.set('topbar_style', option.key)">
+                                        <span class="mbt_thumb_bar"/><span class="mbt_thumb_dot"/><span class="mbt_thumb_dot"/>
+                                    </t>
+                                </t>
+                            </div>
+                        </section>
+                        <section t-foreach="this.styleOptions" t-as="group" t-key="group.key" class="mbt_panel_section"
+                                 t-att-data-setting="group.key">
+                            <h3 class="mbt_panel_heading" t-out="group.label"/>
+                            <div t-attf-class="mbt_tiles mbt_tiles_{{ group.columns }}">
+                                <t t-foreach="group.options" t-as="option" t-key="option.key">
+                                    <t t-call="my_backend_theme.ThemeSettings.Tile" value="option.key" label="option.label"
+                                       active="values[group.key] === option.key"
+                                       thumbClass="'mbt_thumb_sample mbt_thumb_' + group.key + ' mbt_thumb_' + group.key + '_' + option.key"
+                                       onSelect="() => this.set(group.key, option.key)">
+                                        <span class="mbt_sample_a"/><span class="mbt_sample_b"/>
+                                    </t>
+                                </t>
+                            </div>
+                        </section>
+                        <section class="mbt_panel_section" data-setting="popup_animation">
+                            <h3 class="mbt_panel_heading">Pop-up animation</h3>
+                            <div class="mbt_chips">
+                                <button t-foreach="this.popupAnimations" t-as="option" t-key="option.key" type="button"
+                                        class="mbt_chip" t-att-class="{ active: values.popup_animation === option.key }"
+                                        t-att-data-value="option.key"
+                                        t-on-click="() => this.set('popup_animation', option.key)" t-out="option.label"/>
+                            </div>
+                        </section>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Default colour scheme</h3>
+                            <p class="mbt_panel_help">For users who have not chosen light or dark mode themselves.</p>
+                            <div class="mbt_tiles mbt_tiles_3">
+                                <t t-foreach="this.colorSchemes" t-as="option" t-key="option.key">
+                                    <t t-call="my_backend_theme.ThemeSettings.Tile" value="option.key" label="option.label"
+                                       active="values.color_scheme === option.key" thumbClass="'mbt_thumb_scheme mbt_thumb_scheme_' + option.key"
+                                       onSelect="() => this.set('color_scheme', option.key)">
+                                        <span class="mbt_thumb_bar"/><span class="mbt_thumb_page"/>
+                                    </t>
+                                </t>
+                            </div>
+                        </section>
+                    </t>
+
+                    <!-- Colours -->
+                    <t t-if="this.state.tab === 'colours'">
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Colour templates</h3>
+                            <div class="mbt_tiles mbt_tiles_4">
+                                <t t-foreach="this.settings.presets" t-as="preset" t-key="preset.key">
+                                    <t t-call="my_backend_theme.ThemeSettings.Tile" value="preset.key" label="preset.label"
+                                       active="values.color_preset === preset.key" thumbClass="'mbt_thumb_swatch'"
+                                       onSelect="() => this.selectPreset(preset)">
+                                        <span t-att-style="'background:' + preset.primary"/>
+                                        <span t-att-style="'background:' + preset.secondary"/>
+                                    </t>
+                                </t>
+                            </div>
+                        </section>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Your own colours</h3>
+                            <label class="mbt_color_row">
+                                <span class="flex-grow-1">
+                                    <span class="d-block">Primary</span>
+                                    <span class="mbt_panel_help">Top bar, buttons, links and selected items</span>
+                                </span>
+                                <code t-out="values.primary_color"/>
+                                <input type="color" name="primary_color" t-att-value="values.primary_color"
+                                       t-on-input="(ev) => this.setColor('primary_color', ev.target.value)"/>
+                            </label>
+                            <label class="mbt_color_row">
+                                <span class="flex-grow-1">
+                                    <span class="d-block">Accent</span>
+                                    <span class="mbt_panel_help">Highlights, badges and the active menu</span>
+                                </span>
+                                <code t-out="values.secondary_color"/>
+                                <input type="color" name="secondary_color" t-att-value="values.secondary_color"
+                                       t-on-input="(ev) => this.setColor('secondary_color', ev.target.value)"/>
+                            </label>
+                            <div class="mbt_color_row">
+                                <span class="flex-grow-1">
+                                    <span class="d-block">Primary in dark mode</span>
+                                    <label class="form-check mb-0 mbt_panel_help">
+                                        <input type="checkbox" class="form-check-input" name="auto_dark_primary"
+                                               t-att-checked="this.autoDarkPrimary"
+                                               t-on-change="(ev) => this.toggleAutoDarkPrimary(ev.target.checked)"/>
+                                        <span class="form-check-label">Automatic (a lighter shade of the primary colour)</span>
+                                    </label>
+                                </span>
+                                <t t-if="!this.autoDarkPrimary">
+                                    <code t-out="values.dark_primary_color"/>
+                                    <input type="color" name="dark_primary_color" t-att-value="values.dark_primary_color"
+                                           t-on-input="(ev) => this.set('dark_primary_color', ev.target.value.toLowerCase())"/>
+                                </t>
+                            </div>
+                        </section>
+                    </t>
+
+                    <!-- Fonts -->
+                    <t t-if="this.state.tab === 'fonts'">
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Font</h3>
+                            <div class="mbt_tiles mbt_tiles_3">
+                                <t t-foreach="this.settings.fonts" t-as="font" t-key="font.key">
+                                    <t t-call="my_backend_theme.ThemeSettings.Tile" value="font.key" label="font.label"
+                                       active="!values.custom_font and values.font_family === font.key" thumbClass="'mbt_thumb_font'"
+                                       onSelect="() => this.selectFont(font)">
+                                        <span t-att-style="this.fontStyle(font)">Aa</span>
+                                    </t>
+                                </t>
+                            </div>
+                        </section>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Any Google font</h3>
+                            <form class="d-flex gap-2" t-on-submit.prevent="() => this.applyCustomFont()">
+                                <input type="text" class="form-control" name="custom_font" maxlength="60"
+                                       placeholder="e.g. Lexend" t-att-class="{ 'is-invalid': this.state.customFontError }"
+                                       t-att-value="this.state.customFont"
+                                       t-on-input="(ev) => this.state.customFont = ev.target.value"/>
+                                <button type="submit" class="btn btn-secondary">Apply</button>
+                            </form>
+                            <p t-if="this.state.customFontError" class="text-danger small mt-1 mb-0">
+                                Use the name exactly as fonts.google.com shows it: letters, digits and spaces.
+                            </p>
+                            <p t-else="" class="mbt_panel_help mt-1">
+                                <t t-if="values.custom_font">In use: <strong t-out="values.custom_font"/>. Pick a font above to stop using it.</t>
+                                <t t-else="">Type a family name from fonts.google.com. Browsers download Google fonts from Google.</t>
+                            </p>
+                        </section>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Text size</h3>
+                            <div class="btn-group w-100 mbt_segmented" role="group" aria-label="Text size">
+                                <button t-foreach="this.fontSizes" t-as="size" t-key="size.key" type="button"
+                                        class="btn btn-light" t-att-class="{ active: values.font_size === size.key }"
+                                        t-att-data-value="size.key"
+                                        t-on-click="() => this.set('font_size', size.key)" t-out="size.label"/>
+                            </div>
+                        </section>
+                    </t>
+
+                    <!-- Branding -->
+                    <t t-if="this.state.tab === 'branding'">
+                        <p class="mbt_panel_help">
+                            Applies to <strong t-out="this.settings.branding.company_name"/>. Switch company to brand another one.
+                        </p>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading"><label for="mbt_brand_name">Brand name</label></h3>
+                            <input id="mbt_brand_name" type="text" class="form-control" name="brand_name" maxlength="64"
+                                   t-att-value="this.state.branding.brand_name"
+                                   t-on-input="(ev) => this.setBrandName(ev.target.value)"/>
+                            <p class="mbt_panel_help mt-1">Browser tab, sidebar and login page. Empty: Odoo's usual title.</p>
+                        </section>
+                        <t t-foreach="this.pictureFields" t-as="picture" t-key="picture.key">
+                            <t t-call="my_backend_theme.ThemeSettings.Picture"/>
+                        </t>
+                        <p t-if="this.state.uploadError" class="text-danger small" t-out="this.state.uploadError"/>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Odoo links</h3>
+                            <p class="mbt_panel_help">For every company.</p>
+                            <t t-foreach="this.brandingSwitches" t-as="feature" t-key="feature.key">
+                                <t t-call="my_backend_theme.ThemeSettings.Switch"/>
+                            </t>
+                        </section>
+                    </t>
+
+                    <!-- Login -->
+                    <t t-if="this.state.tab === 'login'">
+                        <p class="mbt_panel_help">The login page is shown after you log out; it is not previewed here.</p>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Design</h3>
+                            <div class="mbt_tiles mbt_tiles_3">
+                                <t t-foreach="this.loginStyles" t-as="option" t-key="option.key">
+                                    <t t-call="my_backend_theme.ThemeSettings.Tile" value="option.key" label="option.label"
+                                       active="values.login_style === option.key" thumbClass="'mbt_thumb_login mbt_thumb_login_' + option.key"
+                                       onSelect="() => this.set('login_style', option.key)">
+                                        <span class="mbt_thumb_picture"/><span class="mbt_thumb_card"/>
+                                    </t>
+                                </t>
+                            </div>
+                        </section>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Colours</h3>
+                            <div class="btn-group w-100 mbt_segmented" role="group" aria-label="Login page colours">
+                                <button t-foreach="this.loginSchemes" t-as="option" t-key="option.key" type="button"
+                                        class="btn btn-light" t-att-class="{ active: values.login_color_scheme === option.key }"
+                                        t-att-data-value="option.key"
+                                        t-on-click="() => this.set('login_color_scheme', option.key)" t-out="option.label"/>
+                            </div>
+                        </section>
+                        <t t-set="picture" t-value="this.loginPicture"/>
+                        <t t-call="my_backend_theme.ThemeSettings.Picture"/>
+                        <p t-if="this.state.uploadError" class="text-danger small" t-out="this.state.uploadError"/>
+                    </t>
+
+                    <!-- Features -->
+                    <t t-if="this.state.tab === 'features'">
+                        <section class="mbt_panel_section" data-setting="chatter_position">
+                            <h3 class="mbt_panel_heading">Chatter</h3>
+                            <p class="mbt_panel_help">Automatic: beside the form on very wide screens only. Beside: from 1200 pixels wide.</p>
+                            <div class="mbt_tiles mbt_tiles_3">
+                                <t t-foreach="this.chatterPositions" t-as="option" t-key="option.key">
+                                    <t t-call="my_backend_theme.ThemeSettings.Tile" value="option.key" label="option.label"
+                                       active="values.chatter_position === option.key" thumbClass="'mbt_thumb_chatter mbt_thumb_chatter_' + option.key"
+                                       onSelect="() => this.set('chatter_position', option.key)">
+                                        <span class="mbt_thumb_form"/><span class="mbt_thumb_chatter_box"/>
+                                    </t>
+                                </t>
+                            </div>
+                        </section>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Tools</h3>
+                            <t t-foreach="this.featureSwitches" t-as="feature" t-key="feature.key">
+                                <t t-call="my_backend_theme.ThemeSettings.Switch"/>
+                            </t>
+                        </section>
+                        <section class="mbt_panel_section">
+                            <h3 class="mbt_panel_heading">Top bar</h3>
+                            <t t-foreach="this.topbarSwitches" t-as="feature" t-key="feature.key">
+                                <t t-call="my_backend_theme.ThemeSettings.Switch"/>
+                            </t>
+                        </section>
+                    </t>
+                </t>
+            </div>
+
+            <footer class="mbt_panel_footer">
+                <button type="button" class="btn btn-link px-0 me-auto mbt_panel_reset"
+                        t-att-disabled="!this.state.loaded" t-on-click="() => this.resetToDefault()">Reset to default</button>
+                <button type="button" class="btn btn-secondary mbt_panel_cancel" t-on-click="() => this.cancel()">Cancel</button>
+                <button type="button" class="btn btn-primary mbt_panel_save"
+                        t-att-disabled="!this.state.loaded or this.state.saving" t-on-click="() => this.save()">Save</button>
+            </footer>
+        </aside>
+    </t>
+
+    <!-- One on/off setting: ``feature`` has key, label and help. -->
+    <t t-name="my_backend_theme.ThemeSettings.Switch">
+        <label class="mbt_switch_row" t-att-data-setting="feature.key">
+            <span class="flex-grow-1">
+                <span class="d-block fw-semibold" t-out="feature.label"/>
+                <span class="d-block mbt_panel_help" t-out="feature.help"/>
+            </span>
+            <span class="form-check form-switch mb-0">
+                <input type="checkbox" class="form-check-input" role="switch" t-att-name="feature.key"
+                       t-att-checked="values[feature.key]"
+                       t-on-change="(ev) => this.set(feature.key, ev.target.checked)"/>
+            </span>
+        </label>
+    </t>
+
+    <t t-name="my_backend_theme.ThemeSettings.Picture">
+        <section class="mbt_panel_section">
+            <h3 class="mbt_panel_heading" t-out="picture.label"/>
+            <div class="mbt_picture" t-att-data-picture="picture.key">
+                <span class="mbt_picture_preview">
+                    <img t-if="this.state.pictures[picture.key]" t-att-src="this.state.pictures[picture.key]" alt=""/>
+                    <i t-else="" class="oi" data-icon="image"/>
+                </span>
+                <span class="flex-grow-1 mbt_panel_help" t-out="picture.help"/>
+                <label class="btn btn-secondary btn-sm mb-0">
+                    Upload
+                    <input type="file" class="d-none" accept="image/png,image/jpeg,image/gif,image/webp,image/x-icon,.ico"
+                           t-on-change="(ev) => this.uploadPicture(picture.key, ev)"/>
+                </label>
+                <button t-if="this.state.pictures[picture.key]" type="button" class="btn btn-link btn-sm text-danger"
+                        title="Remove" aria-label="Remove" t-on-click="() => this.removePicture(picture.key)">
+                    <i class="oi" data-icon="delete"/>
+                </button>
+            </div>
+        </section>
+    </t>
+
+</templates>

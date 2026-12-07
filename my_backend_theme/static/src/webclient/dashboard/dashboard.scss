@@ -1,0 +1,406 @@
+// Home dashboard.
+
+.mbt_dashboard {
+    --mbt-db-card-bg: var(--body-bg);
+    --mbt-db-muted: var(--gray-600);
+    --mbt-db-border: var(--border-color);
+    --mbt-db-up: #15803d;
+    --mbt-db-down: #dc2626;
+    background-color: var(--mbt-canvas, var(--body-bg));
+}
+html[data-theme="dark"] .mbt_dashboard {
+    --mbt-db-up: #4ade80;
+    --mbt-db-down: #f87171;
+}
+// In the Cards layout the action is already a card: keep the canvas inside it.
+body.mbt_theme_layout_cards .o_action_manager > .mbt_dashboard {
+    background-color: var(--mbt-canvas);
+    box-shadow: none;
+}
+.mbt_dashboard_inner {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%; // .o_action is a flex column: auto margins would shrink it
+    max-width: 96rem;
+    margin: 0 auto;
+    padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 2rem;
+}
+
+.mbt_db_card {
+    border: 1px solid var(--mbt-db-border);
+    border-radius: .875rem;
+    background: var(--mbt-db-card-bg);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    color: inherit;
+    text-align: start;
+}
+button.mbt_db_card {
+    transition: box-shadow .15s, border-color .15s, transform .15s;
+
+    &:hover {
+        border-color: rgba(var(--mbt-primary-rgb), .35);
+        box-shadow: 0 .375rem 1rem rgba(15, 23, 42, .08);
+    }
+    &:focus-visible {
+        outline: 2px solid var(--mbt-primary);
+        outline-offset: 2px;
+    }
+}
+.mbt_db_grid {
+    display: grid;
+    gap: 1rem;
+}
+.mbt_db_section {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+.mbt_db_heading,
+.mbt_db_eyebrow {
+    margin: 0;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--mbt-db-muted);
+}
+.mbt_db_eyebrow {
+    color: var(--mbt-primary);
+}
+.mbt_db_icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: .625rem;
+    background: rgba(var(--mbt-primary-rgb), .1);
+    color: var(--mbt-primary);
+    font-size: 1.125rem;
+}
+
+// ---- Greeting ---------------------------------------------------------------------
+.mbt_db_hero {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 100% 0, rgba(var(--mbt-primary-rgb), .14) 0, transparent 18rem),
+        radial-gradient(circle at 85% 120%, rgba(var(--mbt-secondary-rgb), .12) 0, transparent 14rem),
+        var(--mbt-db-card-bg);
+}
+.mbt_db_greeting {
+    margin: .25rem 0;
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+.mbt_db_quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+.mbt_db_quick_action {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    border: 1px solid var(--mbt-db-border);
+    background: var(--mbt-db-card-bg);
+
+    i {
+        color: var(--mbt-primary);
+    }
+}
+
+// ---- Period -------------------------------------------------------------------------
+.mbt_db_toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+.mbt_db_periods {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    padding: .25rem;
+    border: 1px solid var(--mbt-db-border);
+    border-radius: 50rem;
+    background: var(--mbt-db-card-bg);
+}
+.mbt_db_period {
+    padding: .3rem .875rem;
+    border: 0;
+    border-radius: 50rem;
+    background: transparent;
+    color: inherit;
+    font-weight: 500;
+
+    &:hover:not(.active) {
+        background: rgba(var(--mbt-primary-rgb), .08);
+    }
+    &.active {
+        background: var(--mbt-primary);
+        color: var(--mbt-on-primary);
+    }
+}
+
+// ---- My day -------------------------------------------------------------------------
+.mbt_db_my_day {
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+.mbt_db_stat {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .875rem 1rem;
+}
+.mbt_db_stat_body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+.mbt_db_stat_value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+.mbt_db_stat_label {
+    color: var(--mbt-db-muted);
+    font-size: .875rem;
+}
+.mbt_db_stat_overdue:not(.mbt_db_stat_zero) .mbt_db_icon {
+    background: color-mix(in srgb, var(--mbt-db-down) 12%, transparent);
+    color: var(--mbt-db-down);
+}
+.mbt_db_stat_zero .mbt_db_icon {
+    background: var(--gray-100);
+    color: var(--mbt-db-muted);
+}
+
+// ---- Figures ------------------------------------------------------------------------
+.mbt_db_kpis {
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+}
+.mbt_kpi {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .5rem;
+    padding: 1.125rem 1.25rem;
+    overflow: hidden;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 0 auto;
+        height: 3px;
+        background: var(--mbt-primary);
+    }
+}
+.mbt_kpi_to_collect::before {
+    background: var(--mbt-secondary);
+}
+.mbt_kpi_title {
+    display: flex;
+    align-items: center;
+    gap: .625rem;
+    font-weight: 600;
+}
+.mbt_kpi_amount {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.15;
+}
+.mbt_kpi_note {
+    color: var(--mbt-db-muted);
+    font-size: .8125rem;
+}
+.mbt_db_badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    padding: .125rem .5rem;
+    border-radius: 50rem;
+    font-size: .75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.mbt_db_badge_up {
+    background: color-mix(in srgb, var(--mbt-db-up) 12%, transparent);
+    color: var(--mbt-db-up);
+}
+.mbt_db_badge_down {
+    background: color-mix(in srgb, var(--mbt-db-down) 12%, transparent);
+    color: var(--mbt-db-down);
+}
+
+// ---- Panels -------------------------------------------------------------------------
+.mbt_db_split {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+
+    @media (max-width: 991.98px) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+.mbt_db_panel {
+    display: flex;
+    flex-direction: column;
+    gap: .75rem;
+    padding: 1.25rem;
+}
+.mbt_db_panel_head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+.mbt_db_empty {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 8rem;
+    color: var(--mbt-db-muted);
+}
+
+// Bar chart.
+.mbt_db_bars {
+    display: grid;
+    grid-template-columns: repeat(var(--mbt-bars), minmax(0, 1fr));
+    gap: .5rem;
+    align-items: end;
+    height: 13rem;
+}
+.mbt_db_bar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: .375rem;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+
+    &:hover .mbt_db_bar_fill {
+        filter: brightness(1.1);
+    }
+}
+.mbt_db_bar_track {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    max-width: 3rem;
+    margin-inline: auto;
+    border-radius: .5rem;
+    background: var(--gray-100);
+    overflow: hidden;
+}
+.mbt_db_bar_fill {
+    position: absolute;
+    inset: auto 0 0;
+    border-radius: .5rem;
+    background: rgba(var(--mbt-primary-rgb), .55);
+    transition: height .3s ease-out;
+}
+.mbt_db_bar_current .mbt_db_bar_fill {
+    background: var(--mbt-primary);
+}
+.mbt_db_bar_label {
+    color: var(--mbt-db-muted);
+    font-size: .75rem;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mbt_db_bar_current .mbt_db_bar_label {
+    color: var(--mbt-primary);
+    font-weight: 600;
+}
+
+// Lists.
+.mbt_db_list > li + li {
+    border-top: 1px solid var(--mbt-db-border);
+}
+.mbt_db_row {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: 100%;
+    padding: .625rem .25rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: start;
+
+    &:hover {
+        background: rgba(var(--mbt-primary-rgb), .04);
+    }
+}
+.mbt_db_rank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--gray-100);
+    font-size: .8125rem;
+    font-weight: 600;
+}
+.mbt_db_meter {
+    display: block;
+    height: .375rem;
+    margin-top: .25rem;
+    border-radius: 50rem;
+    background: var(--gray-100);
+    overflow: hidden;
+
+    > span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--mbt-primary);
+    }
+}
+
+// Cash outlook.
+.mbt_db_net {
+    margin-top: -.5rem;
+    font-size: 2rem;
+    font-weight: 700;
+}
+.mbt_db_flow {
+    display: flex;
+    flex-direction: column;
+    gap: .375rem;
+    padding: .75rem 1rem;
+    border: 1px solid var(--mbt-db-border);
+    border-radius: .75rem;
+    background: transparent;
+    color: inherit;
+
+    &:hover {
+        border-color: rgba(var(--mbt-primary-rgb), .35);
+    }
+}
+.mbt_db_flow_in i {
+    color: var(--mbt-db-up);
+}
+.mbt_db_flow_out {
+    i {
+        color: var(--mbt-db-muted);
+    }
+    .mbt_db_meter > span {
+        background: var(--gray-500);
+    }
+}

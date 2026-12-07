@@ -1,0 +1,149 @@
+// Backend theme layer. Every colour and font comes from the CSS custom
+// properties served by /my_theme/theme.css, so saving the settings takes
+// effect on the next page load without rebuilding any asset bundle.
+
+// ---- Text -----------------------------------------------------------------
+html {
+    font-size: var(--mbt-font-scale, 100%);
+}
+:root {
+    --body-font-family: var(--mbt-font-family);
+}
+body,
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--mbt-font-family);
+}
+
+// ---- Bootstrap colour tokens ------------------------------------------------
+:root {
+    --primary: var(--mbt-primary);
+    --primary-rgb: var(--mbt-primary-rgb);
+    --link-color: var(--mbt-primary);
+    --link-color-rgb: var(--mbt-primary-rgb);
+    --link-hover-color: color-mix(in srgb, var(--mbt-primary) 80%, black);
+}
+html[data-theme="dark"] {
+    --link-hover-color: color-mix(in srgb, var(--mbt-primary) 80%, white);
+}
+
+.btn-primary {
+    --btn-color: var(--mbt-on-primary);
+    --btn-bg: var(--mbt-primary);
+    --btn-border-color: var(--mbt-primary);
+    --btn-hover-color: var(--mbt-on-primary);
+    --btn-hover-bg: color-mix(in srgb, var(--mbt-primary) 85%, black);
+    --btn-hover-border-color: color-mix(in srgb, var(--mbt-primary) 85%, black);
+    --btn-active-color: var(--mbt-on-primary);
+    --btn-active-bg: color-mix(in srgb, var(--mbt-primary) 75%, black);
+    --btn-active-border-color: color-mix(in srgb, var(--mbt-primary) 75%, black);
+    --btn-disabled-color: var(--mbt-on-primary);
+    --btn-disabled-bg: var(--mbt-primary);
+    --btn-disabled-border-color: var(--mbt-primary);
+    --btn-focus-shadow-rgb: var(--mbt-primary-rgb);
+}
+.btn-outline-primary {
+    --btn-color: var(--mbt-primary);
+    --btn-border-color: var(--mbt-primary);
+    --btn-hover-color: var(--mbt-on-primary);
+    --btn-hover-bg: var(--mbt-primary);
+    --btn-hover-border-color: var(--mbt-primary);
+    --btn-active-color: var(--mbt-on-primary);
+    --btn-active-bg: var(--mbt-primary);
+    --btn-active-border-color: var(--mbt-primary);
+}
+.btn-link {
+    --btn-color: var(--mbt-primary);
+    --btn-hover-color: var(--link-hover-color);
+}
+
+// ---- Form controls ------------------------------------------------------------
+.form-check-input:checked {
+    background-color: var(--mbt-primary);
+    border-color: var(--mbt-primary);
+}
+.form-check-input:focus,
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--mbt-primary);
+    box-shadow: 0 0 0 .2rem rgba(var(--mbt-primary-rgb), .2);
+}
+.o_field_widget .o_input:focus,
+.o_field_widget .o_input:focus-within {
+    border-color: var(--mbt-primary);
+}
+.progress-bar {
+    background-color: var(--mbt-primary);
+}
+.nav-tabs .nav-link.active {
+    color: var(--mbt-primary);
+}
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: rgba(var(--mbt-primary-rgb), .12);
+    color: inherit;
+}
+
+// Colours Odoo compiles from its brand colour, for the most visible spots.
+.badge:is(.text-bg-default, .bg-light, .text-bg-light, .bg-default, .text-primary) {
+    outline-color: var(--mbt-primary);
+}
+.o_searchview:focus-within {
+    border-color: var(--mbt-primary);
+}
+.o_form_view .oe_stat_button {
+    --o-stat-text-color: var(--mbt-primary);
+}
+.o_base_settings_view .o_form_renderer {
+    --settings__tab-bg--active: rgba(var(--mbt-primary-rgb), .12);
+
+    .settings_tab .selected {
+        box-shadow: inset 2px 0 0 var(--mbt-primary);
+    }
+}
+// Core compiles the hovered/selected settings tab text as black.
+html[data-theme="dark"] .o_base_settings_view .settings_tab .tab:is(:hover, .selected) {
+    color: var(--body-color);
+}
+
+// ---- Top bar --------------------------------------------------------------------
+// The navbar and the app rail ("chrome") use the primary colour; in dark mode
+// a deep tint of it, so they don't glare next to the dark views.
+:root {
+    --mbt-chrome: var(--mbt-primary);
+    --mbt-on-chrome: var(--mbt-on-primary);
+}
+html[data-theme="dark"] {
+    --mbt-chrome: color-mix(in srgb, var(--mbt-primary) 30%, #16181d);
+    --mbt-on-chrome: #f3f4f7;
+}
+.o_main_navbar {
+    background: var(--mbt-chrome);
+    border-bottom: 0;
+    box-shadow: inset 0 -3px 0 var(--mbt-secondary);
+    color: var(--mbt-on-chrome);
+    --NavBar-entry-color: color-mix(in srgb, var(--mbt-on-chrome) 85%, transparent);
+    --NavBar-entry-color--hover: var(--mbt-on-chrome);
+    --NavBar-entry-backgroundColor: var(--mbt-chrome);
+    --NavBar-entry-backgroundColor--hover: color-mix(in srgb, var(--mbt-chrome) 85%, var(--mbt-on-chrome));
+    --NavBar-entry-backgroundColor--focus: color-mix(in srgb, var(--mbt-chrome) 85%, var(--mbt-on-chrome));
+    --NavBar-entry-backgroundColor--active: color-mix(in srgb, var(--mbt-chrome) 78%, var(--mbt-on-chrome));
+    --o-navbar-badge-bg: var(--mbt-secondary);
+
+    .o_menu_brand,
+    .o_menu_toggle,
+    .o_menu_sections .dropdown-toggle,
+    .o_menu_sections .o_nav_entry,
+    .o_menu_systray .o_nav_entry,
+    .o_menu_systray .dropdown-toggle,
+    .o_navbar_apps_menu button {
+        color: var(--NavBar-entry-color);
+
+        &:hover {
+            color: var(--NavBar-entry-color--hover);
+        }
+    }
+    .o_menu_systray .badge {
+        color: var(--mbt-on-secondary);
+    }
+}

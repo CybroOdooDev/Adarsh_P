@@ -1,0 +1,45 @@
+// Dark palette for Odoo Community, compiled into
+// my_backend_theme.assets_web_dark ahead of web's primary_variables.scss.
+// Odoo declares its variables with !default, so these values win.
+// (Odoo Enterprise uses its own dark bundle instead; see ir.http.)
+
+$o-webclient-color-scheme: dark !default;
+
+// The gray scale is reversed: low numbers are backgrounds, high ones text.
+$o-gray-100: #1d1f26 !default;
+$o-gray-200: #262933 !default;
+$o-gray-300: #343844 !default;
+$o-gray-400: #464b59 !default;
+$o-gray-500: #6c7281 !default;
+$o-gray-600: #9299a8 !default;
+$o-gray-700: #b4bac6 !default;
+$o-gray-800: #d2d6de !default;
+$o-gray-900: #e7eaef !default;
+
+$o-view-background-color: #23262f !default;
+$o-webclient-background-color: #1a1c22 !default;
+$o-main-headings-color: #f3f4f7 !default;
+$o-component-active-color: #f3f4f7 !default;
+$o-shadow-color: #000000 !default;
+$o-form-lightsecondary: #3a3f4b !default;
+
+// Buttons that are white-on-light in the default palette.
+$o-btns-bs-override: (
+    "light": (
+        background: #2c303a,
+        border: #2c303a,
+        color: $o-gray-900,
+
+        hover-background: #363a46,
+        hover-border: #363a46,
+        hover-color: #ffffff,
+
+        active-background: #3d4250,
+        active-border: #3d4250,
+        active-color: #ffffff,
+
+        disabled-background: #2c303a,
+        disabled-border: #2c303a,
+        disabled-color: $o-gray-600,
+    ),
+) !default;

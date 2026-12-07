@@ -1,9 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Load the settings-driven stylesheet after the core backend CSS. -->
+    <!--
+        Backend page. ``mbt`` comes from ir.http.webclient_rendering_context();
+        every use tolerates it being absent so the page never fails to render.
+    -->
     <template id="webclient_bootstrap" inherit_id="web.webclient_bootstrap">
+        <!-- Community: our dark stylesheet; Enterprise keeps its own. -->
+        <xpath expr="//t[@t-call-assets='web.assets_web_dark']" position="replace">
+            <t t-if="mbt and mbt.get('own_dark_bundle')">
+                <t t-call-assets="my_backend_theme.assets_web_dark" media="screen" t-js="false"/>
+            </t>
+            <t t-else="">
+                <t t-call-assets="web.assets_web_dark" media="screen" t-js="false"/>
+            </t>
+        </xpath>
         <xpath expr="//t[@t-call='web.conditional_assets_tests']" position="before">
-            <link rel="stylesheet" type="text/css" href="/my_theme/theme.css"/>
+            <link rel="stylesheet" type="text/css" href="/my_theme/theme.css" id="mbt_theme_css"/>
+            <script t-if="mbt and mbt.get('follows_device')" type="text/javascript">
+                // "Follow the device": tell the server which scheme the device
+                // prefers, and reload once if the page was built for the other.
+                {
+                    const scheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                    const cookie = document.cookie.match(/(?:^|;\s*)mbt_os_scheme=(\w+)/);
+                    if (!cookie || cookie[1] !== scheme) {
+                        document.cookie = `mbt_os_scheme=${scheme}; path=/; max-age=31536000; SameSite=Lax`;
+                        if (document.documentElement.dataset.theme !== scheme) {
+                            location.reload();
+                        }
+                    }
+                }
+            </script>
+        </xpath>
+        <xpath expr="//t[@t-call='web.layout']" position="attributes">
+            <attribute name="html_data">{'data-theme': color_scheme or 'light'}</attribute>
+            <attribute name="body_classname.f" add="{{ (mbt or {}).get('body_classes') or 'mbt_layout_top_menu' }}" separator=" "/>
+            <attribute name="title">(mbt or {}).get('brand_name')</attribute>
+            <attribute name="x_icon">(mbt or {}).get('favicon_url')</attribute>
         </xpath>
     </template>
 </odoo>

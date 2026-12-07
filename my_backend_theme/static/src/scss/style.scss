@@ -1,0 +1,193 @@
+// Style options: tabs, buttons, fields, checkboxes and pop-up animations.
+// Each is a class on <body> (mbt_<option>_<value>); "default" keeps Odoo's look.
+
+// ---- Tabs (form notebooks and other .nav-tabs) ------------------------------
+body.mbt_tab_style_underline .nav-tabs {
+    --nav-tabs-border-color: var(--border-color);
+    gap: .25rem;
+
+    .nav-link {
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        background: transparent;
+        color: var(--gray-600);
+
+        &:hover {
+            color: var(--body-color);
+            border-bottom-color: var(--border-color);
+        }
+        &.active {
+            border-bottom-color: var(--mbt-primary);
+            background: transparent;
+            color: var(--mbt-primary);
+            font-weight: 500;
+        }
+    }
+}
+body.mbt_tab_style_pills .nav-tabs {
+    gap: .25rem;
+    padding-bottom: .375rem;
+    border-bottom: 0;
+
+    .nav-link {
+        border: 0;
+        border-radius: 50rem;
+        padding-inline: .875rem;
+        color: var(--gray-700);
+
+        &:hover {
+            background: color-mix(in srgb, var(--mbt-primary) 8%, transparent);
+        }
+        &.active {
+            background: var(--mbt-primary);
+            color: var(--mbt-on-primary);
+        }
+    }
+}
+body.mbt_tab_style_segmented .nav-tabs {
+    display: inline-flex;
+    gap: .125rem;
+    margin-bottom: .5rem;
+    padding: .25rem;
+    border: 0;
+    border-radius: .625rem;
+    background: var(--gray-100);
+
+    .nav-link {
+        margin: 0;
+        border: 0;
+        border-radius: .5rem;
+        color: var(--gray-700);
+
+        &.active {
+            background: var(--body-bg);
+            color: var(--mbt-primary);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, .12);
+        }
+    }
+}
+
+// ---- Buttons ----------------------------------------------------------------------
+// Shape: Bootstrap reads the radius from --btn-border-radius.
+body.mbt_button_style_rounded,
+body.mbt_button_style_soft {
+    .btn:not(.btn-link, .o_btn_circle, .o_switch_view) {
+        --btn-border-radius: .5rem;
+    }
+}
+body.mbt_button_style_pill {
+    .btn:not(.btn-link, .o_btn_circle) {
+        --btn-border-radius: 50rem;
+    }
+    .btn-group > .btn:not(:first-child),
+    .btn-group > .btn:not(:last-child) {
+        --btn-border-radius: 0;
+    }
+    .btn-group > .btn:first-child {
+        border-start-start-radius: 50rem;
+        border-end-start-radius: 50rem;
+    }
+    .btn-group > .btn:last-child {
+        border-start-end-radius: 50rem;
+        border-end-end-radius: 50rem;
+    }
+}
+body.mbt_button_style_square .btn:not(.o_btn_circle) {
+    --btn-border-radius: 0;
+}
+// Soft: tinted main buttons with the primary colour as text.
+body.mbt_button_style_soft .btn-primary {
+    --btn-bg: color-mix(in srgb, var(--mbt-primary) 14%, var(--body-bg));
+    --btn-border-color: transparent;
+    --btn-color: var(--mbt-primary);
+    --btn-hover-bg: color-mix(in srgb, var(--mbt-primary) 22%, var(--body-bg));
+    --btn-hover-border-color: transparent;
+    --btn-hover-color: var(--mbt-primary);
+    --btn-active-bg: color-mix(in srgb, var(--mbt-primary) 30%, var(--body-bg));
+    --btn-active-border-color: transparent;
+    --btn-active-color: var(--mbt-primary);
+    font-weight: 500;
+}
+
+// ---- Fields (form views; lists keep their compact cells) ------------------------
+@mixin mbt-field-box {
+    padding: .25rem .5rem;
+    border-radius: .375rem;
+}
+body.mbt_field_style_filled .o_form_view .o_form_renderer .o_field_widget:not(.o_field_boolean, .o_field_priority, .o_field_statusbar, .o_field_x2many) .o_input {
+    @include mbt-field-box;
+    border-color: transparent;
+    background-color: var(--gray-100);
+
+    &:hover {
+        background-color: var(--gray-200);
+    }
+    &:focus,
+    &:focus-within {
+        border-color: var(--mbt-primary);
+        background-color: var(--body-bg);
+    }
+}
+body.mbt_field_style_outlined .o_form_view .o_form_renderer .o_field_widget:not(.o_field_boolean, .o_field_priority, .o_field_statusbar, .o_field_x2many) .o_input {
+    @include mbt-field-box;
+    border: 1px solid var(--border-color);
+
+    &:hover {
+        border-color: var(--gray-500);
+    }
+    &:focus,
+    &:focus-within {
+        border-color: var(--mbt-primary);
+        box-shadow: 0 0 0 .15rem rgba(var(--mbt-primary-rgb), .18);
+    }
+}
+// Readonly values keep their plain look.
+body:is(.mbt_field_style_filled, .mbt_field_style_outlined) .o_form_view .o_form_renderer .o_readonly_modifier .o_input {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+}
+
+// ---- Checkboxes -------------------------------------------------------------------
+body.mbt_checkbox_style_round .form-check-input[type="checkbox"] {
+    border-radius: 50%;
+}
+
+// ---- Pop-up animations ----------------------------------------------------------
+@media (prefers-reduced-motion: no-preference) {
+    body.mbt_popup_animation_none .o_dialog .modal-content {
+        animation: none;
+    }
+    body.mbt_popup_animation_fade .o_dialog .modal-content {
+        animation: mbt-popup-fade .2s ease-out;
+    }
+    body.mbt_popup_animation_zoom .o_dialog .modal-content {
+        animation: mbt-popup-zoom .22s cubic-bezier(.2, .9, .3, 1.2);
+    }
+    body.mbt_popup_animation_slide_up .o_dialog .modal-content {
+        animation: mbt-popup-slide-up .25s ease-out;
+    }
+    body.mbt_popup_animation_slide_end .o_dialog .modal-content {
+        animation: mbt-popup-slide-end .25s ease-out;
+    }
+}
+@keyframes mbt-popup-fade {
+    from { opacity: 0; }
+}
+@keyframes mbt-popup-zoom {
+    from { opacity: 0; transform: scale(.9); }
+}
+@keyframes mbt-popup-slide-up {
+    from { opacity: 0; transform: translateY(2rem); }
+}
+// Slides in from the end side: right, or left in right-to-left languages.
+:root {
+    --mbt-dir: 1;
+}
+[dir="rtl"] {
+    --mbt-dir: -1;
+}
+@keyframes mbt-popup-slide-end {
+    from { opacity: 0; transform: translateX(calc(3rem * var(--mbt-dir))); }
+}
