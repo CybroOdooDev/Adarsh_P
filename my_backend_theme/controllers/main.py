@@ -1,7 +1,12 @@
 import hashlib
+import io
+
+from PIL import Image
 
 from odoo.http import Controller, request, route
+from odoo.tools.image import binary_to_image
 
+from odoo.addons.my_backend_theme.controllers.webmanifest import APP_ICON_SIZES
 from odoo.addons.my_backend_theme.models.res_company import IMAGE_FIELDS
 from odoo.addons.my_backend_theme.models.theme import build_theme_css, get_theme_values
 
@@ -32,3 +37,30 @@ class ThemeController(Controller):
         stream = request.env["ir.binary"]._get_image_stream_from(company, field_name)
         # The URL carries ``unique`` (changes on every save), so it can be cached for good.
         return stream.get_response(immutable=bool(unique))
+
+    # Public: browsers fetch app icons without the session.
+    @route("/my_theme/app_icon/<int:company_id>/<int:size>", type="http",
+           auth="public", methods=["GET"], readonly=True, save_session=False)
+    def app_icon(self, company_id, size, unique=None):
+        """The company's app icon as a square PNG of ``size`` pixels.
+
+        A picture that is not square is centred on a transparent square; the
+        180 px one (iPhone and iPad home screens) gets a white background,
+        because iOS shows transparency as black.
+        """
+        company = request.env["res.company"].sudo().browse(company_id).exists()
+        if size not in (180, *APP_ICON_SIZES) or not company or not company.mbt_app_icon:
+            raise request.not_found()
+        picture = binary_to_image(company.mbt_app_icon).convert("RGBA")
+        side = max(picture.size)
+        background = (255, 255, 255, 255) if size == 180 else (0, 0, 0, 0)
+        square = Image.new("RGBA", (side, side), background)
+        square.alpha_composite(picture, ((side - picture.width) // 2, (side - picture.height) // 2))
+        square = square.resize((size, size), Image.Resampling.LANCZOS)
+        output = io.BytesIO()
+        square.save(output, format="PNG", optimize=True)
+        cache = "public, max-age=31536000, immutable" if unique else "no-cache"
+        return request.make_response(output.getvalue(), headers=[
+            ("Content-Type", "image/png"),
+            ("Cache-Control", cache),
+        ])

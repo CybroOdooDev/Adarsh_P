@@ -1,0 +1,88 @@
+// Banner: a band of the primary colour behind each screen's header, the
+// content overlapping it as a card.
+body.mbt_theme_layout_banner {
+    .o_action_manager > .o_action {
+        border-radius: var(--mbt-radius);
+        background-color: transparent;
+    }
+    .o_action_manager .o_control_panel {
+        // The band colour, and the colour of text on it and of text on the
+        // main (inverted) button.
+        --mbt-band: var(--mbt-primary);
+        --mbt-band-text: var(--mbt-on-primary);
+        --mbt-band-ink: var(--mbt-primary);
+        padding-top: .75rem;
+        padding-bottom: 2.75rem;
+        border: 0;
+        border-radius: var(--mbt-radius);
+        background: linear-gradient(120deg, var(--mbt-band), color-mix(in srgb, var(--mbt-band) 70%, var(--mbt-secondary)));
+        color: var(--mbt-band-text);
+
+        .o_breadcrumb,
+        .breadcrumb-item,
+        .breadcrumb-item a,
+        .breadcrumb-item + .breadcrumb-item::before,
+        .o_pager,
+        .o_pager_counter,
+        .o_control_panel_breadcrumbs .btn-link,
+        .o_last_breadcrumb_item {
+            color: var(--mbt-band-text);
+        }
+        .o_btn_circle {
+            --btn-bg: transparent;
+            --btn-border-color: transparent;
+        }
+        .breadcrumb {
+            --breadcrumb-bg: transparent;
+            background: transparent;
+        }
+        .breadcrumb-item a:hover {
+            text-decoration: underline;
+        }
+        // Buttons read on the band: light outlines, the main one inverted.
+        .btn-primary {
+            --btn-bg: var(--mbt-band-text);
+            --btn-border-color: var(--mbt-band-text);
+            --btn-color: var(--mbt-band-ink);
+            --btn-hover-bg: color-mix(in srgb, var(--mbt-band-text) 88%, var(--mbt-band));
+            --btn-hover-border-color: var(--btn-hover-bg);
+            --btn-hover-color: var(--mbt-band-ink);
+        }
+        // The view switcher keeps its own white group; other secondary
+        // buttons, and outlined ones (a form's "New"), become translucent.
+        .btn-secondary:not(.o_switch_view),
+        .btn-outline-primary,
+        .btn-light {
+            --btn-bg: color-mix(in srgb, var(--mbt-band-text) 14%, transparent);
+            --btn-border-color: color-mix(in srgb, var(--mbt-band-text) 25%, transparent);
+            --btn-color: var(--mbt-band-text);
+            --btn-hover-bg: color-mix(in srgb, var(--mbt-band-text) 24%, transparent);
+            --btn-hover-border-color: color-mix(in srgb, var(--mbt-band-text) 35%, transparent);
+            --btn-hover-color: var(--mbt-band-text);
+            --btn-active-bg: color-mix(in srgb, var(--mbt-band-text) 30%, transparent);
+            --btn-active-color: var(--mbt-band-text);
+        }
+    }
+    .o_action_manager .o_control_panel + .o_content,
+    .o_action_manager .o_control_panel + * .o_content {
+        position: relative;
+        margin: -2rem var(--mbt-gap) 0;
+        border-radius: var(--mbt-radius) var(--mbt-radius) 0 0;
+        background-color: var(--mbt-view-bg);
+        box-shadow: $mbt-card-shadow;
+    }
+}
+
+html[data-theme="dark"] body.mbt_theme_layout_banner .o_action_manager .o_control_panel {
+    --mbt-band: color-mix(in srgb, var(--mbt-primary) 40%, #16181d);
+    --mbt-band-text: #f3f4f7;
+    --mbt-band-ink: #16181d;
+}
+
+// Top bar menus: a card with a band of the primary colour on top.
+body.mbt_theme_layout_banner #{$mbt-topbar-menu} {
+    --mbt-menu-radius: .75rem;
+    --mbt-menu-shadow: 0 .75rem 2rem rgba(15, 23, 42, .16), 0 0 0 1px rgba(15, 23, 42, .05);
+    --mbt-menu-item-radius: .375rem;
+    border-top: 4px solid var(--mbt-primary);
+}

@@ -1,0 +1,149 @@
+// Studio: airy and editorial. A page-coloured top bar with the primary
+// colour as an accent, a large title with the breadcrumbs above it and the
+// search on its own row, and thin lines instead of boxes.
+body.mbt_theme_layout_studio {
+    --mbt-chrome: var(--mbt-view-bg);
+    --mbt-on-chrome: var(--body-color);
+    --mbt-rail-bg: var(--mbt-view-bg);
+    --mbt-on-rail: var(--body-color);
+
+    .o_main_navbar {
+        box-shadow: 0 1px 0 var(--border-color);
+
+        .o_menu_brand {
+            color: var(--mbt-primary);
+            font-weight: 700;
+        }
+        // The active app section is underlined in the accent colour.
+        .o_menu_sections :is(.o_nav_entry, .dropdown-toggle).active,
+        .o_menu_sections :is(.o_nav_entry, .dropdown-toggle).show {
+            box-shadow: inset 0 -2px 0 var(--mbt-primary);
+        }
+    }
+    .mbt_app_sidebar,
+    .mbt_app_panel {
+        border-inline-end: 1px solid var(--border-color);
+    }
+    .mbt_apps_bar {
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .o_action_manager .o_control_panel {
+        padding: 1rem 1.5rem .75rem !important;
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--mbt-view-bg);
+    }
+    // Title on its own row, the search and the pager on the next one.
+    @include media-breakpoint-up(lg) {
+        .o_action_manager .o_control_panel_main {
+            flex-wrap: wrap !important;
+            row-gap: .75rem !important;
+        }
+        .o_action_manager .o_control_panel_breadcrumbs {
+            flex: 1 0 100% !important;
+            // Odoo makes it full height (h-lg-100): the next row would overflow.
+            height: auto !important;
+        }
+        // Same for the search box and its row: full height would mean both rows.
+        .o_action_manager .o_control_panel :is(.o_control_panel_actions, .o_cp_searchview) {
+            height: auto !important;
+        }
+        .o_action_manager .o_control_panel_actions {
+            justify-content: flex-start !important;
+        }
+    }
+    .o_action_manager .o_control_panel_breadcrumbs {
+        --breadcrumb-font-size: .8125rem;
+
+        .breadcrumb-item,
+        .breadcrumb-item a {
+            color: var(--gray-600, #6c757d);
+        }
+        .o_last_breadcrumb_item {
+            font-size: 1.625rem;
+            font-weight: 600;
+            letter-spacing: -.01em;
+            line-height: 1.25;
+        }
+    }
+
+    // Lists: column titles small and spaced out, rows divided by hairlines.
+    .o_list_renderer .o_list_table {
+        > thead th {
+            border-bottom: 1px solid var(--border-color);
+            font-size: .75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .05em;
+            color: var(--gray-600, #6c757d);
+        }
+        > tbody > tr > td {
+            border-inline: 0;
+        }
+        > tbody > tr.o_data_row:hover > td {
+            background-color: rgba(var(--mbt-primary-rgb), .05);
+        }
+        > tbody > tr.o_data_row.o_data_row_selected > td,
+        > tbody > tr.o_data_row:has(.o_list_record_selector input:checked) > td {
+            box-shadow: inset 0 0 0 9999px rgba(var(--mbt-primary-rgb), .08);
+        }
+    }
+
+    // Forms: no box around the sheet, a larger title, tabs as underlines.
+    .o_form_view {
+        .o_form_sheet {
+            --formView-sheet-border-width: 0;
+            box-shadow: none;
+        }
+        .oe_title h1,
+        .oe_title .o_field_widget[name=name] {
+            font-weight: 600;
+            letter-spacing: -.01em;
+        }
+        // Only with the default tab style; the others keep their own look.
+        @at-root body.mbt_theme_layout_studio.mbt_tab_style_default .o_form_view .o_notebook_headers .nav-tabs {
+            border-bottom: 1px solid var(--border-color);
+
+            .nav-link {
+                border: 0;
+                border-bottom: 2px solid transparent;
+                background: transparent;
+                color: var(--gray-600, #6c757d);
+
+                &.active {
+                    border-bottom-color: var(--mbt-primary);
+                    color: var(--body-color);
+                    font-weight: 600;
+                }
+            }
+        }
+    }
+    .o_kanban_renderer .o_kanban_record:not(.o_kanban_ghost) {
+        border-color: var(--border-color);
+        border-radius: .5rem;
+        box-shadow: none;
+    }
+}
+
+// Top bar menus: flat, with hairlines and an accent bar on the item under the pointer.
+body.mbt_theme_layout_studio #{$mbt-topbar-menu} {
+    --mbt-menu-radius: .375rem;
+    --mbt-menu-border: 1px solid var(--border-color);
+    --mbt-menu-shadow: 0 .5rem 1.5rem rgba(15, 23, 42, .08);
+    --mbt-menu-item-mx: 0;
+    --mbt-menu-item-radius: 0;
+    --mbt-menu-hover: color-mix(in srgb, var(--mbt-primary) 6%, var(--mbt-view-bg));
+
+    .dropdown-item.focus {
+        box-shadow: inset 2px 0 0 var(--mbt-primary);
+    }
+    .dropdown-divider {
+        margin-inline: 0;
+    }
+    .dropdown-header {
+        color: var(--gray-600, #6c757d);
+        font-size: .6875rem;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+}

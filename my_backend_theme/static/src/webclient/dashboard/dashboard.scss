@@ -12,19 +12,23 @@ html[data-theme="dark"] .mbt_dashboard {
     --mbt-db-up: #4ade80;
     --mbt-db-down: #f87171;
 }
-// In the Cards layout the action is already a card: keep the canvas inside it.
-body.mbt_theme_layout_cards .o_action_manager > .mbt_dashboard {
-    background-color: var(--mbt-canvas);
-    box-shadow: none;
+// Floating layouts: the dashboard's cards sit straight on the canvas.
+body.mbt_theme_layout_workspace .o_action_manager > .mbt_dashboard {
+    background: transparent;
+}
+// Aurora: on the glass of the screen, cards slightly frosted.
+body.mbt_theme_layout_aurora .o_action_manager > .mbt_dashboard {
+    --mbt-db-card-bg: var(--mbt-glass-strong);
+    background: transparent;
 }
 .mbt_dashboard_inner {
     display: flex;
     flex-direction: column;
     gap: 1rem;
-    width: 100%; // .o_action is a flex column: auto margins would shrink it
-    max-width: 96rem;
-    margin: 0 auto;
-    padding: 1.25rem clamp(1rem, 2.5vw, 2rem) 2rem;
+    // Full width, with the side padding of Odoo's own screens (px-3), so the
+    // cards line up with the rest of the backend and no space is left over.
+    width: 100%;
+    padding: 1rem 1rem 2rem;
 }
 
 .mbt_db_card {

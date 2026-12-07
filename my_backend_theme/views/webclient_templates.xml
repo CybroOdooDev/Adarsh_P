@@ -14,6 +14,13 @@
                 <t t-call-assets="web.assets_web_dark" media="screen" t-js="false"/>
             </t>
         </xpath>
+        <!-- Installed app (PWA) and mobile browser toolbar: see controllers/webmanifest.py. -->
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="t-att-content">(mbt or {}).get('theme_color') or '#71639e'</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
+            <attribute name="t-att-href">(mbt or {}).get('apple_touch_icon') or '/web/static/img/odoo-icon-ios.png'</attribute>
+        </xpath>
         <xpath expr="//t[@t-call='web.conditional_assets_tests']" position="before">
             <link rel="stylesheet" type="text/css" href="/my_theme/theme.css" id="mbt_theme_css"/>
             <script t-if="mbt and mbt.get('follows_device')" type="text/javascript">
@@ -36,6 +43,21 @@
             <attribute name="body_classname.f" add="{{ (mbt or {}).get('body_classes') or 'mbt_layout_top_menu' }}" separator=" "/>
             <attribute name="title">(mbt or {}).get('brand_name')</attribute>
             <attribute name="x_icon">(mbt or {}).get('favicon_url')</attribute>
+        </xpath>
+    </template>
+
+    <!--
+        Customer portal (and other pages on the frontend layout) without the
+        Website app: the theme's colours and font when the switch is on.
+        Portal pages otherwise use the company's email colours.
+    -->
+    <template id="frontend_layout" inherit_id="web.frontend_layout">
+        <xpath expr="//head/link[last()]" position="after">
+            <t t-set="mbt_portal_colors" t-value="not website and request and request.db and env['mbt.theme']._switch_on('portal_colors')"/>
+            <link t-if="mbt_portal_colors" rel="stylesheet" type="text/css" href="/my_theme/theme.css"/>
+        </xpath>
+        <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-attf-class" add="#{'mbt_portal_colors' if mbt_portal_colors else ''}" separator=" "/>
         </xpath>
     </template>
 </odoo>

@@ -1,0 +1,170 @@
+// Aurora: a soft gradient of the two theme colours behind everything; the
+// top bar, the menus and each screen are frosted glass over it. The blur
+// sits on a layer behind each screen (not on the screen itself), so menus
+// and pop-ups inside views are not clipped by it.
+body.mbt_theme_layout_aurora {
+    --mbt-glass: color-mix(in srgb, var(--mbt-view-bg) 58%, transparent);
+    --mbt-glass-strong: color-mix(in srgb, var(--mbt-view-bg) 84%, transparent);
+    --mbt-glass-border: rgba(255, 255, 255, .55);
+    --mbt-canvas:
+        radial-gradient(60rem 42rem at 5% 0%, color-mix(in srgb, var(--mbt-primary) 60%, transparent), transparent 70%),
+        radial-gradient(52rem 38rem at 100% 20%, color-mix(in srgb, var(--mbt-secondary) 55%, transparent), transparent 70%),
+        radial-gradient(60rem 40rem at 40% 115%, color-mix(in srgb, var(--mbt-primary) 45%, var(--mbt-secondary)), transparent 70%),
+        #e9ecf3;
+    background-attachment: fixed;
+
+    // Top bar and menus: glass tinted with the top bar colour.
+    --mbt-chrome: color-mix(in srgb, var(--mbt-primary) 72%, transparent);
+    --mbt-rail-bg: color-mix(in srgb, var(--mbt-primary) 64%, transparent);
+
+    --mbt-chrome-blur: blur(16px) saturate(1.5);
+
+    .mbt_app_sidebar,
+    .mbt_app_panel,
+    .mbt_apps_bar {
+        backdrop-filter: var(--mbt-chrome-blur);
+    }
+    .o_main_navbar,
+    .mbt_app_sidebar,
+    .mbt_app_panel,
+    .mbt_apps_bar {
+        border: 1px solid var(--mbt-glass-border);
+    }
+    .mbt_app_panel {
+        background: color-mix(in srgb, var(--mbt-primary) 52%, transparent);
+    }
+
+    .o_action_manager > .o_action {
+        position: relative;
+        isolation: isolate;
+        border-radius: var(--mbt-radius);
+        background: transparent;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border: 1px solid var(--mbt-glass-border);
+            border-radius: inherit;
+            background: var(--mbt-glass);
+            backdrop-filter: blur(22px) saturate(1.4);
+            box-shadow: 0 .75rem 2rem rgba(15, 23, 42, .08);
+        }
+    }
+    .o_action_manager .o_control_panel {
+        --breadcrumb-bg: transparent;
+        border-radius: var(--mbt-radius) var(--mbt-radius) 0 0;
+        border-bottom-color: color-mix(in srgb, var(--border-color) 60%, transparent);
+        background: transparent;
+
+        // Painted with the (opaque) header colour by Odoo.
+        .breadcrumb,
+        .o-control-panel-adaptive-dropdown:not(:hover, .show) {
+            background: transparent;
+        }
+        .o_btn_circle {
+            --btn-bg: transparent;
+            --btn-border-color: transparent;
+        }
+    }
+    .o_action_manager .o_content,
+    .o_action_manager .o_view_sample_data,
+    .o_action_manager .o_kanban_renderer,
+    .o_action_manager .o_form_view,
+    .o_action_manager .o_form_view .o_form_sheet_bg,
+    .o_action_manager .o-mail-Form-chatter {
+        background: transparent;
+    }
+    .o_action_manager .o_list_renderer {
+        --ListRenderer-thead-bg-color: var(--mbt-glass-strong);
+
+        .o_list_table {
+            --table-bg: transparent;
+            background: transparent;
+        }
+        .o_data_row:hover > td {
+            background-color: color-mix(in srgb, var(--mbt-view-bg) 55%, transparent);
+        }
+    }
+    // Content to read stays on a nearly opaque surface.
+    .o_action_manager .o_form_view .o_form_sheet {
+        --formView-sheet-border-width: 1px;
+        --formView-sheet-border-radius: var(--mbt-radius);
+        border-color: var(--mbt-glass-border);
+        background-color: var(--mbt-glass-strong);
+        backdrop-filter: none;
+    }
+    .o_action_manager .o_kanban_record:not(.o_kanban_ghost) {
+        border-color: var(--mbt-glass-border);
+        border-radius: .75rem;
+        background-color: var(--mbt-glass-strong);
+    }
+}
+// Light and glass top bars: white glass, dark text.
+body.mbt_theme_layout_aurora:is(.mbt_topbar_style_light, .mbt_topbar_style_glass) {
+    --mbt-chrome: var(--mbt-glass);
+    --mbt-rail-bg: var(--mbt-glass);
+
+    .mbt_app_panel {
+        background: var(--mbt-glass-strong);
+    }
+}
+html[data-theme="dark"] body.mbt_theme_layout_aurora {
+    --mbt-glass: color-mix(in srgb, var(--mbt-view-bg) 70%, transparent);
+    --mbt-glass-strong: color-mix(in srgb, var(--mbt-view-bg) 86%, transparent);
+    --mbt-glass-border: rgba(255, 255, 255, .08);
+    --mbt-canvas:
+        radial-gradient(60rem 40rem at 8% 0%, color-mix(in srgb, var(--mbt-primary) 34%, transparent), transparent 70%),
+        radial-gradient(50rem 36rem at 100% 15%, color-mix(in srgb, var(--mbt-secondary) 22%, transparent), transparent 70%),
+        #0f1116;
+    --mbt-chrome: color-mix(in srgb, var(--mbt-primary) 34%, rgba(15, 17, 22, .6));
+    --mbt-rail-bg: color-mix(in srgb, var(--mbt-primary) 28%, rgba(15, 17, 22, .6));
+}
+// Without backdrop-filter support (or with reduced transparency asked for),
+// glass would be unreadable: make it opaque.
+@supports not (backdrop-filter: blur(1px)) {
+    body.mbt_theme_layout_aurora {
+        --mbt-glass: var(--mbt-view-bg);
+        --mbt-glass-strong: var(--mbt-view-bg);
+    }
+}
+@media (prefers-reduced-transparency: reduce) {
+    body.mbt_theme_layout_aurora {
+        --mbt-glass: var(--mbt-view-bg);
+        --mbt-glass-strong: var(--mbt-view-bg);
+    }
+}
+
+// Top bar menus: frosted glass, the panels inside it see-through.
+body.mbt_theme_layout_aurora #{$mbt-topbar-menu} {
+    --mbt-menu-radius: var(--mbt-radius);
+    --mbt-menu-bg: var(--mbt-glass-strong);
+    --mbt-menu-border: 1px solid var(--mbt-glass-border);
+    --mbt-menu-shadow: 0 1rem 2.5rem rgba(15, 23, 42, .18);
+    --mbt-menu-item-radius: .625rem;
+    --mbt-menu-hover: color-mix(in srgb, var(--mbt-primary) 14%, transparent);
+    --mail-MessagingMenu-bg: transparent;
+    backdrop-filter: blur(20px) saturate(1.4);
+
+    .o-mail-MessagingMenu,
+    .o-mail-MessagingMenu-navbar,
+    .o-mail-MessagingMenuInDropdown,
+    .o-mail-MessagingMenuInDropdown-list {
+        background-color: transparent;
+    }
+    .list-group {
+        --list-group-bg: transparent;
+    }
+}
+
+// Form status bar and chatter top bar: glass, like the screen.
+@include media-breakpoint-up(md) {
+    body.mbt_theme_layout_aurora .o_action_manager .o_form_view .o_form_sheet_bg > .o_form_statusbar,
+    body.mbt_theme_layout_aurora .o_action_manager .o_form_view .o-mail-Form-chatter:not(.o-aside) .o-mail-Chatter-top {
+        border: 1px solid var(--mbt-glass-border);
+        background-color: var(--mbt-glass-strong);
+        box-shadow: none;
+        backdrop-filter: blur(16px);
+    }
+}

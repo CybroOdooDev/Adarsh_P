@@ -1,0 +1,141 @@
+// What the styled layouts (all but Classic) share: the canvas the floating
+// layouts sit on, the look of the top bar menus, the screen headers and the
+// form status bars. Each layout's file then sets its own values.
+
+// Workspace, Banner and Aurora: the top bar, the menus and each screen float
+// on a canvas, with gaps and rounded corners.
+body:is(#{$mbt-floating-layouts}) {
+    --mbt-gap: .625rem;
+    --mbt-radius: .875rem;
+    background: var(--mbt-canvas);
+
+    // <body> is the web client (.o_web_client).
+    > .o_navbar,
+    > .o_action_manager {
+        width: auto;
+        margin: var(--mbt-gap);
+    }
+    > .o_action_manager {
+        margin-top: 0;
+        height: auto;
+        min-height: 0;
+    }
+    .o_main_navbar {
+        border-radius: var(--mbt-radius);
+        box-shadow: $mbt-card-shadow;
+    }
+    .mbt_app_sidebar,
+    .mbt_app_panel,
+    .mbt_apps_bar {
+        box-shadow: $mbt-card-shadow;
+    }
+}
+// Enterprise's home menu has its own background picture: no canvas there.
+body.o_home_menu_background:is(#{$mbt-floating-layouts}) {
+    background: none;
+}
+
+// ---- Top bar menus ---------------------------------------------------------------
+// The menus opened from the top bar (user menu, messages, activities,
+// companies, bookmarks, languages) follow the screen layout; Classic keeps
+// Odoo's. They are drawn in the overlay, away from the bar, so they are
+// recognised by their own classes, the user menu by its "Log out" item.
+$mbt-topbar-menu: ".o-dropdown--menu:is(.o-mail-DiscussSystray, .o_switch_company_menu_dropdown, .mbt_bookmarks_menu, .mbt_language_menu, :has(.dropdown-item[data-menu='logout'])):not(.o-mail-systrayFullscreenDropdownMenu, .o-dropdown--menu-submenu)";
+
+body:is(#{$mbt-styled-layouts}) #{$mbt-topbar-menu} {
+    --Dropdown_menu-margin-y: .5rem;
+    --mbt-menu-hover: color-mix(in srgb, var(--mbt-primary) 10%, var(--mbt-view-bg));
+    border: var(--mbt-menu-border, 0);
+    border-radius: var(--mbt-menu-radius);
+    background-color: var(--mbt-menu-bg, var(--mbt-view-bg));
+    box-shadow: var(--mbt-menu-shadow);
+
+    .dropdown-item {
+        width: auto;
+        margin-inline: var(--mbt-menu-item-mx, .375rem);
+        border-radius: var(--mbt-menu-item-radius, .5rem);
+
+        &.focus {
+            background-color: var(--mbt-menu-hover);
+        }
+    }
+    .dropdown-divider {
+        margin-inline: .75rem;
+        border-color: var(--border-color);
+    }
+    .dropdown-header {
+        color: var(--mbt-primary);
+        font-weight: 600;
+    }
+
+    // Messages and activities: whole panels inside the menu, kept within
+    // its rounded corners (they scroll inside, so the menu itself need not).
+    &.o-mail-DiscussSystray {
+        overflow: clip;
+    }
+    // The selected tab and filter take the primary colour.
+    .o-mail-MessagingMenu-filter.o-active {
+        border-color: transparent;
+        background-color: var(--mbt-menu-hover);
+        color: var(--mbt-primary);
+    }
+    .o-mail-MessagingMenu-tab.active {
+        color: var(--mbt-primary);
+
+        .o-mail-MessagingMenu-tabIcon {
+            background-color: var(--mbt-menu-hover);
+            color: var(--mbt-primary);
+        }
+    }
+    .o-mail-NotificationItem.o-active {
+        background-color: var(--mbt-menu-hover);
+    }
+}
+
+html[data-theme="dark"] body:is(.mbt_theme_layout_workspace, .mbt_theme_layout_banner, .mbt_theme_layout_studio) #{$mbt-topbar-menu} {
+    --mbt-menu-shadow: 0 .75rem 2rem rgba(0, 0, 0, .45), 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+// ---- Screen headers and form status bars ------------------------------------------
+// Odoo paints the breadcrumbs with its header colour: on headers of another
+// colour that shows as a box behind them.
+body:is(#{$mbt-styled-layouts}) .o_control_panel {
+    --breadcrumb-bg: transparent;
+
+    .breadcrumb {
+        background: transparent;
+    }
+}
+
+// The status bar of a form (its buttons and stages) is a sticky strip in the
+// page colour, wider than the sheet. On a canvas it becomes a bar of the
+// sheet's width, in the look of the layout.
+@include media-breakpoint-up(md) {
+    body:is(.mbt_theme_layout_workspace, .mbt_theme_layout_aurora) .o_action_manager .o_form_view .o_form_sheet_bg > .o_form_statusbar {
+        --formView-statusbar-padding-top: .5rem;
+        margin-inline: 0;
+        margin-bottom: var(--mbt-gap);
+        padding: .5rem;
+        border-radius: var(--mbt-radius);
+        background-color: var(--mbt-view-bg);
+        box-shadow: var(--mbt-tile-shadow, #{$mbt-card-shadow});
+    }
+
+    // The chatter below a form: its top bar (Send message, Log note,
+    // Activity) is a bar of the sheet's width, like the status bar, and the
+    // messages line up with it. Odoo paints the bar in the page colour and
+    // wider than the sheet, which shows as a strip on a canvas.
+    body:is(.mbt_theme_layout_workspace, .mbt_theme_layout_aurora) .o_action_manager .o_form_view .o-mail-Form-chatter:not(.o-aside) {
+        .o-mail-Chatter-top,
+        .o-mail-Chatter-content {
+            margin-inline: var(--formView-sheetBg-padding-x, 1rem);
+        }
+        .o-mail-Chatter-top {
+            margin-top: var(--mbt-gap);
+            padding-inline: .5rem;
+            border-radius: var(--mbt-radius);
+            background-color: var(--mbt-view-bg);
+            box-shadow: var(--mbt-tile-shadow, #{$mbt-card-shadow});
+        }
+    }
+}

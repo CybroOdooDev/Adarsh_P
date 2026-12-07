@@ -1,2 +1,3 @@
 id,name,model_id,group_id/id,operation,domain
 access_mbt_bookmark_own,mbt.bookmark: own bookmarks,mbt.bookmark,base.group_user,crud,"[('user_id', '=', user.id)]"
+access_mbt_copilot_chat_own,mbt.copilot.chat: own conversation,mbt.copilot.chat,base.group_user,crud,"[('user_id', '=', user.id)]"

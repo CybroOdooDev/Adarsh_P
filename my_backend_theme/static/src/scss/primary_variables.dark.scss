@@ -23,6 +23,18 @@ $o-component-active-color: #f3f4f7 !default;
 $o-shadow-color: #000000 !default;
 $o-form-lightsecondary: #3a3f4b !default;
 
+// Bootstrap colours Odoo Community sets to white (or tunes for a light
+// page): menus and pop-ups (dropdowns are popovers), the active tab, toasts.
+$o-mbt-dark-raised: #2a2d37;
+$popover-bg: $o-mbt-dark-raised !default;
+$popover-border-color: $o-gray-300 !default;
+$dropdown-bg: $o-mbt-dark-raised !default;
+$dropdown-border-color: $o-gray-300 !default;
+$dropdown-header-color: $o-gray-700 !default;
+$dropdown-link-hover-bg: rgba(#ffffff, .07) !default;
+$nav-tabs-link-active-bg: $o-view-background-color !default;
+$toast-background-color: rgba($o-mbt-dark-raised, .92) !default;
+
 // Buttons that are white-on-light in the default palette.
 $o-btns-bs-override: (
     "light": (

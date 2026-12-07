@@ -1,0 +1,111 @@
+// Workspace: a canvas tinted with the primary colour; the header of each
+// screen and its content are two separate panels; list rows, kanban cards
+// and form sheets are rounded tiles on the canvas.
+body.mbt_theme_layout_workspace {
+    --mbt-canvas: color-mix(in srgb, var(--mbt-primary) 7%, #f3f4f7);
+    --mbt-tile-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 0 0 1px rgba(15, 23, 42, .05);
+
+    // Forms wrap their header and content in one more box.
+    .o_action_manager > .o_action,
+    .o_action_manager > .o_action > .o_form_view_container {
+        gap: var(--mbt-gap);
+        background: transparent;
+    }
+    .o_action_manager > .o_action > .o_control_panel,
+    .o_action_manager > .o_action > .o_form_view_container > .o_control_panel {
+        border: 0;
+        border-radius: var(--mbt-radius);
+        background-color: var(--mbt-view-bg);
+        box-shadow: $mbt-card-shadow;
+        padding-bottom: .75rem;
+    }
+    .o_action_manager > .o_action > .o_content,
+    .o_action_manager > .o_action > .o_control_panel + * {
+        border-radius: var(--mbt-radius);
+        background-color: transparent;
+    }
+
+    // Lists: each row a rounded tile, the header on the canvas.
+    .o_action_manager .o_list_renderer {
+        padding-inline: .25rem;
+        --ListRenderer-thead-bg-color: var(--mbt-canvas);
+
+        .o_list_table {
+            --table-bg: transparent;
+            border-collapse: separate;
+            border-spacing: 0 .25rem;
+            background: transparent;
+
+            > thead th {
+                border: 0;
+            }
+            > tbody > tr.o_data_row,
+            > tbody > tr.o_group_header {
+                --table-bg: var(--mbt-view-bg);
+
+                > td {
+                    border-block: 0;
+                    background-color: var(--mbt-view-bg);
+                }
+                > td:first-child {
+                    border-start-start-radius: .625rem;
+                    border-end-start-radius: .625rem;
+                }
+                > td:last-child {
+                    border-start-end-radius: .625rem;
+                    border-end-end-radius: .625rem;
+                }
+            }
+            > tbody > tr.o_data_row {
+                box-shadow: var(--mbt-tile-shadow);
+
+                &:hover > td {
+                    background-color: color-mix(in srgb, var(--mbt-primary) 6%, var(--mbt-view-bg));
+                }
+            }
+            > tbody > tr:not(.o_data_row, .o_group_header) > td {
+                border: 0;
+            }
+            > tfoot {
+                background: transparent;
+            }
+        }
+    }
+
+    // Kanban cards and form sheets: rounded tiles with a soft shadow.
+    .o_kanban_renderer {
+        background: transparent;
+
+        .o_kanban_record:not(.o_kanban_ghost) {
+            border: 0;
+            border-radius: .75rem;
+            box-shadow: var(--mbt-tile-shadow);
+        }
+    }
+    .o_form_view {
+        background: transparent;
+
+        .o_form_sheet_bg {
+            background: transparent;
+        }
+        .o_form_sheet {
+            --formView-sheet-border-width: 0;
+            --formView-sheet-border-radius: var(--mbt-radius);
+            box-shadow: $mbt-card-shadow;
+        }
+    }
+    .o_form_view .o_form_renderer > .o-mail-Form-chatter,
+    .o_form_view .o-mail-Form-chatter {
+        background: transparent;
+    }
+}
+html[data-theme="dark"] body.mbt_theme_layout_workspace {
+    --mbt-canvas: color-mix(in srgb, var(--mbt-primary) 10%, #111318);
+    --mbt-tile-shadow: 0 0 0 1px rgba(255, 255, 255, .06);
+}
+
+// Top bar menus: a floating card, like the screens.
+body.mbt_theme_layout_workspace #{$mbt-topbar-menu} {
+    --mbt-menu-radius: var(--mbt-radius);
+    --mbt-menu-shadow: 0 .75rem 2rem rgba(15, 23, 42, .14), 0 0 0 1px rgba(15, 23, 42, .05);
+}

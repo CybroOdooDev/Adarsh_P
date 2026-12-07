@@ -10,6 +10,12 @@ body.mbt_chatter_position_bottom .o_form_view.o_xxl_form_view
         flex: 0 0 auto;
         overflow: visible;
     }
+    // The chatter takes the box of the sheet area above it (Odoo's sheet
+    // width, aligned to the start), as Odoo lays it out on smaller screens.
+    > .o-mail-Form-chatter:not(.o-aside) {
+        max-width: $o-form-view-sheet-max-width;
+        margin-inline: 0 auto;
+    }
 }
 
 // Beside the form from 1200px: the renderer is a column below Odoo's own
