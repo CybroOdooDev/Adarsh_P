@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="my_backend_theme.ThemeSettingsButton">
+        <button type="button" class="o_nav_entry btn border-0 mbt_theme_settings_button"
+                title="Theme Settings" aria-label="Theme Settings"
+                t-on-click="() => this.theme.openPanel()">
+            <i class="oi" data-icon="palette"/>
+        </button>
+    </t>
+
+</templates>

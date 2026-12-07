@@ -1,0 +1,193 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="my_backend_theme.Dashboard">
+        <div class="o_action mbt_dashboard h-100 overflow-auto">
+            <div class="mbt_dashboard_inner" t-if="this.state.data">
+                <t t-set="data" t-value="this.state.data"/>
+
+                <!-- Greeting and quick actions -->
+                <header class="mbt_db_card mbt_db_hero">
+                    <div class="flex-grow-1">
+                        <div class="mbt_db_eyebrow" t-out="this.todayLabel"/>
+                        <h1 class="mbt_db_greeting" t-out="this.greeting"/>
+                        <p class="mb-0 text-muted">Here is what needs your attention today.</p>
+                    </div>
+                    <div class="mbt_db_quick" t-if="data.quick_actions.length">
+                        <button t-foreach="data.quick_actions" t-as="quick" t-key="quick.key" type="button"
+                                class="btn btn-light mbt_db_quick_action" t-att-data-key="quick.key"
+                                t-on-click="() => this.create(quick)">
+                            <i class="oi" t-att-data-icon="quick.icon"/>
+                            <span t-out="quick.label"/>
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Period -->
+                <div class="mbt_db_toolbar">
+                    <div class="mbt_db_periods" role="group" aria-label="Period">
+                        <button t-foreach="this.periods" t-as="period" t-key="period.key" type="button"
+                                class="mbt_db_period" t-att-class="{ active: this.state.period === period.key }"
+                                t-att-data-period="period.key" t-att-disabled="this.state.loading"
+                                t-on-click="() => this.selectPeriod(period.key)" t-out="period.label"/>
+                    </div>
+                    <span class="text-muted small ms-auto" t-out="this.periodRange"/>
+                    <button type="button" class="btn btn-link mbt_dashboard_refresh" title="Refresh" aria-label="Refresh"
+                            t-att-disabled="this.state.loading" t-on-click="() => this.load()">
+                        <i class="oi" t-att-class="{ 'oi-spin': this.state.loading }" data-icon="refresh"/>
+                    </button>
+                </div>
+
+                <!-- My day -->
+                <section t-if="data.my_day.length" class="mbt_db_section" aria-labelledby="mbt_db_my_day">
+                    <h2 id="mbt_db_my_day" class="mbt_db_heading">My day</h2>
+                    <div class="mbt_db_grid mbt_db_my_day">
+                        <button t-foreach="data.my_day" t-as="item" t-key="item.key" type="button"
+                                class="mbt_db_card mbt_db_stat" t-attf-class="mbt_db_stat_{{ item.key }} {{ item.count ? '' : 'mbt_db_stat_zero' }}"
+                                t-on-click="() => this.open(item.action)">
+                            <span class="mbt_db_icon"><i class="oi" t-att-data-icon="item.icon"/></span>
+                            <span class="mbt_db_stat_body">
+                                <span class="mbt_db_stat_value" t-out="item.count"/>
+                                <span class="mbt_db_stat_label" t-out="item.label"/>
+                            </span>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Figures of the period -->
+                <section t-if="data.kpis.length" class="mbt_db_section" aria-labelledby="mbt_db_kpis">
+                    <h2 id="mbt_db_kpis" class="mbt_db_heading" t-out="this.periods.find((p) => p.key === this.state.period).label"/>
+                    <div class="mbt_db_grid mbt_db_kpis">
+                        <button t-foreach="data.kpis" t-as="kpi" t-key="kpi.key" type="button"
+                                class="mbt_db_card" t-att-class="this.kpiClass(kpi)"
+                                t-on-click="() => this.open(kpi.action)">
+                            <span class="mbt_kpi_title">
+                                <span class="mbt_db_icon"><i class="oi" t-att-data-icon="kpi.icon"/></span>
+                                <span t-out="kpi.label"/>
+                            </span>
+                            <span class="mbt_kpi_amount" t-out="this.formatAmount(kpi.amount)"/>
+                            <span t-if="kpi.change !== null and kpi.change !== undefined" class="mbt_db_badge"
+                                  t-att-class="kpi.change >= 0 ? 'mbt_db_badge_up' : 'mbt_db_badge_down'">
+                                <i class="oi" t-att-data-icon="kpi.change >= 0 ? 'arrow_upward' : 'arrow_downward'"/>
+                                <t t-out="this.changeLabel(kpi)"/>
+                            </span>
+                            <span t-elif="kpi.overdue" class="mbt_db_badge mbt_db_badge_down">
+                                <t t-out="this.formatAmount(kpi.overdue)"/> overdue
+                            </span>
+                            <span class="mbt_kpi_note" t-out="kpi.note"/>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Revenue chart and top customers -->
+                <div t-if="data.revenue" class="mbt_db_grid mbt_db_split">
+                    <section class="mbt_db_card mbt_db_panel mbt_db_revenue" aria-labelledby="mbt_db_revenue">
+                        <div class="mbt_db_panel_head">
+                            <div>
+                                <h2 id="mbt_db_revenue" class="h5 mb-0">Invoiced revenue</h2>
+                                <div class="text-muted small">Without taxes</div>
+                            </div>
+                            <strong class="fs-5" t-out="this.formatAmount(data.revenue.total)"/>
+                        </div>
+                        <div class="mbt_db_bars" t-attf-style="--mbt-bars: {{ data.revenue.buckets.length }}">
+                            <button t-foreach="data.revenue.buckets" t-as="bucket" t-key="bucket_index" type="button"
+                                    class="mbt_db_bar" t-att-class="{ mbt_db_bar_current: bucket.current }"
+                                    t-att-title="this.bucketTitle(bucket)" t-att-aria-label="this.bucketTitle(bucket)"
+                                    t-on-click="() => this.openBucket(bucket)">
+                                <span class="mbt_db_bar_track"><span class="mbt_db_bar_fill" t-att-style="this.barStyle(bucket)"/></span>
+                                <span class="mbt_db_bar_label" t-out="this.bucketLabel(bucket)"/>
+                            </button>
+                        </div>
+                    </section>
+                    <section class="mbt_db_card mbt_db_panel" aria-labelledby="mbt_db_customers">
+                        <div class="mbt_db_panel_head">
+                            <div>
+                                <h2 id="mbt_db_customers" class="h5 mb-0">Top customers</h2>
+                                <div class="text-muted small">Invoiced in this period</div>
+                            </div>
+                        </div>
+                        <div t-if="!data.top_customers.length" class="mbt_db_empty">No invoices in this period.</div>
+                        <ol t-else="" class="list-unstyled mb-0 mbt_db_list">
+                            <li t-foreach="data.top_customers" t-as="customer" t-key="customer.partner_id">
+                                <button type="button" class="mbt_db_row" t-on-click="() => this.openCustomerInvoices(customer)">
+                                    <span class="mbt_db_rank" t-out="customer_index + 1"/>
+                                    <span class="flex-grow-1 min-w-0">
+                                        <span class="d-block text-truncate" t-out="customer.name"/>
+                                        <span class="mbt_db_meter"><span t-att-style="this.customerBarStyle(customer)"/></span>
+                                    </span>
+                                    <strong t-out="this.formatAmount(customer.amount)"/>
+                                </button>
+                            </li>
+                        </ol>
+                    </section>
+                </div>
+
+                <!-- Cash outlook and overdue invoices -->
+                <div t-if="data.cash" class="mbt_db_grid mbt_db_split">
+                    <section class="mbt_db_card mbt_db_panel mbt_db_cash" aria-labelledby="mbt_db_cash">
+                        <div class="mbt_db_panel_head">
+                            <div>
+                                <h2 id="mbt_db_cash" class="h5 mb-0">Cash outlook</h2>
+                                <div class="text-muted small">Due in the next 30 days, overdue included</div>
+                            </div>
+                            <span class="mbt_db_badge" t-att-class="data.cash.net >= 0 ? 'mbt_db_badge_up' : 'mbt_db_badge_down'">
+                                <i class="oi" t-att-data-icon="data.cash.net >= 0 ? 'arrow_upward' : 'arrow_downward'"/>
+                                <t t-if="data.cash.net >= 0">Cash positive</t>
+                                <t t-else="">Cash negative</t>
+                            </span>
+                        </div>
+                        <div class="mbt_db_eyebrow">Net position</div>
+                        <div class="mbt_db_net" t-out="this.formatAmount(data.cash.net)"/>
+                        <t t-foreach="this.cashFlows" t-as="flow" t-key="flow.key">
+                            <t t-set="item" t-value="data.cash[flow.key]"/>
+                            <button type="button" class="mbt_db_flow" t-attf-class="mbt_db_flow_{{ flow.key }}"
+                                    t-on-click="() => this.open(item.action)">
+                                <span class="d-flex align-items-center gap-2">
+                                    <i class="oi" t-att-data-icon="flow.icon"/>
+                                    <span class="flex-grow-1 text-start" t-out="flow.label"/>
+                                    <strong t-out="this.formatAmount(item.amount)"/>
+                                </span>
+                                <span class="mbt_db_meter"><span t-att-style="this.cashBarStyle(flow.key)"/></span>
+                                <span class="small text-muted text-start d-block">
+                                    <t t-out="flow.countLabel(item.count)"/>
+                                    <t t-if="item.overdue"> · <span class="text-danger"><t t-out="this.formatAmount(item.overdue)"/> overdue</span></t>
+                                </span>
+                            </button>
+                        </t>
+                    </section>
+                    <section t-if="data.overdue_invoices" class="mbt_db_card mbt_db_panel" aria-labelledby="mbt_db_overdue">
+                        <div class="mbt_db_panel_head">
+                            <div>
+                                <h2 id="mbt_db_overdue" class="h5 mb-0">Overdue invoices</h2>
+                                <div class="text-muted small">Customers who are late to pay</div>
+                            </div>
+                            <button t-if="data.overdue_invoices.length" type="button" class="btn btn-sm btn-light"
+                                    t-on-click="() => this.open(data.kpis.find((k) => k.key === 'to_collect').overdue_action)">View all</button>
+                        </div>
+                        <div t-if="!data.overdue_invoices.length" class="mbt_db_empty">Nothing overdue. Well done!</div>
+                        <ul t-else="" class="list-unstyled mb-0 mbt_db_list">
+                            <li t-foreach="data.overdue_invoices" t-as="invoice" t-key="invoice.id">
+                                <button type="button" class="mbt_db_row" t-on-click="() => this.openRecord('account.move', invoice.id)">
+                                    <span class="mbt_db_icon"><i class="oi" data-icon="receipt_long"/></span>
+                                    <span class="flex-grow-1 min-w-0 text-start">
+                                        <span class="d-block fw-semibold text-truncate" t-out="invoice.partner"/>
+                                        <span class="d-block small text-muted" t-out="invoice.name"/>
+                                    </span>
+                                    <span class="text-end">
+                                        <strong class="d-block" t-out="this.formatAmount(invoice.amount)"/>
+                                        <span class="mbt_db_badge mbt_db_badge_down" t-out="this.daysLateLabel(invoice)"/>
+                                    </span>
+                                </button>
+                            </li>
+                        </ul>
+                    </section>
+                </div>
+
+                <div t-if="!data.my_day.length and !data.kpis.length and !data.cash" class="text-muted">
+                    Nothing to show: you have no access to activities, tasks, sales or invoices.
+                </div>
+            </div>
+        </div>
+    </t>
+
+</templates>

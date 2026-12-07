@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="my_backend_theme.BookmarksMenu">
+        <DropdownGroup t-if="this.theme.state.values.bookmarks" group="'web-navbar-group'">
+            <Dropdown state="this.dropdown" position="'bottom-end'" beforeOpen="() => this.load()"
+                      menuClass="'mbt_bookmarks_menu'">
+                <button type="button" class="o_nav_entry btn border-0 mbt_bookmarks_toggle"
+                        title="Bookmarks" aria-label="Bookmarks">
+                    <i class="oi" data-icon="bookmark"/>
+                </button>
+                <t t-set-slot="content">
+                    <div class="mbt_bookmarks_header">
+                        <span class="fw-semibold flex-grow-1">Bookmarks</span>
+                        <t t-set="current" t-value="this.currentBookmark"/>
+                        <button t-if="current" type="button" class="btn btn-sm btn-light mbt_bookmark_current_remove"
+                                t-on-click="() => this.remove(current)">
+                            <i class="oi oi-filled me-1" data-icon="bookmark"/>Remove this page
+                        </button>
+                        <button t-elif="this.state.currentUrl.startsWith('/odoo')" type="button"
+                                class="btn btn-sm btn-primary mbt_bookmark_add" t-on-click="() => this.addCurrentPage()">
+                            <i class="oi me-1" data-icon="bookmark"/>Bookmark this page
+                        </button>
+                    </div>
+                    <div t-if="this.state.loaded and !this.state.bookmarks.length" class="mbt_bookmarks_empty">
+                        No bookmarks yet. Pin the pages you use most to open them in one click.
+                    </div>
+                    <ul t-else="" class="list-unstyled mb-0 mbt_bookmarks_list">
+                        <li t-foreach="this.state.bookmarks" t-as="bookmark" t-key="bookmark.id"
+                            class="mbt_bookmark" t-att-class="{ mbt_bookmark_active: bookmark.url === this.state.currentUrl }">
+                            <t t-if="this.state.editingId === bookmark.id">
+                                <input type="text" class="form-control form-control-sm mbt_bookmark_name_input"
+                                       maxlength="128" aria-label="Bookmark name" t-att-value="this.state.editName"
+                                       t-on-input="(ev) => this.state.editName = ev.target.value"
+                                       t-on-keydown="(ev) => this.onRenameKeydown(ev, bookmark)"
+                                       t-on-blur="() => this.saveRename(bookmark)" t-ref="this.nameInput"/>
+                            </t>
+                            <t t-else="">
+                                <a class="mbt_bookmark_link" t-att-href="bookmark.url" t-att-title="bookmark.name"
+                                   t-on-click="() => this.onOpen()">
+                                    <i class="oi text-muted" data-icon="bookmark"/>
+                                    <span class="text-truncate" t-out="bookmark.name"/>
+                                </a>
+                                <button type="button" class="btn btn-link btn-sm mbt_bookmark_rename" title="Rename"
+                                        aria-label="Rename" t-on-click="() => this.startRename(bookmark)">
+                                    <i class="oi" data-icon="edit"/>
+                                </button>
+                                <button type="button" class="btn btn-link btn-sm mbt_bookmark_remove" title="Remove"
+                                        aria-label="Remove" t-on-click="() => this.remove(bookmark)">
+                                    <i class="oi" data-icon="delete"/>
+                                </button>
+                            </t>
+                        </li>
+                    </ul>
+                </t>
+            </Dropdown>
+        </DropdownGroup>
+    </t>
+
+    <t t-name="my_backend_theme.LanguageMenu">
+        <DropdownGroup t-if="this.theme.state.values.language_switcher and this.state.languages.length > 1"
+                       group="'web-navbar-group'">
+            <Dropdown position="'bottom-end'" menuClass="'mbt_language_menu'">
+                <button type="button" class="o_nav_entry btn border-0 mbt_language_toggle"
+                        title="Language" aria-label="Language">
+                    <i class="oi" data-icon="translate"/>
+                    <span class="mbt_language_code" t-out="this.shortCode(this.currentCode)"/>
+                </button>
+                <t t-set-slot="content">
+                    <DropdownItem t-foreach="this.state.languages" t-as="language" t-key="language[0]"
+                                  class="{ 'mbt_language_item': true, active: language[0] === this.currentCode }"
+                                  attrs="{ 'data-lang': language[0] }"
+                                  onSelected="() => this.select(language[0])">
+                        <span class="flex-grow-1" t-out="language[1]"/>
+                        <i t-if="language[0] === this.currentCode" class="oi ms-2" data-icon="check"/>
+                    </DropdownItem>
+                </t>
+            </Dropdown>
+        </DropdownGroup>
+    </t>
+
+</templates>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Inherits web.login (not web.login_layout) because the website module
+        replaces the layout; the login form itself is the same everywhere.
+    -->
+    <template id="login" inherit_id="web.login">
+        <xpath expr="//t[@t-set='head']" position="inside">
+            <t t-if="request.db">
+                <link rel="stylesheet" type="text/css" href="/my_theme/theme.css"/>
+                <t t-set="mbt_picture_url" t-value="res_company._mbt_image_url('mbt_login_background')"/>
+                <!-- Our own URL (company id, field name, number): safe in CSS. -->
+                <style t-if="mbt_picture_url">:root { --mbt-login-picture: url("<t t-out="mbt_picture_url"/>"); }</style>
+            </t>
+        </xpath>
+        <xpath expr="//h1[hasclass('visually-hidden')]" position="after">
+            <t t-if="request.db">
+                <t t-set="mbt_login" t-value="res_company._mbt_login_values()"/>
+                <div t-attf-class="mbt_login mbt_login_{{ mbt_login['style'] }} mbt_login_scheme_{{ mbt_login['scheme'] }} text-center mb-4">
+                    <div t-if="mbt_login['login_background_url']" class="mbt_login_picture"
+                         t-attf-style="background-image: url('{{ mbt_login['login_background_url'] }}');"/>
+                    <img t-if="mbt_login['logo_url']" class="mbt_login_logo" t-att-src="mbt_login['logo_url']" alt="Logo"/>
+                    <div t-if="mbt_login['brand_name']" class="mbt_login_brand_name h3 mb-0 mt-2" t-out="mbt_login['brand_name']"/>
+                </div>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Branding switches on the plain login layout (login, sign up, reset password). -->
+    <template id="login_layout" inherit_id="web.login_layout">
+        <xpath expr="//t[@t-if='not disable_database_manager']" position="attributes">
+            <attribute name="t-if">not disable_database_manager and not (request.db and request.env['mbt.theme']._switch_on('hide_database_manager'))</attribute>
+        </xpath>
+        <xpath expr="//a[@href='https://www.odoo.com?utm_source=db&amp;utm_medium=auth']" position="attributes">
+            <attribute name="t-if">not (request.db and request.env['mbt.theme']._switch_on('hide_powered_by'))</attribute>
+        </xpath>
+    </template>
+
+    <!-- "Powered by Odoo" in website and portal footers. -->
+    <template id="brand_promotion" inherit_id="web.brand_promotion">
+        <xpath expr="//div[hasclass('o_brand_promotion')]" position="attributes">
+            <attribute name="t-if">not (res_company and res_company.env['mbt.theme']._switch_on('hide_powered_by'))</attribute>
+        </xpath>
+    </template>
+</odoo>

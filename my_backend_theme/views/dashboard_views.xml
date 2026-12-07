@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_dashboard" model="ir.actions.client">
+        <field name="name">Dashboard</field>
+        <field name="tag">my_backend_theme.dashboard</field>
+    </record>
+    <!-- Sequence 1: first app, so Community opens it after login. -->
+    <menuitem id="menu_dashboard_root"
+              name="Dashboard"
+              action="action_dashboard"
+              web_icon="my_backend_theme,static/description/dashboard_icon.png"
+              groups="base.group_user"
+              sequence="1"/>
+</odoo>

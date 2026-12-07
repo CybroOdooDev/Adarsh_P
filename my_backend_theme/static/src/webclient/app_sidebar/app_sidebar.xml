@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="my_backend_theme.AppSidebar">
+        <t t-if="this.isVisible">
+            <nav t-if="this.isRail" class="mbt_app_sidebar d-print-none" aria-label="Apps">
+                <div class="mbt_sidebar_brand" t-att-title="this.branding.brand_name">
+                    <img t-if="this.branding.logo_url" t-att-src="this.branding.logo_url" alt=""/>
+                    <span t-elif="this.brandInitial" class="mbt_sidebar_initial" t-out="this.brandInitial"/>
+                    <span t-if="this.isWide and this.branding.brand_name and !this.branding.logo_url"
+                          class="mbt_sidebar_label" t-out="this.branding.brand_name"/>
+                </div>
+                <ul class="list-unstyled mb-3 mbt_sidebar_apps">
+                    <li t-foreach="this.apps" t-as="app" t-key="app.id"
+                        t-att-class="{ mbt_active: app.id === this.currentApp?.id }">
+                        <t t-call="my_backend_theme.AppSidebar.App"/>
+                        <ul t-if="this.isWide and app.id === this.currentApp?.id and this.currentAppSections.length"
+                            class="mbt_sidebar_sections list-unstyled">
+                            <t t-foreach="this.currentAppSections" t-as="section" t-key="section.id">
+                                <t t-call="my_backend_theme.AppSidebar.Section"/>
+                            </t>
+                        </ul>
+                    </li>
+                </ul>
+            </nav>
+            <nav t-if="this.hasPanel" class="mbt_app_panel d-print-none" aria-label="Menu">
+                <div class="mbt_app_panel_title" t-out="this.currentApp?.name"/>
+                <ul class="mbt_sidebar_sections list-unstyled">
+                    <t t-foreach="this.currentAppSections" t-as="section" t-key="section.id">
+                        <t t-call="my_backend_theme.AppSidebar.Section"/>
+                    </t>
+                </ul>
+            </nav>
+            <nav t-if="!this.isRail" class="mbt_apps_bar d-print-none" aria-label="Apps">
+                <ul class="list-unstyled mb-0 mbt_sidebar_apps">
+                    <li t-foreach="this.apps" t-as="app" t-key="app.id"
+                        t-att-class="{ mbt_active: app.id === this.currentApp?.id }">
+                        <t t-call="my_backend_theme.AppSidebar.App"/>
+                    </li>
+                </ul>
+            </nav>
+        </t>
+    </t>
+
+    <t t-name="my_backend_theme.AppSidebar.App">
+        <a class="mbt_sidebar_app" t-att-href="this.href(app)"
+           t-att-title="app.name" t-att-data-menu-xmlid="app.xmlid"
+           t-on-click.prevent="() => this.select(app)">
+            <t t-set="icon" t-value="this.appIcon(app)"/>
+            <span class="mbt_sidebar_icon"
+                  t-att-style="icon.background ? 'background:' + icon.background : ''">
+                <img t-if="icon.image" t-att-src="icon.image" alt=""/>
+                <i t-elif="icon.iconClass" class="oi" t-att-data-icon="icon.iconClass"
+                   t-att-style="'color:' + icon.color"/>
+                <t t-else="" t-out="icon.letter"/>
+            </span>
+            <span t-if="this.isWide or !this.isRail" class="mbt_sidebar_label" t-out="app.name"/>
+        </a>
+    </t>
+
+    <t t-name="my_backend_theme.AppSidebar.Section">
+        <t t-if="section.childrenTree.length">
+            <li class="mbt_sidebar_group" t-out="section.name"/>
+            <t t-foreach="section.childrenTree" t-as="section" t-key="section.id">
+                <t t-call="my_backend_theme.AppSidebar.Section"/>
+            </t>
+        </t>
+        <li t-elif="section.actionID">
+            <a t-att-href="this.href(section)" t-att-data-menu-xmlid="section.xmlid"
+               t-on-click.prevent="() => this.select(section)" t-out="section.name"/>
+        </li>
+    </t>
+
+</templates>

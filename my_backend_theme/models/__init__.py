@@ -1,1 +1,10 @@
-from . import ir_ui_view, res_config_settings
+from . import (
+    bookmark,
+    dashboard,
+    ir_http,
+    ir_ui_view,
+    res_company,
+    res_users,
+    res_users_settings,
+    theme,
+)

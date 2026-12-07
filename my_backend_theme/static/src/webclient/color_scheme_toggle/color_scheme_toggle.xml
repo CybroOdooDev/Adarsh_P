@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="my_backend_theme.ColorSchemeToggle">
+        <button type="button" class="o_nav_entry btn border-0 mbt_color_scheme_toggle"
+                t-att-title="this.label" t-att-aria-label="this.label"
+                t-on-click="() => this.toggle()">
+            <i class="oi" t-att-data-icon="this.isDark ? 'light_mode' : 'dark_mode'"/>
+        </button>
+    </t>
+
+</templates>

@@ -1,0 +1,25 @@
+// Local fonts: the files ship with Odoo's web module, so nothing is
+// downloaded from a third party. Browsers only fetch a face once it is used.
+
+@mixin mbt-local-font($family, $url, $weight, $format: "truetype") {
+    @font-face {
+        font-family: $family;
+        src: url($url) format($format);
+        font-weight: $weight;
+        font-style: normal;
+        font-display: swap;
+    }
+}
+
+$-google: "/web/static/fonts/google";
+
+@each $family, $folder, $prefix in ("Roboto", "Roboto", "Roboto"), ("Open Sans", "Open_Sans", "Open_Sans"), ("Montserrat", "Montserrat", "Montserrat"), ("Raleway", "Raleway", "Raleway") {
+    @include mbt-local-font($family, "#{$-google}/#{$folder}/#{$prefix}-Regular.ttf", 400);
+    @include mbt-local-font($family, "#{$-google}/#{$folder}/#{$prefix}-Bold.ttf", 700);
+}
+@each $family, $folder, $prefix in ("Roboto", "Roboto", "Roboto"), ("Montserrat", "Montserrat", "Montserrat"), ("Raleway", "Raleway", "Raleway") {
+    @include mbt-local-font($family, "#{$-google}/#{$folder}/#{$prefix}-Medium.ttf", 500);
+}
+@include mbt-local-font("Open Sans", "#{$-google}/Open_Sans/Open_Sans-SemiBold.ttf", 600);
+@include mbt-local-font("Lato", "/web/static/fonts/lato/Lato-Reg-webfont.woff", 400, "woff");
+@include mbt-local-font("Lato", "/web/static/fonts/lato/Lato-Bol-webfont.woff", 700, "woff");
