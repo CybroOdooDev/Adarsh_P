@@ -5,6 +5,8 @@ import { useBus, useService } from "@web/core/utils/hooks";
 import { ThemePlugin } from "../theme/theme_plugin";
 
 // Menu positions that replace Odoo's apps dropdown.
+// Remembers whether the current app's menus are folded in the sidebar.
+const SECTIONS_COLLAPSED_KEY = "my_backend_theme.sidebar_sections_collapsed";
 const RAIL_LAYOUTS = ["sidebar", "icon_bar", "icon_panel"];
 
 /**
@@ -26,7 +28,10 @@ export class AppSidebar extends Component {
         this.ui = proxy(useService("ui"));
         this.debugMode = usePlugin(DebugModePlugin);
         this.themePlugin = usePlugin(ThemePlugin);
-        this.state = proxy({ fullscreen: false });
+        this.state = proxy({
+            fullscreen: false,
+            sectionsCollapsed: localStorage.getItem(SECTIONS_COLLAPSED_KEY) === "1",
+        });
         useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", ({ detail: mode }) => {
             if (mode !== "new") {
                 this.state.fullscreen = mode === "fullscreen";
@@ -100,6 +105,12 @@ export class AppSidebar extends Component {
         const url = `/odoo/${menu.actionPath || "action-" + menu.actionID}`;
         const mode = this.debugMode.toString();
         return mode ? `${url}?debug=${mode}` : url;
+    }
+
+    /** Fold or unfold the current app's menus below it (sidebar position). */
+    toggleSections() {
+        this.state.sectionsCollapsed = !this.state.sectionsCollapsed;
+        localStorage.setItem(SECTIONS_COLLAPSED_KEY, this.state.sectionsCollapsed ? "1" : "0");
     }
 
     select(menu) {

@@ -147,3 +147,101 @@ html[data-theme="dark"] {
         color: var(--mbt-on-secondary);
     }
 }
+
+// ---- Dashboard tiles in dark mode ----------------------------------------------------
+// The tiles above some lists (Sales: To Confirm, To Deliver, To Invoice…) keep
+// Odoo's pale backgrounds in dark mode, under light text. Tint them dark instead,
+// with a light shade of their colour for the figure.
+html[data-theme="dark"] .o_dashboard_card {
+    --btn-color: #e7eaef;
+    --btn-hover-color: #ffffff;
+    --btn-active-color: #ffffff;
+
+    $mbt-dashboard-hues: (purple: #8b5cf6, orange: #f59e0b, cyan: #06b6d4, red: #ef4444);
+    @each $name, $hue in $mbt-dashboard-hues {
+        --DashboardCard__#{$name}-bg-color: #{color-mix(in srgb, $hue 22%, #23262f)};
+        --DashboardCard__#{$name}-bg-color--active: #{color-mix(in srgb, $hue 34%, #23262f)};
+        --DashboardCard__#{$name}-color: #{color-mix(in srgb, $hue 60%, #ffffff)};
+        --DashboardCard__#{$name}-color--active: #{color-mix(in srgb, $hue 45%, #ffffff)};
+    }
+}
+
+// ---- Text Odoo hard-codes black, unreadable in dark mode -----------------------------
+html[data-theme="dark"] {
+    // Grey buttons (Discard, Download, Preview…) on hover.
+    .btn-secondary,
+    .btn-outline-secondary {
+        --btn-hover-color: #ffffff;
+    }
+    // Settings: the hovered and the selected app in the left column.
+    .o_base_settings_view .o_form_renderer .settings_tab .tab:is(:hover, .selected) {
+        color: #ffffff;
+    }
+    // Chatter: the Follow / Following button on hover.
+    .btn.o-mail-Chatter-follow:hover {
+        color: #ffffff !important;
+    }
+    // Bootstrap's subtle tints (bg-*-subtle, text-*-emphasis, border-*-subtle,
+    // e.g. the current company in the company switcher) keep their light values.
+    @each $name in (primary, success, info, warning, danger) {
+        --#{$name}-bg-subtle: color-mix(in srgb, var(--#{$name}) 18%, #23262f);
+        --#{$name}-text-emphasis: color-mix(in srgb, var(--#{$name}) 55%, #ffffff);
+        --#{$name}-border-subtle: color-mix(in srgb, var(--#{$name}) 40%, #23262f);
+    }
+    --secondary-bg-subtle: #262933;
+    --secondary-text-emphasis: #d2d6de;
+    --secondary-border-subtle: #464b59;
+    // "text-primary" (e.g. "View all activities") is compiled to Odoo's purple,
+    // dim on dark; use the theme's dark-mode primary.
+    .text-primary {
+        --color: rgba(var(--mbt-primary-rgb), var(--text-opacity, 1));
+    }
+    // Forms: links to other records (customer, salesperson…) keep Odoo's
+    // compiled purple, dim on a dark sheet; use the theme's link colour.
+    .o_form_view .o_form_uri,
+    .o_form_view .o_form_uri > span:first-child {
+        color: var(--link-color);
+
+        &:hover,
+        &:focus {
+            color: var(--link-hover-color);
+        }
+    }
+    // "text-black" is used as "strongest text" (open list group headers, the
+    // selected search-panel value, dashboard filters…); black on dark, so flip it.
+    .text-black {
+        --color: rgba(231, 234, 239, var(--text-opacity, 1));
+    }
+    // Badges default to black text ($o-black); those without their own colour
+    // class (e.g. the calendar's "Week 50") end up black on a dark chip.
+    .badge.bg-100 {
+        color: #e7eaef;
+    }
+    // Selected item in lists and the search panel (e.g. "All" in Employees):
+    // Bootstrap's light-blue active background stays light; use a primary tint.
+    .list-group {
+        --list-group-active-bg: rgba(var(--mbt-primary-rgb), 0.22);
+        --list-group-active-color: #ffffff;
+        --list-group-active-border-color: rgba(var(--mbt-primary-rgb), 0.4);
+    }
+    // Calendar events are each colour mixed 55% with white: pastel bars with
+    // black text. Tint the colour on the view background instead.
+    // (".fc-event" outranks Odoo's ".fc-event.o_activity_event.o_calendar_color_N".)
+    .o_calendar_renderer .fc-event[class*="o_calendar_color_"] {
+        --fc-event-bg-color: color-mix(in srgb, var(--o-event-bg) 30%, #23262f);
+    }
+    .o_calendar_renderer .fc-bg-event[class*="o_calendar_color_"] {
+        --fc-bg-event-color: color-mix(in srgb, var(--o-event-bg) 20%, #23262f);
+    }
+    .o_calendar_renderer [class*="o_calendar_color_"] {
+        &.fc-event:not(.o_event_dot):not(.fc-dragging) {
+            --fc-event-text-color: #e7eaef;
+            --fc-event-border-color: color-mix(in srgb, var(--o-event-bg) 65%, #23262f);
+        }
+    }
+    // Discuss: the selected filter (All, Unread, Group) is dark teal on a teal tint.
+    .o-mail-MessagingMenu-filter.o-active {
+        --btn-color: #5fd4d9;
+        --btn-hover-color: #8ee3e6;
+    }
+}

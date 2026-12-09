@@ -1,7 +1,7 @@
 {
     "name": "My Backend Theme",
     "summary": "Colours, fonts, layouts, dark mode, branding and a home dashboard for the Odoo backend",
-    "version": "20.0.3.2.0",
+    "version": "20.0.3.5.0",
     "category": "Themes/Backend",
     "author": "Your Company",
     "license": "LGPL-3",
@@ -40,8 +40,9 @@
         ],
         # Dark backend for Odoo Community (Enterprise has its own, see ir.http).
         "my_backend_theme.assets_web_dark": [
-            ("include", "web.assets_web"),
-            "web/static/src/**/*.dark.scss",
+            # Odoo's dark bundle: web.assets_web plus every installed module's
+            # *.dark.scss (account, sale, mail, point_of_sale…), not only web's.
+            ("include", "web.assets_web_dark"),
             ("before", "web/static/src/scss/primary_variables.scss",
              "my_backend_theme/static/src/scss/primary_variables.dark.scss"),
         ],

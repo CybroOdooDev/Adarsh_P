@@ -32,8 +32,28 @@ $dropdown-bg: $o-mbt-dark-raised !default;
 $dropdown-border-color: $o-gray-300 !default;
 $dropdown-header-color: $o-gray-700 !default;
 $dropdown-link-hover-bg: rgba(#ffffff, .07) !default;
+// Odoo makes hovered and selected menu items black: unreadable on a dark menu.
+$dropdown-link-hover-color: $o-gray-900 !default;
+$dropdown-link-active-color: $o-gray-900 !default;
 $nav-tabs-link-active-bg: $o-view-background-color !default;
+// Highlights (<mark>: search matches, the database name in debug mode) are
+// pale yellow under light text otherwise.
+$mark-bg: rgba(#ffc107, .22) !default;
+$mark-color: #ffe08a !default;
 $toast-background-color: rgba($o-mbt-dark-raised, .92) !default;
+
+// Tag and badge palette (o_tag_color_N, o_badge_color_N): Odoo's subtle tints
+// are pastel, bright patches on a dark page. Tint each hue on the view colour
+// instead, with a light version of the hue as text. Same hues, same order.
+$o-mbt-tag-hues: #8f8f8f, #d76a58, #cc7724, #c09910,
+                 #179dc5, #b271c6, #af8563, #17a49d,
+                 #5d8ee4, #d06792, #4ca65a, #8f7ede;
+$o-colors-bg-subtle: () !default;
+$o-colors-text-emphasis: () !default;
+@each $hue in $o-mbt-tag-hues {
+    $o-colors-bg-subtle: append($o-colors-bg-subtle, mix($hue, $o-view-background-color, 30%), comma);
+    $o-colors-text-emphasis: append($o-colors-text-emphasis, mix($hue, #ffffff, 45%), comma);
+}
 
 // Buttons that are white-on-light in the default palette.
 $o-btns-bs-override: (
