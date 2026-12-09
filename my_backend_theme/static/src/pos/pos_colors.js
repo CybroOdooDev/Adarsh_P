@@ -12,7 +12,13 @@ if (css) {
     style.id = "mbt_pos_theme_css";
     style.textContent = css;
     document.head.append(style);
-    const mark = () => document.body.classList.add("mbt_pos_colors");
+    // The button shape chosen in the theme (Rounded, Pill, Square, Soft).
+    const buttonStyle = session.mbt_theme.values?.button_style;
+    const classes = ["mbt_pos_colors"];
+    if (buttonStyle && buttonStyle !== "default") {
+        classes.push(`mbt_button_style_${buttonStyle}`);
+    }
+    const mark = () => document.body.classList.add(...classes);
     if (document.body) {
         mark();
     } else {

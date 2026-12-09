@@ -44,4 +44,126 @@ body.mbt_pos_colors {
         border-color: var(--mbt-primary);
         box-shadow: 0 0 0 .2rem rgba(var(--mbt-primary-rgb), .2);
     }
+
+    // ---- Selection highlights ----------------------------------------------------
+    // Most of what stands out in a register is not a primary button but Odoo's
+    // purple selection tint (compiled in, so the colours above miss it): the
+    // selected order line, the pressed numpad key, the selected payment line,
+    // customer and order, the changed-line marker, configurator choices.
+    --mbt-pos-active-bg: rgba(var(--mbt-primary-rgb), .16);
+    --primary-bg-subtle: rgba(var(--mbt-primary-rgb), .14);
+    --primary-border-subtle: rgba(var(--mbt-primary-rgb), .45);
+    --primary-text-emphasis: var(--mbt-primary);
+
+    .text-primary {
+        --color: rgba(var(--mbt-primary-rgb), var(--text-opacity, 1));
+    }
+    .btn:is(.btn-light, .btn-secondary, .btn-outline-secondary) {
+        --btn-active-bg: var(--mbt-pos-active-bg);
+        --btn-active-border-color: var(--mbt-primary);
+    }
+
+    .orderline {
+        --orderline-selected: var(--mbt-pos-active-bg);
+
+        &.has-change::before {
+            background-color: var(--mbt-primary);
+        }
+    }
+    .numpad-button:is(.active, :active) {
+        --border-color: var(--hover-bg, var(--mbt-primary));
+        --btn-active-bg: var(--bg, var(--mbt-pos-active-bg));
+    }
+    .paymentline.selected {
+        background: var(--mbt-pos-active-bg);
+        border-color: var(--mbt-primary);
+    }
+    .partner-list tr:active,
+    .partner-line.selected,
+    .partner-info.selected,
+    .order-row.highlight {
+        background-color: var(--mbt-pos-active-bg);
+        color: var(--mbt-primary);
+    }
+    .product:active {
+        box-shadow: 0 0 0 2px var(--mbt-primary);
+    }
+    .configurator_color.active {
+        --border-color: var(--mbt-primary);
+    }
+    .combo-configurator-popup label.selected {
+        box-shadow: 0 0 0 2px var(--mbt-primary);
+    }
+    .o_snooze_options .btn.o_snooze_option.o_snooze_option_selected {
+        background-color: rgba(var(--mbt-primary-rgb), .12);
+        border-color: rgba(var(--mbt-primary-rgb), .55);
+        color: var(--mbt-primary);
+    }
+}
+
+// ---- Button shape -------------------------------------------------------------------
+// The theme's button style, as in the backend (see style.scss). Keypad keys keep
+// their grid corners, category tiles keep theirs, and the tall buttons (Payment,
+// Validate, the receipt screen's Back / Print / Continue, the Open Register
+// tile…) get rounded corners
+// instead of pill ends, which would turn them into ovals.
+// Many POS buttons also carry a "rounded-3"-style class, which forces its
+// corner size with !important but reads it from --border-radius-*: those are
+// set on the button as well.
+$mbt-pos-buttons: ".btn:not(.btn-link, .numpad-button, .o_btn_circle, .category-button)";
+// Tall buttons and tiles: big padding, stacked content, full height, or Odoo's tile corners.
+$mbt-pos-tall-buttons: ":is(.pay-order-button, .validation, .p-3, .p-4, .p-5, .py-3, .py-4, .py-5, .h-100, .flex-column, .rounded-4, .feedback-screen .btn)";
+
+body.mbt_pos_colors {
+    &:is(.mbt_button_style_rounded, .mbt_button_style_soft) {
+        --mbt-pos-radius: .5rem;
+        --mbt-pos-radius-tall: .5rem;
+    }
+    &.mbt_button_style_pill {
+        --mbt-pos-radius: 50rem;
+        --mbt-pos-radius-tall: 1rem;
+    }
+    &.mbt_button_style_square {
+        --mbt-pos-radius: 0;
+        --mbt-pos-radius-tall: 0;
+    }
+    &:is(.mbt_button_style_rounded, .mbt_button_style_soft, .mbt_button_style_pill, .mbt_button_style_square) #{$mbt-pos-buttons} {
+        --mbt-pos-btn-radius: var(--mbt-pos-radius);
+        --btn-border-radius: var(--mbt-pos-btn-radius);
+        --border-radius: var(--mbt-pos-btn-radius);
+        --border-radius-sm: var(--mbt-pos-btn-radius);
+        --border-radius-lg: var(--mbt-pos-btn-radius);
+        --border-radius-xl: var(--mbt-pos-btn-radius);
+
+        &#{$mbt-pos-tall-buttons} {
+            --mbt-pos-btn-radius: var(--mbt-pos-radius-tall);
+        }
+    }
+}
+body.mbt_pos_colors.mbt_button_style_pill {
+    .btn-group > .btn:not(:first-child),
+    .btn-group > .btn:not(:last-child) {
+        --btn-border-radius: 0;
+    }
+    .btn-group > .btn:first-child {
+        border-start-start-radius: 50rem;
+        border-end-start-radius: 50rem;
+    }
+    .btn-group > .btn:last-child {
+        border-start-end-radius: 50rem;
+        border-end-end-radius: 50rem;
+    }
+}
+// Soft: tinted main buttons with the primary colour as text.
+body.mbt_pos_colors.mbt_button_style_soft .btn-primary {
+    --btn-bg: rgba(var(--mbt-primary-rgb), .14);
+    --btn-border-color: transparent;
+    --btn-color: var(--mbt-primary);
+    --btn-hover-bg: rgba(var(--mbt-primary-rgb), .22);
+    --btn-hover-border-color: transparent;
+    --btn-hover-color: var(--mbt-primary);
+    --btn-active-bg: rgba(var(--mbt-primary-rgb), .3);
+    --btn-active-border-color: transparent;
+    --btn-active-color: var(--mbt-primary);
+    font-weight: 500;
 }

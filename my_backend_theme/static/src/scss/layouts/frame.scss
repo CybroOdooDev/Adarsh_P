@@ -275,6 +275,36 @@ body:is(.mbt_topbar_style_light, .mbt_topbar_style_glass):not(#{$mbt-styled-layo
     opacity: 1;
     font-weight: 600;
 }
+// Folds the current app's menus (sidebar position), on the app's own row.
+.mbt_app_sidebar .mbt_sidebar_apps > li {
+    position: relative;
+
+    &:has(> .mbt_sidebar_collapse) > .mbt_sidebar_app {
+        padding-inline-end: 2.25rem;
+    }
+}
+.mbt_sidebar_collapse {
+    position: absolute;
+    top: .125rem;
+    inset-inline-end: .5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: .5rem;
+    color: inherit;
+    opacity: .7;
+
+    &:hover,
+    &:focus-visible {
+        background: color-mix(in srgb, var(--mbt-on-rail) 12%, transparent);
+        color: inherit;
+        opacity: 1;
+    }
+}
 .mbt_sidebar_icon {
     display: inline-flex;
     align-items: center;

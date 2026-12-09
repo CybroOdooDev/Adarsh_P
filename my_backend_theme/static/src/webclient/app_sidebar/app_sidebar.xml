@@ -13,8 +13,20 @@
                 <ul class="list-unstyled mb-3 mbt_sidebar_apps">
                     <li t-foreach="this.apps" t-as="app" t-key="app.id"
                         t-att-class="{ mbt_active: app.id === this.currentApp?.id }">
+                        <t t-set="hasSections" t-value="this.isWide and app.id === this.currentApp?.id and this.currentAppSections.length"/>
                         <t t-call="my_backend_theme.AppSidebar.App"/>
-                        <ul t-if="this.isWide and app.id === this.currentApp?.id and this.currentAppSections.length"
+                        <button t-if="hasSections" type="button" class="mbt_sidebar_collapse btn"
+                                t-att-title="this.state.sectionsCollapsed ? 'Expand menu' : 'Collapse menu'"
+                                t-att-aria-label="this.state.sectionsCollapsed ? 'Expand menu' : 'Collapse menu'"
+                                t-att-aria-expanded="this.state.sectionsCollapsed ? 'false' : 'true'"
+                                t-on-click="() => this.toggleSections()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <polyline t-if="this.state.sectionsCollapsed" points="6 9 12 15 18 9"/>
+                                <polyline t-else="" points="18 15 12 9 6 15"/>
+                            </svg>
+                        </button>
+                        <ul t-if="hasSections and !this.state.sectionsCollapsed"
                             class="mbt_sidebar_sections list-unstyled">
                             <t t-foreach="this.currentAppSections" t-as="section" t-key="section.id">
                                 <t t-call="my_backend_theme.AppSidebar.Section"/>
