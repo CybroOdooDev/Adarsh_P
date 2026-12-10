@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_inherit_gate_weighbridge" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.gate.weighbridge</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_return_rejected_qty"
+                        string="Return Rejected Qty"
+                        type="object"
+                        class="btn-warning"
+                        invisible="state != 'done' or not has_rejected_qty or return_picking_id"/>
+            </xpath>
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="weighbridge_net_weight" invisible="weighbridge_net_weight &lt;= 0"/>
+                <field name="has_rejected_qty" invisible="1"/>
+                <field name="return_picking_id" invisible="not return_picking_id"/>
+            </xpath>
+            <xpath expr="//field[@name='move_ids']/list" position="inside">
+                <field name="rejected_qty" optional="show"/>
+                <field name="rejection_reason" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

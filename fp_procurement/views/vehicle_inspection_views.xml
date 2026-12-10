@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vehicle Inspection List View -->
+    <record id="view_vehicle_inspection_list" model="ir.ui.view">
+        <field name="name">vehicle.inspection.list</field>
+        <field name="model">vehicle.inspection</field>
+        <field name="arch" type="xml">
+            <list string="Vehicle &amp; Container Inspections" decoration-success="state == 'passed'" decoration-danger="state == 'failed'">
+                <field name="gate_entry_id"/>
+                <field name="inspection_datetime"/>
+                <field name="inspector_id"/>
+                <field name="container_number"/>
+                <field name="seal_no"/>
+                <field name="temperature"/>
+                <field name="state" widget="badge" decoration-success="state == 'passed'" decoration-danger="state == 'failed'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Vehicle Inspection Form View -->
+    <record id="view_vehicle_inspection_form" model="ir.ui.view">
+        <field name="name">vehicle.inspection.form</field>
+        <field name="model">vehicle.inspection</field>
+        <field name="arch" type="xml">
+            <form string="Vehicle &amp; Container Inspection">
+                <header>
+                    <button name="action_pass" string="Pass" type="object" class="btn-success" invisible="state != 'draft'"/>
+                    <button name="action_fail" string="Fail" type="object" class="btn-danger" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,passed,failed"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="General">
+                            <field name="gate_entry_id"/>
+                            <field name="inspector_id"/>
+                            <field name="inspection_datetime"/>
+                        </group>
+                        <group string="Container &amp; Seal">
+                            <field name="container_number"/>
+                            <field name="seal_no"/>
+                            <field name="seal_intact"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Temperature &amp; Hygiene">
+                            <field name="temperature"/>
+                            <field name="temperature_ok"/>
+                            <field name="cleanliness_ok"/>
+                            <field name="pest_free"/>
+                            <field name="odor_free"/>
+                        </group>
+                        <group string="Load &amp; Documents">
+                            <field name="load_secured"/>
+                            <field name="documents_complete"/>
+                            <field name="vehicle_inspection_ok"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="inspection_notes" nolabel="1" placeholder="Enter inspection observations..."/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Gate Entry List View -->
+    <record id="view_gate_entry_list" model="ir.ui.view">
+        <field name="name">gate.entry.list</field>
+        <field name="model">gate.entry</field>
+        <field name="arch" type="xml">
+            <list string="Gate Entries" decoration-info="state == 'expected'" decoration-warning="state == 'weighing'" decoration-success="state == 'exited'" decoration-danger="state in ('cancelled', 'refused')">
+                <field name="name"/>
+                <field name="vehicle_number"/>
+                <field name="vehicle_type"/>
+                <field name="driver_name"/>
+                <field name="partner_id"/>
+                <field name="entry_datetime"/>
+                <field name="exit_datetime" optional="show"/>
+                <field name="latest_net_weight" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'expected'" decoration-primary="state == 'entered'" decoration-warning="state == 'weighing'" decoration-success="state == 'exited'" decoration-danger="state in ('cancelled', 'refused')"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Gate Entry Form View -->
+    <record id="view_gate_entry_form" model="ir.ui.view">
+        <field name="name">gate.entry.form</field>
+        <field name="model">gate.entry</field>
+        <field name="arch" type="xml">
+            <form string="Gate Entry">
+                <header>
+                    <button name="action_mark_entered" string="Mark Entered" type="object" class="btn-primary" invisible="state != 'expected'"/>
+                    <button name="action_send_to_weighing" string="Send to Weighing" type="object" class="btn-primary" invisible="state not in ('expected', 'entered', 'weighing')"/>
+                    <button name="action_mark_exited" string="Mark Exited" type="object" class="btn-success" invisible="state not in ('entered', 'weighing')"/>
+                    <button name="action_refuse_entry" string="Refuse Entry" type="object" class="btn-danger" invisible="state in ('exited', 'cancelled', 'refused')"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('exited', 'cancelled', 'refused')"/>
+                    <button name="action_reset_to_expected" string="Reset to Expected" type="object" invisible="state not in ('cancelled', 'refused')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="expected,entered,weighing,exited"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_tickets" type="object" class="oe_stat_button" icon="receipt_long">
+                            <field name="ticket_count" widget="statinfo" string="Tickets"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="approved_partner_ids" invisible="1"/>
+                            <field name="partner_id" domain="[('id', 'in', approved_partner_ids)]"/>
+                            <field name="purchase_id" required="1"/>
+                            <field name="picking_id" required="1"/>
+                            <field name="on_hold" readonly="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="vehicle_number"/>
+                            <field name="vehicle_type"/>
+                            <field name="entry_datetime"/>
+                            <field name="exit_datetime"/>
+                            <field name="latest_net_weight"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Driver &amp; Transport" name="driver_transport">
+                            <group>
+                                <group>
+                                    <field name="driver_name"/>
+                                    <field name="driver_mobile"/>
+                                    <field name="driver_license_no"/>
+                                </group>
+                                <group>
+                                    <field name="transporter"/>
+                                    <field name="challan_no"/>
+                                    <field name="challan_date"/>
+                                    <field name="lr_no"/>
+                                    <field name="eway_bill_no"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Material &amp; Quantities" name="material">
+                            <group>
+                                <group>
+                                    <field name="package_count"/>
+                                    <field name="declared_qty"/>
+                                    <field name="declared_uom"/>
+                                </group>
+                                <group>
+                                    <field name="material_description"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Vehicle &amp; Container Inspection" name="inspections">
+                            <field name="inspection_ids">
+                                <list>
+                                    <field name="inspection_datetime"/>
+                                    <field name="inspector_id"/>
+                                    <field name="container_number"/>
+                                    <field name="seal_no"/>
+                                    <field name="temperature"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'passed'" decoration-danger="state == 'failed'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Weighbridge Tickets" name="tickets">
+                            <field name="ticket_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="gross_weight"/>
+                                    <field name="tare_weight"/>
+                                    <field name="net_weight"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Remarks" name="remarks">
+                            <group>
+                                <field name="remarks"/>
+                                <field name="refusal_reason" invisible="not refusal_reason"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Gate Entry Kanban View -->
+    <record id="view_gate_entry_kanban" model="ir.ui.view">
+        <field name="name">gate.entry.kanban</field>
+        <field name="model">gate.entry</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column">
+                <field name="name"/>
+                <field name="vehicle_number"/>
+                <field name="partner_id"/>
+                <field name="state"/>
+                <field name="latest_net_weight"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="oe_kanban_global_click">
+                            <div class="o_kanban_record_top mb-1">
+                                <strong class="o_kanban_record_title">
+                                    <field name="name"/> - <field name="vehicle_number"/>
+                                </strong>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <div><field name="partner_id"/></div>
+                                <div t-if="record.latest_net_weight.raw_value">
+                                    Net: <field name="latest_net_weight"/> kg
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Gate Entry Search View -->
+    <record id="view_gate_entry_search" model="ir.ui.view">
+        <field name="name">gate.entry.search</field>
+        <field name="model">gate.entry</field>
+        <field name="arch" type="xml">
+            <search string="Search Gate Entries">
+                <field name="name"/>
+                <field name="vehicle_number"/>
+                <field name="driver_name"/>
+                <field name="partner_id"/>
+                <filter string="Today" name="filter_today" domain="[('entry_datetime', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00')), ('entry_datetime', '&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+                <filter string="On Site" name="filter_on_site" domain="[('state', 'in', ('entered', 'weighing'))]"/>
+                <group>
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Partner" name="group_by_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Vehicle Type" name="group_by_vehicle_type" context="{'group_by': 'vehicle_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Gate Entry Pivot View -->
+    <record id="view_gate_entry_pivot" model="ir.ui.view">
+        <field name="name">gate.entry.pivot</field>
+        <field name="model">gate.entry</field>
+        <field name="arch" type="xml">
+            <pivot string="Gate Entries Analysis">
+                <field name="vehicle_type" type="row"/>
+                <field name="state" type="col"/>
+                <field name="latest_net_weight" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Gate Entry Graph View -->
+    <record id="view_gate_entry_graph" model="ir.ui.view">
+        <field name="name">gate.entry.graph</field>
+        <field name="model">gate.entry</field>
+        <field name="arch" type="xml">
+            <graph string="Gate Entries Statistics" type="bar">
+                <field name="state"/>
+                <field name="latest_net_weight" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Gate Entry Action -->
+    <record id="action_gate_entry" model="ir.actions.act_window">
+        <field name="name">Gate Entries</field>
+        <field name="res_model">gate.entry</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register your first vehicle gate entry
+            </p>
+        </field>
+    </record>
+</odoo>

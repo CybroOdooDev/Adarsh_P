@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_gate_weighbridge_root"
+              name="Gate &amp; Weighbridge"
+              sequence="35"
+              groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager"/>
+
+    <menuitem id="menu_gate_entry"
+              name="Gate Entries"
+              parent="menu_gate_weighbridge_root"
+              action="action_gate_entry"
+              sequence="10"/>
+
+    <menuitem id="menu_weighbridge_ticket"
+              name="Weighbridge Tickets"
+              parent="menu_gate_weighbridge_root"
+              action="action_weighbridge_ticket"
+              sequence="20"/>
+
+    <menuitem id="menu_vendor_approval"
+              name="Vendor Approvals"
+              parent="menu_gate_weighbridge_root"
+              action="action_vendor_approval"
+              sequence="30"/>
+
+    <menuitem id="menu_fp_procurement_config"
+              name="Configuration"
+              parent="menu_gate_weighbridge_root"
+              sequence="100"
+              groups="fp_procurement.group_gate_manager"/>
+
+    <menuitem id="menu_vendor_approval_criteria"
+              name="Evaluation Criteria"
+              parent="menu_fp_procurement_config"
+              action="action_vendor_approval_criteria"
+              sequence="10"/>
+</odoo>

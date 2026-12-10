@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="demo_gate_entry_1" model="gate.entry">
+            <field name="state">weighing</field>
+            <field name="vehicle_number">MH12AB1234</field>
+            <field name="vehicle_type">truck</field>
+            <field name="driver_name">Rajesh Kumar</field>
+            <field name="driver_mobile">+91 9876543210</field>
+            <field name="transporter">FastTrack Logistics</field>
+            <field name="partner_id" ref="base.res_partner_1"/>
+            <field name="material_description">Industrial Raw Materials</field>
+            <field name="package_count">40</field>
+            <field name="declared_qty">12000.0</field>
+        </record>
+
+        <record id="demo_gate_entry_2" model="gate.entry">
+            <field name="state">entered</field>
+            <field name="vehicle_number">KA01CD5678</field>
+            <field name="vehicle_type">trailer</field>
+            <field name="driver_name">Suresh Nair</field>
+            <field name="driver_mobile">+91 9123456780</field>
+            <field name="transporter">SouthLine Cargo</field>
+            <field name="partner_id" ref="base.res_partner_2"/>
+            <field name="material_description">Finished Goods Dispatch</field>
+            <field name="package_count">25</field>
+            <field name="declared_qty">8500.0</field>
+        </record>
+
+        <record id="demo_weighbridge_ticket_1" model="weighbridge.ticket">
+            <field name="gate_entry_id" ref="demo_gate_entry_1"/>
+            <field name="gross_weight">18500.0</field>
+            <field name="tare_weight">6500.0</field>
+            <field name="state">done</field>
+            <field name="weight_source">manual</field>
+        </record>
+    </data>
+</odoo>
