@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_arrival_signature_wizard_form" model="ir.ui.view">
+        <field name="name">arrival.signature.wizard.form</field>
+        <field name="model">arrival.signature.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Electronic Signature">
+                <group>
+                    <field name="res_model" invisible="1"/>
+                    <field name="res_id" invisible="1"/>
+                    <field name="meaning"/>
+                    <field name="password" password="True"/>
+                </group>
+                <footer>
+                    <button name="action_sign" string="Sign" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

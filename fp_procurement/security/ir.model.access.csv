@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gate_entry_guard,gate.entry.guard,model_gate_entry,group_gate_guard,1,1,1,0
+access_gate_entry_operator,gate.entry.operator,model_gate_entry,group_weighbridge_operator,1,0,0,0
+access_gate_entry_manager,gate.entry.manager,model_gate_entry,group_gate_manager,1,1,1,1
+access_weighbridge_ticket_operator,weighbridge.ticket.operator,model_weighbridge_ticket,group_weighbridge_operator,1,1,1,0
+access_weighbridge_ticket_guard,weighbridge.ticket.guard,model_weighbridge_ticket,group_gate_guard,1,0,0,0
+access_weighbridge_ticket_manager,weighbridge.ticket.manager,model_weighbridge_ticket,group_gate_manager,1,1,1,1
+access_gate_reason_wizard_guard,gate.reason.wizard.guard,model_gate_reason_wizard,group_gate_guard,1,1,1,1
+access_gate_reason_wizard_operator,gate.reason.wizard.operator,model_gate_reason_wizard,group_weighbridge_operator,1,1,1,1
+access_gate_reason_wizard_manager,gate.reason.wizard.manager,model_gate_reason_wizard,group_gate_manager,1,1,1,1
