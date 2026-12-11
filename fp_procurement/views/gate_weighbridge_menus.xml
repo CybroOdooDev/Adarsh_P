@@ -23,6 +23,12 @@
               action="action_vendor_approval"
               sequence="30"/>
 
+    <menuitem id="menu_intake_grading"
+              name="Intake Gradings"
+              parent="menu_gate_weighbridge_root"
+              action="action_intake_grading"
+              sequence="40"/>
+
     <menuitem id="menu_fp_procurement_config"
               name="Configuration"
               parent="menu_gate_weighbridge_root"
@@ -34,4 +40,10 @@
               parent="menu_fp_procurement_config"
               action="action_vendor_approval_criteria"
               sequence="10"/>
+
+    <menuitem id="menu_intake_rate_chart"
+              name="Rate Charts"
+              parent="menu_fp_procurement_config"
+              action="action_intake_rate_chart"
+              sequence="20"/>
 </odoo>

@@ -167,6 +167,18 @@ class ArrivalHooks(models.AbstractModel):
                     _('Gate Entry %s requires at least one validated (Done) weighbridge ticket before receipt validation.')
                     % entry.name
                 )
+        rate_chart_model = self.env['intake.rate.chart'].sudo()
+        for move in picking.move_ids:
+            chart = rate_chart_model._find_chart(move.product_id, picking.partner_id)
+            if chart:
+                approved = picking.intake_grading_ids.filtered(
+                    lambda g: g.product_id == move.product_id and g.state == 'approved'
+                )
+                if not approved:
+                    messages.append(
+                        _('Product %s requires an approved Intake Grading before receipt validation.')
+                        % move.product_id.display_name
+                    )
         return messages
 
     @api.model
