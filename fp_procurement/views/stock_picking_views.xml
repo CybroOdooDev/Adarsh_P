@@ -6,11 +6,25 @@
         <field name="inherit_id" ref="stock.view_picking_form"/>
         <field name="arch" type="xml">
             <xpath expr="//header" position="inside">
+                <button name="action_create_intake_grading"
+                        string="Grade Intake"
+                        type="object"
+                        class="btn-secondary"
+                        invisible="state in ('done', 'cancel')"/>
                 <button name="action_return_rejected_qty"
                         string="Return Rejected Qty"
                         type="object"
                         class="btn-warning"
                         invisible="state != 'done' or not has_rejected_qty or return_picking_id"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_intake_gradings"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-flask"
+                        invisible="intake_grading_count == 0">
+                    <field name="intake_grading_count" widget="statbutton" string="Gradings"/>
+                </button>
             </xpath>
             <xpath expr="//field[@name='origin']" position="after">
                 <field name="weighbridge_net_weight" invisible="weighbridge_net_weight &lt;= 0"/>

@@ -24,5 +24,13 @@
             <field name="padding">4</field>
             <field name="company_id" eval="False"/>
         </record>
+
+        <record id="seq_intake_grading" model="ir.sequence">
+            <field name="name">Intake Grading</field>
+            <field name="code">intake.grading</field>
+            <field name="prefix">GRD/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
     </data>
 </odoo>

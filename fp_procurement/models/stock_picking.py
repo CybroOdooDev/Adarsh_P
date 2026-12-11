@@ -43,6 +43,58 @@ class StockPicking(models.Model):
         readonly=True,
         copy=False,
     )
+    intake_grading_ids = fields.One2many(
+        comodel_name='intake.grading',
+        inverse_name='picking_id',
+        string='Intake Gradings',
+    )
+    intake_grading_count = fields.Integer(
+        string='Grading Count',
+        compute='_compute_intake_grading_count',
+    )
+
+    @api.depends('intake_grading_ids')
+    def _compute_intake_grading_count(self):
+        for picking in self:
+            picking.intake_grading_count = len(picking.intake_grading_ids)
+
+    def action_create_intake_grading(self):
+        self.ensure_one()
+        move = self.move_ids[:1]
+        product = move.product_id if move else False
+        po = self.purchase_id if 'purchase_id' in self._fields else False
+        base_price = 0.0
+        if po and product:
+            po_line = po.order_line.filtered(lambda l: l.product_id == product)[:1]
+            base_price = po_line.price_unit if po_line else 0.0
+        chart = self.env['intake.rate.chart']._find_chart(product, self.partner_id) if product else False
+        return {
+            'name': _('New Intake Grading'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'intake.grading',
+            'view_mode': 'form',
+            'target': 'current',
+            'context': {
+                'default_picking_id': self.id,
+                'default_purchase_id': po.id if po else False,
+                'default_partner_id': self.partner_id.id,
+                'default_product_id': product.id if product else False,
+                'default_rate_chart_id': chart.id if chart else False,
+                'default_base_price': base_price,
+                'default_company_id': self.company_id.id,
+            },
+        }
+
+    def action_view_intake_gradings(self):
+        self.ensure_one()
+        return {
+            'name': _('Intake Gradings'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'intake.grading',
+            'view_mode': 'list,form',
+            'domain': [('picking_id', '=', self.id)],
+            'context': {'default_picking_id': self.id, 'default_partner_id': self.partner_id.id},
+        }
 
     @api.depends('move_ids.rejected_qty')
     def _compute_has_rejected_qty(self):

@@ -22,3 +22,13 @@ access_vendor_approval_criteria_user,vendor.approval.criteria.user,vendor.approv
 access_vendor_approval_criteria_manager,vendor.approval.criteria.manager,vendor.approval.criteria,group_gate_manager,crud,
 gate_entry_comp_rule,Gate Entry multi-company,gate.entry,,crud,"[('company_id', 'in', company_ids)]"
 weighbridge_ticket_comp_rule,Weighbridge Ticket multi-company,weighbridge.ticket,,crud,"[('company_id', 'in', company_ids)]"
+access_intake_rate_chart_user,intake.rate.chart.user,intake.rate.chart,base.group_user,r,
+access_intake_rate_chart_manager,intake.rate.chart.manager,intake.rate.chart,group_gate_manager,crud,
+access_intake_rate_chart_line_user,intake.rate.chart.line.user,intake.rate.chart.line,base.group_user,r,
+access_intake_rate_chart_line_manager,intake.rate.chart.line.manager,intake.rate.chart.line,group_gate_manager,crud,
+access_intake_grading_guard,intake.grading.guard,intake.grading,group_gate_guard,cru,
+access_intake_grading_operator,intake.grading.operator,intake.grading,group_weighbridge_operator,cru,
+access_intake_grading_manager,intake.grading.manager,intake.grading,group_gate_manager,crud,
+access_intake_grading_line_guard,intake.grading.line.guard,intake.grading.line,group_gate_guard,cru,
+access_intake_grading_line_operator,intake.grading.line.operator,intake.grading.line,group_weighbridge_operator,cru,
+access_intake_grading_line_manager,intake.grading.line.manager,intake.grading.line,group_gate_manager,crud,

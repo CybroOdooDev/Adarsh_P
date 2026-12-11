@@ -30,6 +30,7 @@ and link both to Purchase Orders and Stock Receipts.
         'views/stock_picking_views.xml',
         'views/purchase_order_views.xml',
         'views/vendor_approval_views.xml',
+        'views/intake_grading_views.xml',
         'views/gate_weighbridge_menus.xml',
         'report/gate_weighbridge_reports.xml',
         'report/gate_pass_template.xml',
