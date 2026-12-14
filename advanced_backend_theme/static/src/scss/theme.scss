@@ -1,0 +1,268 @@
+// Backend theme layer. Every colour and font comes from the CSS custom
+// properties served by /my_theme/theme.css, so saving the settings takes
+// effect on the next page load without rebuilding any asset bundle.
+
+// ---- Text -----------------------------------------------------------------
+html {
+    font-size: var(--mbt-font-scale, 100%);
+}
+:root {
+    --body-font-family: var(--mbt-font-family);
+}
+body,
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--mbt-font-family);
+}
+
+// ---- Bootstrap colour tokens ------------------------------------------------
+:root {
+    --primary: var(--mbt-primary-fill);
+    --primary-rgb: var(--mbt-primary-fill-rgb);
+    --link-color: var(--mbt-primary);
+    --link-color-rgb: var(--mbt-primary-rgb);
+    --link-hover-color: color-mix(in srgb, var(--mbt-primary) 80%, black);
+}
+html[data-theme="dark"] {
+    --link-hover-color: color-mix(in srgb, var(--mbt-primary) 80%, white);
+}
+
+.btn-primary {
+    --btn-color: var(--mbt-on-primary-fill);
+    --btn-bg: var(--mbt-primary-fill);
+    --btn-border-color: var(--mbt-primary-fill);
+    --btn-hover-color: var(--mbt-on-primary-fill);
+    --btn-hover-bg: color-mix(in srgb, var(--mbt-primary-fill) 85%, black);
+    --btn-hover-border-color: color-mix(in srgb, var(--mbt-primary-fill) 85%, black);
+    --btn-active-color: var(--mbt-on-primary-fill);
+    --btn-active-bg: color-mix(in srgb, var(--mbt-primary-fill) 75%, black);
+    --btn-active-border-color: color-mix(in srgb, var(--mbt-primary-fill) 75%, black);
+    --btn-disabled-color: var(--mbt-on-primary-fill);
+    --btn-disabled-bg: var(--mbt-primary-fill);
+    --btn-disabled-border-color: var(--mbt-primary-fill);
+    --btn-focus-shadow-rgb: var(--mbt-primary-fill-rgb);
+}
+.btn-outline-primary {
+    --btn-color: var(--mbt-primary);
+    --btn-border-color: var(--mbt-primary);
+    --btn-hover-color: var(--mbt-on-primary-fill);
+    --btn-hover-bg: var(--mbt-primary-fill);
+    --btn-hover-border-color: var(--mbt-primary-fill);
+    --btn-active-color: var(--mbt-on-primary-fill);
+    --btn-active-bg: var(--mbt-primary-fill);
+    --btn-active-border-color: var(--mbt-primary-fill);
+}
+.btn-link {
+    --btn-color: var(--mbt-primary);
+    --btn-hover-color: var(--link-hover-color);
+}
+
+// ---- Form controls ------------------------------------------------------------
+.form-check-input:checked {
+    background-color: var(--mbt-primary-fill);
+    border-color: var(--mbt-primary-fill);
+}
+.form-check-input:focus,
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--mbt-primary);
+    box-shadow: 0 0 0 .2rem rgba(var(--mbt-primary-rgb), .2);
+}
+.o_field_widget .o_input:focus,
+.o_field_widget .o_input:focus-within {
+    border-color: var(--mbt-primary);
+}
+.progress-bar {
+    background-color: var(--mbt-primary-fill);
+}
+.nav-tabs .nav-link.active {
+    color: var(--mbt-primary);
+}
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: rgba(var(--mbt-primary-rgb), .12);
+    color: inherit;
+}
+
+// Colours Odoo compiles from its brand colour (purple) or, in Enterprise, its
+// action colour (teal), for the most visible spots, in both colour schemes.
+// "text-primary": matched letters in dropdowns, search facets, "View all
+// activities"…
+.text-primary {
+    --color: rgba(var(--mbt-primary-rgb), var(--text-opacity, 1));
+}
+:root {
+    --primary-bg-subtle: color-mix(in srgb, var(--mbt-primary) 14%, #ffffff);
+    --primary-text-emphasis: color-mix(in srgb, var(--mbt-primary) 75%, #000000);
+    --primary-border-subtle: color-mix(in srgb, var(--mbt-primary) 35%, #ffffff);
+}
+// Forms: links to other records (customer, payment terms…).
+.o_form_view .o_form_uri,
+.o_form_view .o_form_uri > span:first-child {
+    color: var(--link-color);
+
+    &:hover,
+    &:focus {
+        color: var(--link-hover-color);
+    }
+}
+// Many2one dropdowns: "Create…", "Search more…".
+.o-autocomplete .ui-menu-item:is(.o_m2o_dropdown_option, .o_calendar_dropdown_option) > a {
+    color: var(--link-color);
+
+    &.ui-state-active:not(.o_m2o_start_typing) {
+        color: var(--link-hover-color);
+    }
+}
+// The line above the active notebook tab.
+html .o_notebook {
+    --Notebook__link-border-top-color--active: var(--mbt-primary);
+}
+// The current status bar step.
+.o_statusbar_status .o_arrow_button.o_arrow_button_current.o_arrow_button_current:not(.d-none) {
+    --btn-disabled-bg: rgba(var(--mbt-primary-rgb), .14);
+}
+.badge:is(.text-bg-default, .bg-light, .text-bg-light, .bg-default, .text-primary) {
+    outline-color: var(--mbt-primary);
+}
+.o_searchview:focus-within {
+    border-color: var(--mbt-primary);
+}
+.o_form_view .oe_stat_button {
+    --o-stat-text-color: var(--mbt-primary);
+}
+.o_base_settings_view .o_form_renderer {
+    --settings__tab-bg--active: rgba(var(--mbt-primary-rgb), .12);
+
+    .settings_tab .selected {
+        box-shadow: inset 2px 0 0 var(--mbt-primary);
+    }
+}
+// Core compiles the hovered/selected settings tab text as black.
+html[data-theme="dark"] .o_base_settings_view .settings_tab .tab:is(:hover, .selected) {
+    color: var(--body-color);
+}
+
+// ---- Top bar --------------------------------------------------------------------
+// The navbar and the app rail ("chrome") use the primary colour; in dark mode
+// a deep tint of it, so they don't glare next to the dark views.
+:root {
+    --mbt-chrome: var(--mbt-primary-fill);
+    --mbt-on-chrome: var(--mbt-on-primary-fill);
+}
+html[data-theme="dark"] {
+    --mbt-chrome: color-mix(in srgb, var(--mbt-primary-fill) 30%, #16181d);
+    --mbt-on-chrome: #f3f4f7;
+}
+.o_main_navbar {
+    background: var(--mbt-chrome);
+    border-bottom: 0;
+    box-shadow: inset 0 -3px 0 var(--mbt-secondary);
+    color: var(--mbt-on-chrome);
+    --NavBar-entry-color: color-mix(in srgb, var(--mbt-on-chrome) 85%, transparent);
+    --NavBar-entry-color--hover: var(--mbt-on-chrome);
+    --NavBar-entry-backgroundColor: var(--mbt-chrome);
+    --NavBar-entry-backgroundColor--hover: color-mix(in srgb, var(--mbt-chrome) 85%, var(--mbt-on-chrome));
+    --NavBar-entry-backgroundColor--focus: color-mix(in srgb, var(--mbt-chrome) 85%, var(--mbt-on-chrome));
+    --NavBar-entry-backgroundColor--active: color-mix(in srgb, var(--mbt-chrome) 78%, var(--mbt-on-chrome));
+    --o-navbar-badge-bg: var(--mbt-secondary);
+
+    .o_menu_brand,
+    .o_menu_toggle,
+    .o_menu_sections .dropdown-toggle,
+    .o_menu_sections .o_nav_entry,
+    .o_menu_systray .o_nav_entry,
+    .o_menu_systray .dropdown-toggle,
+    .o_navbar_apps_menu button {
+        color: var(--NavBar-entry-color);
+
+        &:hover {
+            color: var(--NavBar-entry-color--hover);
+        }
+    }
+    .o_menu_systray .badge {
+        color: var(--mbt-on-secondary);
+    }
+}
+
+// ---- Dashboard tiles in dark mode ----------------------------------------------------
+// The tiles above some lists (Sales: To Confirm, To Deliver, To Invoice…) keep
+// Odoo's pale backgrounds in dark mode, under light text. Tint them dark instead,
+// with a light shade of their colour for the figure.
+html[data-theme="dark"] .o_dashboard_card {
+    --btn-color: #e7eaef;
+    --btn-hover-color: #ffffff;
+    --btn-active-color: #ffffff;
+
+    $mbt-dashboard-hues: (purple: #8b5cf6, orange: #f59e0b, cyan: #06b6d4, red: #ef4444);
+    @each $name, $hue in $mbt-dashboard-hues {
+        --DashboardCard__#{$name}-bg-color: #{color-mix(in srgb, $hue 22%, #23262f)};
+        --DashboardCard__#{$name}-bg-color--active: #{color-mix(in srgb, $hue 34%, #23262f)};
+        --DashboardCard__#{$name}-color: #{color-mix(in srgb, $hue 60%, #ffffff)};
+        --DashboardCard__#{$name}-color--active: #{color-mix(in srgb, $hue 45%, #ffffff)};
+    }
+}
+
+// ---- Text Odoo hard-codes black, unreadable in dark mode -----------------------------
+html[data-theme="dark"] {
+    // Grey buttons (Discard, Download, Preview…) on hover.
+    .btn-secondary,
+    .btn-outline-secondary {
+        --btn-hover-color: #ffffff;
+    }
+    // Settings: the hovered and the selected app in the left column.
+    .o_base_settings_view .o_form_renderer .settings_tab .tab:is(:hover, .selected) {
+        color: #ffffff;
+    }
+    // Chatter: the Follow / Following button on hover.
+    .btn.o-mail-Chatter-follow:hover {
+        color: #ffffff !important;
+    }
+    // Bootstrap's subtle tints (bg-*-subtle, text-*-emphasis, border-*-subtle,
+    // e.g. the current company in the company switcher) keep their light values.
+    @each $name in (primary, success, info, warning, danger) {
+        --#{$name}-bg-subtle: color-mix(in srgb, var(--#{$name}) 18%, #23262f);
+        --#{$name}-text-emphasis: color-mix(in srgb, var(--#{$name}) 55%, #ffffff);
+        --#{$name}-border-subtle: color-mix(in srgb, var(--#{$name}) 40%, #23262f);
+    }
+    --secondary-bg-subtle: #262933;
+    --secondary-text-emphasis: #d2d6de;
+    --secondary-border-subtle: #464b59;
+    // "text-black" is used as "strongest text" (open list group headers, the
+    // selected search-panel value, dashboard filters…); black on dark, so flip it.
+    .text-black {
+        --color: rgba(231, 234, 239, var(--text-opacity, 1));
+    }
+    // Badges default to black text ($o-black); those without their own colour
+    // class (e.g. the calendar's "Week 50") end up black on a dark chip.
+    .badge.bg-100 {
+        color: #e7eaef;
+    }
+    // Selected item in lists and the search panel (e.g. "All" in Employees):
+    // Bootstrap's light-blue active background stays light; use a primary tint.
+    .list-group {
+        --list-group-active-bg: rgba(var(--mbt-primary-rgb), 0.22);
+        --list-group-active-color: #ffffff;
+        --list-group-active-border-color: rgba(var(--mbt-primary-rgb), 0.4);
+    }
+    // Calendar events are each colour mixed 55% with white: pastel bars with
+    // black text. Tint the colour on the view background instead.
+    // (".fc-event" outranks Odoo's ".fc-event.o_activity_event.o_calendar_color_N".)
+    .o_calendar_renderer .fc-event[class*="o_calendar_color_"] {
+        --fc-event-bg-color: color-mix(in srgb, var(--o-event-bg) 30%, #23262f);
+    }
+    .o_calendar_renderer .fc-bg-event[class*="o_calendar_color_"] {
+        --fc-bg-event-color: color-mix(in srgb, var(--o-event-bg) 20%, #23262f);
+    }
+    .o_calendar_renderer [class*="o_calendar_color_"] {
+        &.fc-event:not(.o_event_dot):not(.fc-dragging) {
+            --fc-event-text-color: #e7eaef;
+            --fc-event-border-color: color-mix(in srgb, var(--o-event-bg) 65%, #23262f);
+        }
+    }
+    // Discuss: the selected filter (All, Unread, Group) is dark teal on a teal tint.
+    .o-mail-MessagingMenu-filter.o-active {
+        --btn-color: #5fd4d9;
+        --btn-hover-color: #8ee3e6;
+    }
+}
