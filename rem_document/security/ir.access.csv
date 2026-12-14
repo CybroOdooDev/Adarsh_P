@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_rem_document_type_user,rem.document.type.user,rem.document.type,rem_base.group_rem_property_user,r,
+access_rem_document_type_manager,rem.document.type.manager,rem.document.type,rem_base.group_rem_property_manager,crud,
+access_rem_document_user,rem.document.user,rem.document,rem_base.group_rem_property_user,cru,
+access_rem_document_manager,rem.document.manager,rem.document,rem_base.group_rem_property_manager,crud,
+rem_document_company_rule,Real Estate Document multi-company,rem.document,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+access_rem_document_requirement_user,rem.document.requirement.user,rem.document.requirement,rem_base.group_rem_property_user,r,
+access_rem_document_requirement_manager,rem.document.requirement.manager,rem.document.requirement,rem_base.group_rem_property_manager,crud,
+rem_document_requirement_company_rule,Document Requirement multi-company,rem.document.requirement,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"

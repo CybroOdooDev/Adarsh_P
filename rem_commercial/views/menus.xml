@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Commercial Top-Level Menu -->
+    <menuitem id="menu_rem_commercial_root"
+              name="Commercial"
+              parent="rem_base.menu_rem_root"
+              sequence="25"
+              groups="rem_lease.group_rem_leasing_user"/>
+
+    <!-- Commercial Submenus -->
+    <menuitem id="menu_rem_turnover_clause"
+              name="Turnover Clauses"
+              parent="menu_rem_commercial_root"
+              action="action_rem_turnover_clause"
+              sequence="10"/>
+
+    <menuitem id="menu_rem_sales_report"
+              name="Sales Reports"
+              parent="menu_rem_commercial_root"
+              action="action_rem_sales_report"
+              sequence="20"/>
+
+    <menuitem id="menu_rem_sc_budget"
+              name="Service Charge Budgets"
+              parent="menu_rem_commercial_root"
+              action="action_rem_sc_budget"
+              sequence="30"/>
+
+    <menuitem id="menu_rem_sc_reconciliation"
+              name="SC Reconciliations"
+              parent="menu_rem_commercial_root"
+              action="action_rem_sc_reconciliation"
+              sequence="40"/>
+
+    <!-- Configuration > SC Categories, Apportionment Keys -->
+    <menuitem id="menu_rem_sc_category"
+              name="SC Categories"
+              parent="rem_base.menu_rem_configuration"
+              action="action_rem_sc_category"
+              sequence="55"
+              groups="rem_lease.group_rem_leasing_manager"/>
+
+    <menuitem id="menu_rem_sc_key"
+              name="Apportionment Keys"
+              parent="rem_base.menu_rem_configuration"
+              action="action_rem_sc_key"
+              sequence="56"
+              groups="rem_lease.group_rem_leasing_manager"/>
+</odoo>

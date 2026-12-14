@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Budget Views -->
+    <record id="view_rem_sc_budget_list" model="ir.ui.view">
+        <field name="name">rem.sc.budget.list</field>
+        <field name="model">rem.sc.budget</field>
+        <field name="arch" type="xml">
+            <list string="Service Charge Budgets">
+                <field name="name"/>
+                <field name="building_id"/>
+                <field name="year"/>
+                <field name="key_id"/>
+                <field name="billing_frequency"/>
+                <field name="total"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'approved'"
+                       decoration-muted="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rem_sc_budget_form" model="ir.ui.view">
+        <field name="name">rem.sc.budget.form</field>
+        <field name="model">rem.sc.budget</field>
+        <field name="arch" type="xml">
+            <form string="Service Charge Budget">
+                <header>
+                    <button name="action_approve" string="Approve &amp; Apply to Leases" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_close" string="Close Budget" type="object" class="btn-secondary" invisible="state != 'approved'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" class="btn-secondary" invisible="state != 'approved'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Budget Title"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. 2026 Annual Operating Service Charge"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group name="scope" string="Property &amp; Period">
+                            <field name="building_id" readonly="state != 'draft'"/>
+                            <field name="year" readonly="state != 'draft'"/>
+                            <field name="key_id" readonly="state != 'draft'"/>
+                            <field name="billing_frequency" readonly="state != 'draft'"/>
+                        </group>
+                        <group name="financials" string="Budget Summary">
+                            <field name="total" readonly="1"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Expense Lines" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="category_id"/>
+                                    <field name="notes"/>
+                                    <field name="amount"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rem_sc_budget" model="ir.actions.act_window">
+        <field name="name">Service Charge Budgets</field>
+        <field name="res_model">rem.sc.budget</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- SC Category Views -->
+    <record id="view_rem_sc_category_list" model="ir.ui.view">
+        <field name="name">rem.sc.category.list</field>
+        <field name="model">rem.sc.category</field>
+        <field name="arch" type="xml">
+            <list string="Service Charge Categories">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="recoverable"/>
+                <field name="cap_percent"/>
+                <field name="analytic_account_id"/>
+                <field name="product_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rem_sc_category_form" model="ir.ui.view">
+        <field name="name">rem.sc.category.form</field>
+        <field name="model">rem.sc.category</field>
+        <field name="arch" type="xml">
+            <form string="Service Charge Category">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="recoverable"/>
+                            <field name="cap_percent"/>
+                        </group>
+                        <group>
+                            <field name="analytic_account_id"/>
+                            <field name="product_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rem_sc_category" model="ir.actions.act_window">
+        <field name="name">Service Charge Categories</field>
+        <field name="res_model">rem.sc.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- SC Apportionment Key Views -->
+    <record id="view_rem_sc_key_list" model="ir.ui.view">
+        <field name="name">rem.sc.key.list</field>
+        <field name="model">rem.sc.key</field>
+        <field name="arch" type="xml">
+            <list string="Apportionment Keys">
+                <field name="name"/>
+                <field name="building_id"/>
+                <field name="basis"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rem_sc_key_form" model="ir.ui.view">
+        <field name="name">rem.sc.key.form</field>
+        <field name="model">rem.sc.key</field>
+        <field name="arch" type="xml">
+            <form string="Apportionment Key">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="building_id"/>
+                            <field name="basis"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Excluded Units" name="excluded">
+                            <field name="excluded_unit_ids">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="unit_type_id"/>
+                                    <field name="usable_area"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Fixed Share Schedule" name="shares" invisible="basis != 'fixed_share'">
+                            <field name="share_line_ids">
+                                <list editable="bottom">
+                                    <field name="unit_id"/>
+                                    <field name="share_percent"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rem_sc_key" model="ir.actions.act_window">
+        <field name="name">Apportionment Keys</field>
+        <field name="res_model">rem.sc.key</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

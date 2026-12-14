@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_rem_sc_statement" model="ir.actions.report">
+        <field name="name">Service Charge Reconciliation Statement</field>
+        <field name="model">rem.sc.reconciliation</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">rem_commercial.report_sc_statement_template</field>
+        <field name="print_report_name">'SC_Statement_' + object.name</field>
+        <field name="binding_model_id" ref="model_rem_sc_reconciliation"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_sc_statement_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Service Charge Year-End Reconciliation Statement</h2>
+                        <div class="row mt-4 mb-4">
+                            <div class="col-6">
+                                <strong>Building:</strong> <span t-field="doc.building_id.name"/><br/>
+                                <strong>Reconciliation Year:</strong> <span t-field="doc.year"/><br/>
+                                <strong>Statement Date:</strong> <span t-field="doc.date"/>
+                            </div>
+                            <div class="col-6 text-end">
+                                <strong>Reference:</strong> <span t-field="doc.name"/><br/>
+                                <strong>Status:</strong> <span t-field="doc.state"/>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-4">
+                                <div class="card p-2 bg-light">
+                                    <small>Actual Total Recoverable</small>
+                                    <h4><span t-field="doc.actual_total"/></h4>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="card p-2 bg-light">
+                                    <small>Total On-Account Billed</small>
+                                    <h4><span t-field="doc.billed_total"/></h4>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="card p-2 bg-light">
+                                    <small>Net Variance</small>
+                                    <h4><span t-field="doc.net_variance"/></h4>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h4>Tenant Apportionment Breakdown</h4>
+                        <table class="table table-sm table-striped mt-2">
+                            <thead>
+                                <tr>
+                                    <th>Unit</th>
+                                    <th>Tenant / Lease</th>
+                                    <th class="text-end">Share %</th>
+                                    <th class="text-end">Days</th>
+                                    <th class="text-end">Actual Share</th>
+                                    <th class="text-end">Billed</th>
+                                    <th class="text-end">Variance / Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.line_ids" t-as="line">
+                                    <td><span t-field="line.unit_id.name"/></td>
+                                    <td><span t-field="line.lease_id.name"/> - <span t-field="line.lease_id.tenant_id.name"/></td>
+                                    <td class="text-end"><span t-field="line.share_percent" t-options="{'widget': 'float', 'precision': 2}"/>%</td>
+                                    <td class="text-end"><span t-field="line.days_occupied"/></td>
+                                    <td class="text-end"><span t-field="line.actual_share"/></td>
+                                    <td class="text-end"><span t-field="line.billed"/></td>
+                                    <td class="text-end">
+                                        <strong t-if="line.balance &gt; 0" class="text-danger"><span t-field="line.balance"/> (Due)</strong>
+                                        <strong t-elif="line.balance &lt; 0" class="text-success"><span t-field="line.balance"/> (Refund)</strong>
+                                        <span t-else="">0.00</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

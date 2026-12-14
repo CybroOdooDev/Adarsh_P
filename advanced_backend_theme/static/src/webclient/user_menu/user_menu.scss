@@ -1,0 +1,150 @@
+// ---- User menu (avatar, top right) -------------------------------------------------
+// A header card with the user's details, icons before the items, presence as
+// chips, Log out in red. See user_menu.xml.
+.mbt_user_menu {
+    min-width: 17.5rem;
+    padding-block: .375rem;
+
+    // Items start at the same left edge as the header (icon under the avatar).
+    .dropdown-item.mbt_user_menu_item {
+        display: flex;
+        align-items: center;
+        gap: .75rem;
+        margin-inline: .375rem;
+        padding: .5rem .625rem;
+        font-weight: 500;
+    }
+    // Shortcuts: the key combination as a key cap.
+    .dropdown-item[data-menu="shortcuts"] .fw-bold {
+        padding: .0625rem .375rem;
+        border: 1px solid var(--border-color);
+        border-radius: .3125rem;
+        background: var(--gray-100);
+        color: var(--gray-600);
+        font-size: .6875rem;
+        font-weight: 600 !important;
+        letter-spacing: .02em;
+    }
+    .dropdown-item.mbt_user_menu_logout {
+        color: var(--danger, #dc3545);
+
+        .mbt_user_menu_icon {
+            color: inherit;
+        }
+    }
+    .dropdown-divider {
+        margin-block: .375rem;
+    }
+}
+.mbt_user_menu_header {
+    display: flex;
+    align-items: center;
+    gap: .875rem;
+    padding: .75rem 1rem 1rem;
+    margin-bottom: .375rem;
+    // Room for the status chips and the database badge.
+    border-bottom: 1px solid var(--border-color);
+}
+.mbt_user_menu_avatar {
+    width: 3.25rem;
+    height: 3.25rem;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+}
+.mbt_user_menu_who {
+    min-width: 0;
+}
+.mbt_user_menu_name {
+    font-weight: 600;
+    font-size: 1.05em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mbt_user_menu_login {
+    color: var(--gray-600);
+    font-size: .875em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.mbt_user_menu_db {
+    display: inline-flex;
+    align-items: center;
+    gap: .25rem;
+    max-width: 100%;
+    margin-top: .375rem;
+    padding: .0625rem .5rem;
+    border: 1px solid var(--border-color);
+    border-radius: .375rem;
+    color: var(--gray-700);
+    font-family: var(--font-monospace, monospace);
+    font-size: .75em;
+
+    svg {
+        width: 12px;
+        height: 12px;
+        flex: none;
+    }
+    span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+.mbt_user_menu_icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--gray-600);
+}
+
+// Presence chips.
+.mbt_status_chips {
+    display: flex;
+    gap: .25rem;
+    margin: .125rem .5rem;
+    padding: .25rem;
+    border-radius: .625rem;
+    background: var(--gray-100);
+}
+.mbt_status_chip {
+    display: inline-flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    padding: .3125rem .375rem;
+    border: 0;
+    border-radius: .5rem;
+    background: transparent;
+    color: var(--gray-600);
+    font-size: .8125em;
+    font-weight: 500;
+    white-space: nowrap;
+
+    &:hover {
+        color: var(--body-color);
+    }
+    &.mbt_status_chip_active {
+        background: var(--body-bg);
+        color: var(--body-color);
+        font-weight: 600;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, .14);
+    }
+}
+.mbt_status_dot {
+    width: .5rem;
+    height: .5rem;
+    flex: none;
+    border-radius: 50%;
+}
+.mbt_status_dot_online { background: #22c55e; }
+.mbt_status_dot_away { background: #f59e0b; }
+.mbt_status_dot_busy { background: #ef4444; }
+.mbt_status_dot_offline { border: 1.5px solid currentColor; }
+
+html[data-theme="dark"] .mbt_status_chip.mbt_status_chip_active {
+    background: var(--gray-300);
+    box-shadow: none;
+}

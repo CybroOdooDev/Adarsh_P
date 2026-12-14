@@ -1,0 +1,58 @@
+// Customer portal with the "Portal" colour switch on (see the
+// frontend_layout template). Without it, portal pages keep the company's
+// email colours.
+
+#wrapwrap.mbt_portal_colors {
+    // Odoo's portal paints links and primary buttons with these, !important.
+    --portal-primary-color: var(--mbt-primary);
+    --portal-text-color: var(--mbt-on-primary);
+    --primary: var(--mbt-primary);
+    --primary-rgb: var(--mbt-primary-rgb);
+    --link-color: var(--mbt-primary);
+    --link-color-rgb: var(--mbt-primary-rgb);
+    --link-hover-color: color-mix(in srgb, var(--mbt-primary) 80%, black);
+    font-family: var(--mbt-font-family);
+
+    :is(h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6) {
+        font-family: var(--mbt-font-family);
+    }
+
+    .btn-primary {
+        --btn-hover-bg: color-mix(in srgb, var(--mbt-primary) 85%, black);
+        --btn-hover-border-color: color-mix(in srgb, var(--mbt-primary) 85%, black);
+        --btn-active-bg: color-mix(in srgb, var(--mbt-primary) 75%, black);
+        --btn-focus-shadow-rgb: var(--mbt-primary-rgb);
+    }
+    .btn-outline-primary {
+        --btn-color: var(--mbt-primary);
+        --btn-border-color: var(--mbt-primary);
+        --btn-hover-color: var(--mbt-on-primary);
+        --btn-hover-bg: var(--mbt-primary);
+        --btn-hover-border-color: var(--mbt-primary);
+        --btn-active-color: var(--mbt-on-primary);
+        --btn-active-bg: var(--mbt-primary);
+        --btn-active-border-color: var(--mbt-primary);
+    }
+    // Buttons that are links stay readable: the portal rule colours every <a>.
+    a.btn-primary {
+        color: var(--mbt-on-primary) !important;
+    }
+    .nav-pills .nav-link.active,
+    .list-group-item.active,
+    .page-item.active .page-link,
+    .form-check-input:checked {
+        background-color: var(--mbt-primary);
+        border-color: var(--mbt-primary);
+        color: var(--mbt-on-primary);
+    }
+    .form-control:focus,
+    .form-select:focus,
+    .form-check-input:focus {
+        border-color: var(--mbt-primary);
+        box-shadow: 0 0 0 .2rem rgba(var(--mbt-primary-rgb), .2);
+    }
+    .o_portal_navbar,
+    .o_portal_wrap .o_portal_navbar {
+        box-shadow: inset 0 -3px 0 var(--mbt-secondary);
+    }
+}

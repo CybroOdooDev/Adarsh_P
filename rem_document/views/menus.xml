@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Documents Menu under Properties -->
+    <menuitem id="menu_rem_document"
+              name="Documents"
+              parent="rem_base.menu_rem_properties"
+              action="action_rem_document"
+              sequence="50"/>
+
+    <!-- Document Configuration Menus -->
+    <menuitem id="menu_rem_document_type"
+              name="Document Types"
+              parent="rem_base.menu_rem_configuration"
+              action="action_rem_document_type"
+              sequence="60"/>
+
+    <menuitem id="menu_rem_document_requirement"
+              name="Document Requirements"
+              parent="rem_base.menu_rem_configuration"
+              action="action_rem_document_requirement"
+              sequence="70"/>
+</odoo>

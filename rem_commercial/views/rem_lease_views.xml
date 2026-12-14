@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rem_lease_form_inherit_commercial" model="ir.ui.view">
+        <field name="name">rem.lease.form.inherit.commercial</field>
+        <field name="model">rem.lease</field>
+        <field name="inherit_id" ref="rem_lease.view_rem_lease_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_sales_reports" type="object" class="oe_stat_button" icon="point_of_sale" invisible="sales_report_count == 0">
+                    <field name="sales_report_count" widget="statinfo" string="Sales Reports"/>
+                </button>
+            </xpath>
+            <xpath expr="//page[@name='clauses']" position="after">
+                <page string="Turnover Rent" name="turnover_rent">
+                    <field name="turnover_clause_ids">
+                        <list editable="bottom">
+                            <field name="percent"/>
+                            <field name="breakpoint_type"/>
+                            <field name="fixed_breakpoint_amount" invisible="breakpoint_type != 'fixed'"/>
+                            <field name="breakpoint_amount" readonly="1"/>
+                            <field name="report_frequency"/>
+                            <field name="min_rent"/>
+                            <field name="max_rent"/>
+                            <field name="audit_required"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

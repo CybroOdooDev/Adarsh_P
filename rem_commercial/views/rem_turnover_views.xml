@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rem_turnover_clause_list" model="ir.ui.view">
+        <field name="name">rem.turnover.clause.list</field>
+        <field name="model">rem.turnover.clause</field>
+        <field name="arch" type="xml">
+            <list string="Turnover Rent Clauses">
+                <field name="lease_id"/>
+                <field name="percent"/>
+                <field name="breakpoint_type"/>
+                <field name="breakpoint_amount"/>
+                <field name="report_frequency"/>
+                <field name="min_rent"/>
+                <field name="max_rent"/>
+                <field name="audit_required"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rem_turnover_clause_form" model="ir.ui.view">
+        <field name="name">rem.turnover.clause.form</field>
+        <field name="model">rem.turnover.clause</field>
+        <field name="arch" type="xml">
+            <form string="Turnover Rent Clause">
+                <sheet>
+                    <group>
+                        <group name="clause_basics" string="Clause Parameters">
+                            <field name="lease_id"/>
+                            <field name="percent"/>
+                            <field name="report_frequency"/>
+                            <field name="audit_required"/>
+                        </group>
+                        <group name="breakpoint" string="Breakpoint / Threshold">
+                            <field name="breakpoint_type"/>
+                            <field name="fixed_breakpoint_amount" invisible="breakpoint_type != 'fixed'"/>
+                            <field name="breakpoint_amount" readonly="1"/>
+                            <field name="min_rent"/>
+                            <field name="max_rent"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_rem_turnover_clause" model="ir.actions.act_window">
+        <field name="name">Turnover Clauses</field>
+        <field name="res_model">rem.turnover.clause</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_rem_sales_report_list" model="ir.ui.view">
+        <field name="name">rem.sales.report.list</field>
+        <field name="model">rem.sales.report</field>
+        <field name="arch" type="xml">
+            <list string="Retail Sales Reports">
+                <field name="name"/>
+                <field name="lease_id"/>
+                <field name="tenant_id"/>
+                <field name="period_start"/>
+                <field name="period_end"/>
+                <field name="gross_sales"/>
+                <field name="net_sales"/>
+                <field name="turnover_rent"/>
+                <field name="submitted_via"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('draft', 'submitted')"
+                       decoration-warning="state in ('verified', 'audited')"
+                       decoration-success="state == 'invoiced'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_rem_sales_report_form" model="ir.ui.view">
+        <field name="name">rem.sales.report.form</field>
+        <field name="model">rem.sales.report</field>
+        <field name="arch" type="xml">
+            <form string="Retail Sales Report">
+                <header>
+                    <button name="action_submit" string="Submit Report" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_verify" string="Verify Report" type="object" class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_audit" string="Mark Audited" type="object" class="btn-secondary" invisible="state != 'verified'"/>
+                    <button name="action_invoice" string="Generate Turnover Invoice" type="object" class="btn-success" invisible="state not in ('verified', 'audited') or invoice_id"/>
+                    <button name="action_reset_draft" string="Reset to Submitted" type="object" class="btn-secondary" invisible="state not in ('verified', 'audited')"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state in ('invoiced', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,verified,audited,invoiced"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Report Ref"/>
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group name="contract" string="Tenancy Details">
+                            <field name="lease_id" readonly="state == 'invoiced'"/>
+                            <field name="tenant_id" readonly="1"/>
+                            <field name="period_start" readonly="state == 'invoiced'"/>
+                            <field name="period_end" readonly="state == 'invoiced'"/>
+                            <field name="submitted_via" readonly="state == 'invoiced'"/>
+                            <field name="submitted_by_id" readonly="state == 'invoiced'"/>
+                        </group>
+                        <group name="figures" string="Sales &amp; Turnover Rent">
+                            <field name="gross_sales" readonly="state == 'invoiced'"/>
+                            <field name="deductions" readonly="state == 'invoiced'"/>
+                            <field name="net_sales" readonly="1"/>
+                            <field name="turnover_rent" readonly="1"/>
+                            <field name="invoice_id" readonly="1" invisible="not invoice_id"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Certificates &amp; Attachments" name="attachments">
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_rem_sales_report_search" model="ir.ui.view">
+        <field name="name">rem.sales.report.search</field>
+        <field name="model">rem.sales.report</field>
+        <field name="arch" type="xml">
+            <search string="Search Sales Reports">
+                <field name="name"/>
+                <field name="lease_id"/>
+                <field name="tenant_id"/>
+                <separator/>
+                <filter string="Pending Verification" name="filter_submitted" domain="[('state', '=', 'submitted')]"/>
+                <filter string="Verified" name="filter_verified" domain="[('state', '=', 'verified')]"/>
+                <filter string="Invoiced" name="filter_invoiced" domain="[('state', '=', 'invoiced')]"/>
+                <group>
+                    <filter string="Tenant" name="group_tenant" context="{'group_by': 'tenant_id'}"/>
+                    <filter string="Lease" name="group_lease" context="{'group_by': 'lease_id'}"/>
+                    <filter string="Status" name="group_state" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_rem_sales_report" model="ir.actions.act_window">
+        <field name="name">Tenant Sales Reports</field>
+        <field name="res_model">rem.sales.report</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_rem_sales_report_search"/>
+    </record>
+</odoo>

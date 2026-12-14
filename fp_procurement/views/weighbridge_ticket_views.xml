@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Weighbridge Ticket List View -->
+    <record id="view_weighbridge_ticket_list" model="ir.ui.view">
+        <field name="name">weighbridge.ticket.list</field>
+        <field name="model">weighbridge.ticket</field>
+        <field name="arch" type="xml">
+            <list string="Weighbridge Tickets" decoration-info="state == 'draft'" decoration-warning="state in ('gross_weight', 'tare_weight')" decoration-success="state == 'done'" decoration-danger="state == 'cancelled'">
+                <field name="name"/>
+                <field name="gate_entry_id"/>
+                <field name="vehicle_number"/>
+                <field name="partner_id"/>
+                <field name="gross_weight"/>
+                <field name="tare_weight"/>
+                <field name="net_weight"/>
+                <field name="operator_id" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state in ('gross_weight', 'tare_weight')" decoration-success="state == 'done'" decoration-danger="state == 'cancelled'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Weighbridge Ticket Form View -->
+    <record id="view_weighbridge_ticket_form" model="ir.ui.view">
+        <field name="name">weighbridge.ticket.form</field>
+        <field name="model">weighbridge.ticket</field>
+        <field name="arch" type="xml">
+            <form string="Weighbridge Ticket">
+                <header>
+                    <button name="action_record_gross_weight" string="Record Gross Weight" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_record_tare_weight" string="Record Tare Weight" type="object" class="btn-primary" invisible="state != 'gross_weight'"/>
+                    <button name="action_validate" string="Validate" type="object" class="btn-success" invisible="state != 'tare_weight'"/>
+                    <button name="action_reweigh" string="Reweigh" type="object" class="btn-warning" invisible="state not in ('tare_weight', 'done')"/>
+                    <button name="action_reopen" string="Reopen" type="object" class="btn-secondary" groups="fp_procurement.group_gate_manager" invisible="state != 'done'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('done', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,gross_weight,tare_weight,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="gate_entry_id" readonly="state == 'done'"/>
+                            <field name="vehicle_number"/>
+                            <field name="driver_name"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="weight_source" readonly="state == 'done'"/>
+                            <field name="operator_id"/>
+                            <field name="reweigh_count"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Weighment Details">
+                        <group>
+                            <field name="gross_weight" readonly="state == 'done'"/>
+                            <field name="gross_weight_datetime" readonly="state == 'done'"/>
+                            <field name="tare_weight" readonly="state == 'done'"/>
+                            <field name="tare_weight_datetime" readonly="state == 'done'"/>
+                        </group>
+                        <group>
+                            <field name="net_weight" class="oe_subtotal_footer_separator"/>
+                        </group>
+                    </group>
+                    <group string="Notes &amp; Audit">
+                        <field name="remarks"/>
+                        <field name="override_reason" readonly="1" invisible="not override_reason"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Weighbridge Ticket Search View -->
+    <record id="view_weighbridge_ticket_search" model="ir.ui.view">
+        <field name="name">weighbridge.ticket.search</field>
+        <field name="model">weighbridge.ticket</field>
+        <field name="arch" type="xml">
+            <search string="Search Weighbridge Tickets">
+                <field name="name"/>
+                <field name="gate_entry_id"/>
+                <field name="vehicle_number"/>
+                <field name="partner_id"/>
+                <field name="operator_id"/>
+                <filter string="Done" name="filter_done" domain="[('state', '=', 'done')]"/>
+                <filter string="In Progress" name="filter_in_progress" domain="[('state', 'in', ('draft', 'gross_weight', 'tare_weight'))]"/>
+                <group>
+                    <filter string="Status" name="group_by_state" context="{'group_by': 'state'}"/>
+                    <filter string="Partner" name="group_by_partner" context="{'group_by': 'partner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Weighbridge Ticket Pivot View -->
+    <record id="view_weighbridge_ticket_pivot" model="ir.ui.view">
+        <field name="name">weighbridge.ticket.pivot</field>
+        <field name="model">weighbridge.ticket</field>
+        <field name="arch" type="xml">
+            <pivot string="Weighbridge Tickets Analysis">
+                <field name="partner_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="net_weight" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Weighbridge Ticket Graph View -->
+    <record id="view_weighbridge_ticket_graph" model="ir.ui.view">
+        <field name="name">weighbridge.ticket.graph</field>
+        <field name="model">weighbridge.ticket</field>
+        <field name="arch" type="xml">
+            <graph string="Weighbridge Net Weight" type="bar">
+                <field name="partner_id"/>
+                <field name="net_weight" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Weighbridge Ticket Action -->
+    <record id="action_weighbridge_ticket" model="ir.actions.act_window">
+        <field name="name">Weighbridge Tickets</field>
+        <field name="res_model">weighbridge.ticket</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first weighbridge ticket
+            </p>
+        </field>
+    </record>
+</odoo>

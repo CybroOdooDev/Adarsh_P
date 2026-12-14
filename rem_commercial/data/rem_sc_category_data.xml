@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="sc_category_utilities" model="rem.sc.category">
+            <field name="name">Common Area Utilities (Electricity &amp; Water)</field>
+            <field name="code">SC-UTIL</field>
+            <field name="recoverable">True</field>
+            <field name="cap_percent">10.0</field>
+        </record>
+
+        <record id="sc_category_security" model="rem.sc.category">
+            <field name="name">Security &amp; Guarding Services</field>
+            <field name="code">SC-SEC</field>
+            <field name="recoverable">True</field>
+            <field name="cap_percent">5.0</field>
+        </record>
+
+        <record id="sc_category_cleaning" model="rem.sc.category">
+            <field name="name">Cleaning &amp; Waste Management</field>
+            <field name="code">SC-CLN</field>
+            <field name="recoverable">True</field>
+            <field name="cap_percent">5.0</field>
+        </record>
+
+        <record id="sc_category_maintenance" model="rem.sc.category">
+            <field name="name">Facility &amp; MEP Maintenance</field>
+            <field name="code">SC-MAINT</field>
+            <field name="recoverable">True</field>
+            <field name="cap_percent">10.0</field>
+        </record>
+
+        <record id="sc_category_admin" model="rem.sc.category">
+            <field name="name">Management &amp; Property Administration</field>
+            <field name="code">SC-MGMT</field>
+            <field name="recoverable">True</field>
+            <field name="cap_percent">10.0</field>
+        </record>
+    </data>
+</odoo>
