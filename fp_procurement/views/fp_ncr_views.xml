@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_ncr_view_form_procurement" model="ir.ui.view">
+        <field name="name">fp.ncr.form.procurement</field>
+        <field name="model">fp.ncr</field>
+        <field name="inherit_id" ref="fp_base.fp_ncr_view_form"/>
+        <field name="arch" type="xml">
+            <field name="description" position="after">
+                <notebook invisible="not fp_carcass_ids and not fp_hold_ids">
+                    <page string="Carcasses" name="fp_carcasses" invisible="not fp_carcass_ids"
+                          groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_carcass_inspector,fp_base.group_fp_manager">
+                        <field name="fp_carcass_ids" readonly="1">
+                            <list decoration-danger="inspection_result == 'rejected'"
+                                  decoration-warning="state in ('retained', 'disposal')">
+                                <field name="carcass_number"/>
+                                <field name="name" optional="show"/>
+                                <field name="livestock_intake_id" optional="show"/>
+                                <field name="inspection_result"/>
+                                <field name="rejection_reason_id"/>
+                                <field name="hot_weight" sum="Total"/>
+                                <field name="rejected_weight" sum="Total"/>
+                                <field name="accepted_weight" sum="Total" optional="show"/>
+                                <field name="state" widget="badge"
+                                       decoration-warning="state in ('retained', 'disposal')"
+                                       decoration-success="state == 'inspected'"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Holds" name="fp_holds" invisible="not fp_hold_ids">
+                        <field name="fp_hold_ids" readonly="1">
+                            <list decoration-muted="state == 'closed'">
+                                <field name="name"/>
+                                <field name="lot_id"/>
+                                <field name="product_id" optional="show"/>
+                                <field name="reason_id"/>
+                                <field name="state" widget="badge"
+                                       decoration-warning="state == 'open'" decoration-muted="state == 'closed'"/>
+                                <field name="close_decision" optional="show"/>
+                                <field name="closed_date" optional="hide"/>
+                            </list>
+                        </field>
+                    </page>
+                </notebook>
+            </field>
+        </field>
+    </record>
+</odoo>

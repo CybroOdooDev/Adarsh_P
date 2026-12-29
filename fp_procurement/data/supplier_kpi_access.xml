@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Procurement dashboard cards: limited to the Gate Guard group.
+         Kept outside the noupdate block so the restriction also reaches databases that already exist. -->
+    <record id="kpi_supplier_cert_expired" model="fp.kpi">
+        <field name="group_id" ref="group_gate_guard"/>
+    </record>
+    <record id="kpi_supplier_cert_expiring" model="fp.kpi">
+        <field name="group_id" ref="group_gate_guard"/>
+    </record>
+    <record id="kpi_supplier_audits_overdue" model="fp.kpi">
+        <field name="group_id" ref="group_gate_guard"/>
+    </record>
+    <record id="kpi_supplier_high_risk" model="fp.kpi">
+        <field name="group_id" ref="group_gate_guard"/>
+    </record>
+    <record id="kpi_supplier_portal_pending" model="fp.kpi">
+        <field name="group_id" ref="group_gate_guard"/>
+    </record>
+</odoo>

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gate_inspection_wizard_form" model="ir.ui.view">
+        <field name="name">gate.inspection.wizard.form</field>
+        <field name="model">gate.inspection.wizard</field>
+        <field name="arch" type="xml">
+            <form string="No Vehicle Inspection Template">
+                <field name="gate_entry_id" invisible="1"/>
+                <div class="alert alert-warning" role="alert">
+                    There is no vehicle &amp; container inspection template, so this vehicle cannot be inspected.
+                </div>
+                <p>
+                    Continue to let the vehicle in <b>without an inspection</b>, or define the checklist first
+                    in a vehicle &amp; container inspection specification: approve it, then use Create QC Template.
+                </p>
+                <p class="text-muted" groups="!fp_base.group_fp_qc">
+                    Specifications are made by the quality team. Ask them to create one.
+                </p>
+                <footer>
+                    <button name="action_continue" string="Continue Without Inspection" type="object" class="btn-primary"/>
+                    <button name="action_open_specification" string="Go to Specification" type="object"
+                            class="btn-secondary" groups="fp_base.group_fp_qc"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="view_vendor_inspection_failure_wizard_form" model="ir.ui.view">
+        <field name="name">vendor.inspection.failure.wizard.form</field>
+        <field name="model">vendor.inspection.failure.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Repeated Failed Vehicle Inspection">
+                <field name="gate_entry_id" invisible="1"/>
+                <div class="alert alert-danger" role="alert">
+                    The vehicle of <field name="partner_id" readonly="1" options="{'no_open': True}" class="oe_inline"/>
+                    failed the vehicle &amp; container inspection again
+                    (<field name="failure_count" readonly="1" class="oe_inline"/> in a row).
+                </div>
+                <field name="details" readonly="1"/>
+                <p>
+                    Create a <b>new gate entry</b> to let the vendor send another vehicle. If that one fails too,
+                    the vendor is suspended automatically. Or <b>remove the approval</b> of the vendor now.
+                </p>
+                <footer>
+                    <button name="action_new_entry" string="Create New Gate Entry" type="object" class="btn-primary"/>
+                    <button name="action_remove_approval" string="Remove Vendor Approval" type="object"
+                            class="btn-danger"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_rework_order_view_list" model="ir.ui.view">
+        <field name="name">fp.rework.order.list</field>
+        <field name="model">fp.rework.order</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="allergen_mismatch and not allergen_approved_by_id or mb_state == 'flagged'">
+                <field name="name"/>
+                <field name="rework_type"/>
+                <field name="source_product_id"/>
+                <field name="source_lot_id"/>
+                <field name="source_qty"/>
+                <field name="source_uom_id"/>
+                <field name="output_product_id"/>
+                <field name="output_lot_id"/>
+                <field name="output_qty"/>
+                <field name="output_uom_id"/>
+                <field name="allergen_mismatch" column_invisible="1"/>
+                <field name="allergen_approved_by_id" column_invisible="1"/>
+                <field name="mb_state" widget="badge"
+                       decoration-success="mb_state in ('balanced', 'justified')"
+                       decoration-danger="mb_state == 'flagged'"
+                       decoration-info="mb_state == 'pending'"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'in_progress'"
+                       decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_rework_order_view_form" model="ir.ui.view">
+        <field name="name">fp.rework.order.form</field>
+        <field name="model">fp.rework.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Complete" class="btn-primary"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_approve_allergen_override" type="object"
+                            string="Approve Allergen Override" class="btn-warning"
+                            invisible="not allergen_mismatch or allergen_approved_by_id or state in ('done', 'cancel')"
+                            groups="fp_base.group_fp_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-list"
+                                invisible="not move_count">
+                            <field name="move_count" widget="statinfo" string="Stock Moves"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="not rework_limit_exceeded">
+                        <strong>Rework limit exceeded!</strong>
+                        Rework (<field name="rework_pct" readonly="1" class="oe_inline"/>%) exceeds the
+                        <field name="max_rework_pct" readonly="1" class="oe_inline"/>% maximum allowed for this product.
+                    </div>
+                    <div class="alert alert-danger" role="alert"
+                         invisible="not allergen_mismatch or allergen_approved_by_id">
+                        <strong>Allergen mismatch!</strong>
+                        Undeclared allergens (<field name="undeclared_allergen_ids" widget="many2many_tags" readonly="1" class="oe_inline"/>)
+                        are carried over from the source lot or added ingredients. A Food Processing Manager must approve an Allergen Override before completion.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="mb_state != 'flagged'">
+                        <strong>Mass balance gap over limit.</strong>
+                        Unexplained gap (<field name="gap_pct" readonly="1" class="oe_inline"/>%) exceeds
+                        the <field name="limit_pct" readonly="1" class="oe_inline"/>% limit.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Rejected Source Lot">
+                            <field name="source_product_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="source_tracking" invisible="1"/>
+                            <field name="source_lot_id" readonly="state in ('done', 'cancel') or not source_product_id"
+                                   required="source_tracking == 'lot'" options="{'no_create': True}"/>
+                            <field name="source_qty" readonly="state in ('done', 'cancel')"/>
+                            <field name="source_uom_id" readonly="1"/>
+                            <field name="rework_type" readonly="state in ('done', 'cancel')"/>
+                            <field name="rework_reason" readonly="state in ('done', 'cancel')"
+                                   required="1"
+                                   placeholder="e.g. Underweight pouches / broken biscuits re-baked"/>
+                        </group>
+                        <group string="Reworked Output">
+                            <field name="output_product_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="output_tracking" invisible="1"/>
+                            <field name="output_qty" readonly="state in ('done', 'cancel')"/>
+                            <field name="output_uom_id" readonly="1"/>
+                            <field name="output_lot_name" readonly="state in ('done', 'cancel')"
+                                   invisible="output_lot_id" placeholder="Auto from source lot"/>
+                            <field name="output_lot_id" readonly="1" invisible="not output_lot_id"/>
+                            <field name="rework_limit_exceeded" invisible="1"/>
+                            <field name="rework_pct" readonly="1"
+                                   invisible="rework_type != 'reblend' and not added_line_ids and not rework_limit_exceeded"/>
+                            <field name="max_rework_pct" readonly="state in ('done', 'cancel')"
+                                   invisible="rework_type != 'reblend' and not added_line_ids and not rework_limit_exceeded"/>
+                        </group>
+                    </group>
+                    <group string="Execution &amp; Locations">
+                        <group>
+                            <field name="plant_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                            <field name="location_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                            <field name="dest_location_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date_rework" readonly="state in ('done', 'cancel')"/>
+                            <field name="operator_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                            <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Allergens &amp; Lineage" name="allergens">
+                            <group>
+                                <group string="Source Lot Allergens">
+                                    <field name="source_allergen_ids" widget="many2many_tags" readonly="1"/>
+                                    <field name="source_may_contain_ids" widget="many2many_tags" readonly="1"/>
+                                </group>
+                                <group string="Carried-Over Output Allergens">
+                                    <field name="effective_allergen_ids" widget="many2many_tags" readonly="1"/>
+                                    <field name="effective_may_contain_ids" widget="many2many_tags" readonly="1"/>
+                                    <field name="allergen_mismatch" invisible="1"/>
+                                    <field name="undeclared_allergen_ids" widget="many2many_tags" readonly="1"
+                                           invisible="not allergen_mismatch"/>
+                                    <field name="allergen_override_reason"
+                                           readonly="allergen_approved_by_id or state in ('done', 'cancel')"
+                                           invisible="not allergen_mismatch and not allergen_approved_by_id"/>
+                                    <field name="allergen_approved_by_id" invisible="not allergen_approved_by_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Added Ingredients" name="added_ingredients">
+                            <field name="added_line_ids" nolabel="1" readonly="state in ('done', 'cancel')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="tracking" column_invisible="1"/>
+                                    <field name="lot_id" required="tracking == 'lot'" options="{'no_create': True}"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="note" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Mass Balance" name="mass_balance">
+                            <group>
+                                <group string="Totals">
+                                    <field name="source_qty" readonly="1"/>
+                                    <field name="added_equiv_qty"/>
+                                    <field name="output_equiv_qty"/>
+                                    <field name="waste_qty" readonly="state in ('done', 'cancel') or mb_state == 'justified'"/>
+                                    <field name="loss_qty" readonly="state in ('done', 'cancel') or mb_state == 'justified'"/>
+                                </group>
+                                <group string="Reconciliation">
+                                    <field name="gap_qty"/>
+                                    <field name="gap_pct"/>
+                                    <field name="limit_pct" readonly="state in ('done', 'cancel')"/>
+                                    <field name="mb_state" widget="badge"
+                                           decoration-success="mb_state in ('balanced', 'justified')"
+                                           decoration-danger="mb_state == 'flagged'"
+                                           decoration-info="mb_state == 'pending'"/>
+                                    <field name="mb_reason" readonly="mb_state == 'justified'"
+                                           invisible="mb_state not in ('flagged', 'justified')"/>
+                                    <field name="mb_justified_by_id" invisible="not mb_justified_by_id"/>
+                                </group>
+                            </group>
+                            <button name="action_justify_gap" type="object" string="Acknowledge Gap"
+                                    class="btn-warning" invisible="mb_state != 'flagged'"
+                                    groups="fp_base.group_fp_manager"/>
+                        </page>
+                    </notebook>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_rework_order_view_search" model="ir.ui.view">
+        <field name="name">fp.rework.order.search</field>
+        <field name="model">fp.rework.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="source_product_id"/>
+                <field name="source_lot_id"/>
+                <field name="output_product_id"/>
+                <field name="output_lot_id"/>
+                <filter name="in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="flagged" string="Gap Over Limit" domain="[('mb_state', '=', 'flagged')]"/>
+                <filter name="allergen_mismatch" string="Allergen Mismatch" domain="[('allergen_mismatch', '=', True)]"/>
+                <group>
+                    <filter name="group_source" string="Source Product" context="{'group_by': 'source_product_id'}"/>
+                    <filter name="group_type" string="Rework Method" context="{'group_by': 'rework_type'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_rework_order_action" model="ir.actions.act_window">
+        <field name="name">Rework Orders</field>
+        <field name="res_model">fp.rework.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Stock Lot: rework lineage & carried-over allergens + smart button -->
+    <record id="stock_lot_view_form_fp_rework" model="ir.ui.view">
+        <field name="name">stock.lot.form.fp.rework</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_fp_view_reworked_lots" type="object" class="oe_stat_button" icon="fa-refresh"
+                        invisible="not fp_rework_child_count" groups="fp_production.group_fp_rework">
+                    <field name="fp_rework_child_count" widget="statinfo" string="Reworked Lots"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="fp_rework_source_lot_id" readonly="1" invisible="not fp_rework_source_lot_id"
+                       groups="fp_production.group_fp_rework"/>
+                <field name="fp_allergen_ids" widget="many2many_tags" readonly="1"
+                       invisible="not fp_allergen_ids" groups="fp_production.group_fp_rework"/>
+                <field name="fp_may_contain_allergen_ids" widget="many2many_tags" readonly="1"
+                       invisible="not fp_may_contain_allergen_ids" groups="fp_production.group_fp_rework"/>
+            </xpath>
+        </field>
+    </record>
+    <!-- Product Template: rework limit settings -->
+    <record id="product_template_view_form_fp_rework_limit" model="ir.ui.view">
+        <field name="name">product.template.form.fp.rework.limit</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="fp_base.product_template_view_form_fp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='fp_classification']" position="inside">
+                <field name="fp_rework_prohibited" invisible="not fp_is_food" groups="fp_production.group_fp_rework"/>
+                <field name="fp_max_rework_pct" invisible="not fp_is_food or fp_rework_prohibited"
+                       groups="fp_production.group_fp_rework"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

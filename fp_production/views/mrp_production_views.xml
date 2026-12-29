@@ -1,0 +1,473 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Food production on the manufacturing order: line, shift, process stages, holds and the finished check -->
+    <record id="mrp_production_form_view_fp_production" model="ir.ui.view">
+        <field name="name">mrp.production.form.fp.production</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_fp_create_finished_check" type="object" string="Create Finished Check"
+                        class="btn-primary" groups="fp_base.group_fp_user"
+                        invisible="not fp_has_stages or state != 'done' or fp_qc_state != 'none'"/>
+                <field name="fp_state" widget="statusbar" statusbar_visible="draft,confirmed,in_progress,qc,done"
+                       invisible="not fp_has_stages"/>
+            </xpath>
+            <xpath expr="//header/field[@name='state']" position="attributes">
+                <attribute name="invisible">fp_has_stages</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_fp_view_weigh_lines" type="object" class="oe_stat_button" icon="fa-check-square-o"
+                        invisible="not fp_weigh_count" groups="fp_production.group_fp_weigh_dispense">
+                    <field name="fp_weigh_count" widget="statinfo" string="Weigh-Up"/>
+                </button>
+                <button name="action_fp_view_qc" type="object" class="oe_stat_button" icon="fa-flask"
+                        invisible="not fp_qc_count" groups="fp_base.group_fp_user">
+                    <field name="fp_qc_count" widget="statinfo" string="QC Checks"/>
+                </button>
+                <button name="action_fp_view_readings" type="object" class="oe_stat_button" icon="fa-tachometer"
+                        invisible="not fp_reading_count" groups="fp_base.group_fp_user">
+                    <field name="fp_reading_count" widget="statinfo" string="Readings"/>
+                </button>
+                <button name="action_fp_view_deviations" type="object" class="oe_stat_button"
+                        icon="fa-exclamation-triangle" invisible="not fp_deviation_count" groups="fp_base.group_fp_user">
+                    <field name="fp_deviation_count" widget="statinfo" string="Deviations"/>
+                </button>
+                <button name="action_fp_view_waste" type="object" class="oe_stat_button" icon="fa-trash"
+                        invisible="not fp_waste_count" groups="fp_base.group_fp_user">
+                    <field name="fp_waste_count" widget="statinfo" string="Waste"/>
+                </button>
+                <button name="action_fp_view_downtime" type="object" class="oe_stat_button" icon="fa-pause-circle"
+                        invisible="not fp_stop_count" groups="fp_base.group_fp_user">
+                    <field name="fp_stop_count" widget="statinfo" string="Stops"/>
+                </button>
+                <button name="action_fp_view_holds" type="object" class="oe_stat_button" icon="fa-pause-circle"
+                        invisible="not fp_open_hold_count" groups="fp_base.group_fp_user">
+                    <field name="fp_open_hold_count" widget="statinfo" string="Open holds"/>
+                </button>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="after">
+                <field name="fp_on_hold" invisible="1"/>
+                <field name="fp_has_stages" invisible="1"/>
+                <widget name="web_ribbon" title="On hold" bg_color="text-bg-danger" invisible="not fp_on_hold"/>
+                <div class="alert alert-danger" role="alert" invisible="not fp_on_hold">
+                    <strong>Batch on hold.</strong>
+                    QA must release the hold (Non-Conformances and CAPA › Open Holds) before production goes on.
+                </div>
+                <div class="alert alert-info" role="status" invisible="fp_state != 'qc'">
+                    Produced: the batch is in <strong>quarantine</strong> until its finished-goods check passes.
+                </div>
+            </xpath>
+            <xpath expr="//field[@name='fp_recipe_version_id']" position="after">
+                <field name="fp_batch_number" readonly="state != 'draft'" placeholder="Empty: next lot number"
+                       invisible="not fp_recipe_version_id"/>
+                <field name="fp_plant_id" readonly="state not in ('draft', 'confirmed')" options="{'no_create': True}"/>
+                <field name="fp_production_area_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                <field name="fp_workcenter_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                <field name="fp_shift" readonly="state in ('done', 'cancel')"/>
+                <field name="fp_stage_progress" invisible="1"/>
+                <field name="fp_current_stage_id" invisible="1"/>
+                <field name="fp_qc_state" invisible="not fp_has_stages"/>
+            </xpath>
+            <xpath expr="//page[@name='components']" position="before">
+                <page string="Process Stages" name="fp_stages" invisible="not fp_has_stages">
+                    <field name="fp_stage_ids" nolabel="1" readonly="1">
+                        <list decoration-muted="state == 'done'" decoration-info="state == 'in_progress'">
+                            <field name="can_start" column_invisible="1"/>
+                            <field name="sequence" string="#"/>
+                            <field name="name"/>
+                            <field name="workcenter_id" optional="show"/>
+                            <field name="expected_duration" optional="show"/>
+                            <field name="date_start" optional="show"/>
+                            <field name="date_end" optional="hide"/>
+                            <field name="deviation_count" optional="show"/>
+                            <field name="input_qty" optional="hide"/>
+                            <field name="output_qty" optional="show"/>
+                            <field name="yield_pct" optional="show"/>
+                            <field name="loss_reason_id" optional="hide"/>
+                            <field name="waste_qty" optional="hide"/>
+                            <field name="downtime_minutes" optional="hide"/>
+                            <field name="oee_pct" optional="hide"/>
+                            <field name="is_stopped" column_invisible="1"/>
+                            <field name="qc_state" string="In-process check" optional="show" widget="badge"
+                                   invisible="qc_state == 'none'" decoration-success="qc_state == 'pass'"
+                                   decoration-warning="qc_state in ('pending', 'to_create')" decoration-danger="qc_state == 'fail'"/>
+                            <field name="state" widget="badge" decoration-info="state == 'in_progress'"
+                                   decoration-success="state == 'done'"/>
+                            <button name="action_start" type="object" string="Start" icon="fa-play"
+                                    invisible="not can_start"/>
+                            <button name="action_open_stage" type="object" string="Readings" icon="fa-tachometer"
+                                    invisible="state != 'in_progress'"/>
+                            <button name="action_complete" type="object" string="Complete" icon="fa-check"
+                                    invisible="state != 'in_progress'"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Yield and OEE" name="fp_performance" invisible="not fp_has_stages or state in ('draft', 'confirmed') and not fp_input_qty">
+                    <group>
+                        <group string="Yield and loss">
+                            <field name="fp_input_qty"/>
+                            <field name="fp_expected_output_qty"/>
+                            <field name="fp_output_qty"/>
+                            <field name="fp_yield_pct"/>
+                            <field name="fp_loss_qty"/>
+                            <field name="fp_waste_qty"/>
+                            <field name="fp_currency_id" invisible="1"/>
+                            <field name="fp_waste_cost"/>
+                        </group>
+                        <group string="OEE (completed stages)">
+                            <field name="fp_stop_count"/>
+                            <field name="fp_downtime_minutes"/>
+                            <field name="fp_availability_pct" widget="progressbar"/>
+                            <field name="fp_performance_pct" widget="progressbar"/>
+                            <field name="fp_quality_pct" widget="progressbar"/>
+                            <field name="fp_oee_pct" widget="progressbar" class="fw-bold"/>
+                        </group>
+                    </group>
+                </page>
+                <page string="QC Checks" name="fp_qc" invisible="not fp_qc_check_ids">
+                    <field name="fp_qc_check_ids" nolabel="1" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="check_type"/>
+                            <field name="fp_stage_id" optional="show"/>
+                            <field name="create_date" string="Created on"/>
+                            <field name="lot_id"/>
+                            <field name="state" widget="badge" decoration-success="state == 'pass'"
+                                   decoration-danger="state == 'fail'" decoration-info="state in ('draft', 'in_progress')"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Weigh-Up" name="fp_weigh_up"
+                      invisible="not fp_weigh_line_ids" groups="fp_production.group_fp_weigh_dispense">
+                    <field name="fp_weigh_line_ids" nolabel="1" readonly="1">
+                        <list decoration-muted="state == 'cancelled'"
+                              decoration-success="state in ('weighed', 'approved')"
+                              decoration-warning="state == 'needs_approval'"
+                              decoration-danger="state == 'rejected'">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="product_id"/>
+                            <field name="stage_id" optional="show"/>
+                            <field name="lot_id"/>
+                            <field name="target_qty"/>
+                            <field name="tolerance_pct" string="Tol. %"/>
+                            <field name="actual_qty"/>
+                            <field name="variance_pct" string="Var. %"/>
+                            <field name="uom_id"/>
+                            <field name="result" widget="badge"
+                                   decoration-success="result == 'pass'"
+                                   decoration-warning="result in ('under', 'over')"/>
+                            <field name="state" widget="badge"
+                                   decoration-success="state in ('weighed', 'approved')"
+                                   decoration-warning="state == 'needs_approval'"
+                                   decoration-danger="state == 'rejected'"/>
+                            <button name="action_open_approval" type="object" string="Decide"
+                                    icon="fa-shield"
+                                    invisible="state != 'needs_approval'"
+                                    groups="fp_base.group_fp_manager"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Mass Balance" name="fp_mass_balance"
+                      groups="fp_production.group_fp_mass_balance">
+                    <div class="alert alert-warning" role="alert" invisible="fp_mb_state != 'flagged'">
+                        <strong>Mass balance gap over limit.</strong>
+                        Unexplained gap (<field name="fp_mb_gap_pct" readonly="1" class="oe_inline"/>%) exceeds
+                        the <field name="fp_mb_limit_pct" readonly="1" class="oe_inline"/>% limit.
+                        Record additional waste/loss or justify the gap below.
+                    </div>
+                    <group>
+                        <group string="Inputs &amp; Outputs">
+                            <field name="fp_mb_input_qty"/>
+                            <field name="fp_mb_output_qty"/>
+                            <field name="fp_mb_byproduct_qty"/>
+                            <field name="fp_mb_scrap_qty"/>
+                            <field name="fp_mb_extra_waste_qty" readonly="state == 'cancel' or fp_mb_state == 'justified'"/>
+                            <field name="fp_mb_waste_qty"/>
+                            <field name="fp_mb_loss_qty" readonly="state == 'cancel' or fp_mb_state == 'justified'"/>
+                        </group>
+                        <group string="Reconciliation">
+                            <field name="fp_mb_gap_qty"/>
+                            <field name="fp_mb_gap_pct"/>
+                            <field name="fp_mb_limit_pct" readonly="state in ('done', 'cancel')"/>
+                            <field name="fp_mb_state" widget="badge"
+                                   decoration-success="fp_mb_state in ('balanced', 'justified')"
+                                   decoration-danger="fp_mb_state == 'flagged'"
+                                   decoration-info="fp_mb_state == 'pending'"/>
+                            <field name="fp_mb_reason" readonly="fp_mb_state == 'justified'"
+                                   invisible="fp_mb_state not in ('flagged', 'justified')"/>
+                            <field name="fp_mb_justified_by_id" invisible="not fp_mb_justified_by_id"/>
+                        </group>
+                    </group>
+                    <button name="action_fp_justify_mass_balance" type="object" string="Acknowledge Gap"
+                            class="btn-warning" invisible="fp_mb_state != 'flagged'"
+                            groups="fp_base.group_fp_manager"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_production_tree_view_fp_production" model="ir.ui.view">
+        <field name="name">mrp.production.list.fp.production</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_tree_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="before">
+                <field name="fp_production_area_id" optional="hide"/>
+                <field name="fp_workcenter_id" optional="hide"/>
+                <field name="fp_shift" optional="hide"/>
+                <field name="fp_stage_progress" optional="show"/>
+                <field name="fp_state" optional="show" widget="badge" decoration-info="fp_state in ('confirmed', 'in_progress')"
+                       decoration-warning="fp_state == 'qc'" decoration-success="fp_state == 'done'"/>
+                <field name="fp_mb_state" optional="hide" widget="badge"
+                       decoration-success="fp_mb_state in ('balanced', 'justified')"
+                       decoration-danger="fp_mb_state == 'flagged'"
+                       groups="fp_production.group_fp_mass_balance"/>
+                <field name="fp_on_hold" optional="show" widget="boolean"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="mrp_production_search_view_fp_production" model="ir.ui.view">
+        <field name="name">mrp.production.search.fp.production</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.view_mrp_production_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <field name="fp_production_area_id"/>
+                <field name="fp_workcenter_id"/>
+                <filter name="fp_on_hold" string="Batch on hold" domain="[('fp_on_hold', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Recipe version: its process stages (the operations of its bill of materials), parameter limits and
+         in-process checks -->
+    <record id="fp_recipe_stage_operation_view_form" model="ir.ui.view">
+        <field name="name">mrp.routing.workcenter.form.fp.recipe.stage</field>
+        <field name="model">mrp.routing.workcenter</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <form string="Process Stage">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="Stage"/>
+                        <h1><field name="name" placeholder="e.g. Cooking"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" invisible="1"/>
+                            <field name="sequence"/>
+                            <field name="workcenter_id" string="Production line" options="{'no_create': True}"/>
+                            <field name="time_mode" invisible="1"/>
+                            <field name="time_cycle_manual" string="Expected duration (min)"/>
+                        </group>
+                        <group>
+                            <field name="fp_target_yield_pct"/>
+                            <field name="fp_qc_template_id" options="{'no_create': True}"/>
+                            <field name="fp_qc_trigger" invisible="not fp_qc_template_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Parameters and Limits" name="parameters">
+                            <field name="fp_stage_parameter_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="parameter_id" options="{'no_create': True}"/>
+                                    <field name="display_min_value"/>
+                                    <field name="display_max_value"/>
+                                    <field name="display_target_value"/>
+                                    <field name="unit_label"/>
+                                    <field name="is_ccp"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Instructions" name="instructions">
+                            <field name="fp_instructions"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="mrp_routing_workcenter_form_view_fp_production" model="ir.ui.view">
+        <field name="name">mrp.routing.workcenter.form.fp.production</field>
+        <field name="model">mrp.routing.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_routing_workcenter_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='workorder']" position="inside">
+                <field name="fp_qc_template_id" options="{'no_create': True}"/>
+                <field name="fp_qc_trigger" invisible="not fp_qc_template_id"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_recipe_version_view_form_fp_production" model="ir.ui.view">
+        <field name="name">fp.recipe.version.form.fp.production</field>
+        <field name="model">fp.recipe.version</field>
+        <field name="inherit_id" ref="fp_recipe.fp_recipe_version_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='lines']" position="after">
+                <page string="Process Stages" name="fp_stages">
+                    <field name="stage_ids" nolabel="1" readonly="is_locked"
+                           context="{'form_view_ref': 'fp_production.fp_recipe_stage_operation_view_form', 'default_time_mode': 'manual', 'default_bom_id': bom_id, 'default_company_id': company_id}">
+                        <list>
+                            <field name="sequence" widget="handle"/>
+                            <field name="name" string="Stage"/>
+                            <field name="workcenter_id" string="Production line" optional="show"/>
+                            <field name="time_cycle_manual" string="Expected duration (min)"/>
+                            <field name="fp_target_yield_pct" optional="show"/>
+                            <field name="fp_stage_parameter_ids" widget="many2many_tags" string="Parameters" optional="show"/>
+                            <field name="fp_qc_template_id" optional="show"/>
+                            <field name="fp_qc_trigger" optional="show"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Food Processing › Production › Manufacturing Orders -->
+    <record id="fp_mrp_production_action" model="ir.actions.act_window">
+        <field name="name">Manufacturing Orders</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">list,kanban,form,calendar,pivot,graph</field>
+        <field name="context">{'search_default_filter_in_progress': 1, 'search_default_filter_confirmed': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a manufacturing order</p>
+            <p>Pick a product with an active recipe version: confirming the order creates the batch lot and the
+                process stages of the recipe. Run the stages in order with their readings, pass the finished-goods
+                check, then produce the order.</p>
+        </field>
+    </record>
+
+    <!-- Food Processing › Production › Production Schedule & Line Board -->
+    <record id="fp_production_schedule_view_list" model="ir.ui.view">
+        <field name="name">fp.production.schedule.list</field>
+        <field name="model">mrp.production</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <list string="Production Schedule" editable="bottom"
+                  decoration-danger="components_availability_state == 'late'"
+                  decoration-warning="components_availability_state == 'expected'">
+                <field name="name" readonly="1"/>
+                <field name="product_id" readonly="1"/>
+                <field name="product_qty" readonly="1"/>
+                <field name="date_start" readonly="state in ('done', 'cancel')"/>
+                <field name="fp_stage_ids" widget="many2many_tags" string="Process Stages" optional="show" readonly="1"/>
+                <field name="components_availability_state" column_invisible="1"/>
+                <field name="components_availability" string="Materials" readonly="1"
+                       decoration-success="components_availability_state == 'available'"
+                       decoration-warning="components_availability_state == 'expected'"
+                       decoration-danger="components_availability_state == 'late'"/>
+                <button name="action_fp_open_replenishment" string="Replenish" type="object"
+                        class="btn-link text-warning"
+                        invisible="components_availability_state == 'available'"/>
+                <field name="state" widget="badge"
+                       decoration-info="state in ('draft', 'confirmed')"
+                       decoration-warning="state == 'progress'"
+                       decoration-success="state == 'done'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_production_schedule_view_calendar" model="ir.ui.view">
+        <field name="name">fp.production.schedule.calendar</field>
+        <field name="model">mrp.production</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <calendar string="Production Schedule"
+                      date_start="date_start"
+                      date_stop="date_finished"
+                      color="state"
+                      mode="week"
+                      quick_create="0">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="components_availability"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="fp_production_schedule_action" model="ir.actions.act_window">
+        <field name="name">Production Schedule</field>
+        <field name="res_model">mrp.production</field>
+        <field name="view_mode">list,calendar,form</field>
+        <field name="domain">[('state', 'not in', ('done', 'cancel'))]</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('fp_production_schedule_view_list')}),
+            (0, 0, {'view_mode': 'calendar', 'view_id': ref('fp_production_schedule_view_calendar')}),
+            (0, 0, {'view_mode': 'form'}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No active manufacturing orders to schedule
+            </p>
+            <p>
+                Schedule Manufacturing Orders and check Material Readiness and Scheduled Crew in one view.
+            </p>
+        </field>
+    </record>
+
+    <!-- Line Board: Process Stages grouped by Work Center (Production Line) -->
+    <record id="fp_line_board_view_kanban" model="ir.ui.view">
+        <field name="name">fp.line.board.kanban</field>
+        <field name="model">fp.process.stage</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <kanban string="Line Board" default_group_by="workcenter_id"
+                    create="0" quick_create="0" records_draggable="1">
+                <field name="order_id"/>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="workcenter_id"/>
+                <field name="date_start"/>
+                <field name="expected_duration"/>
+                <field name="lot_id"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <strong class="o_kanban_record_title"><field name="name"/></strong>
+                            <field name="state" widget="badge"
+                                   decoration-info="state == 'pending'"
+                                   decoration-warning="state == 'in_progress'"
+                                   decoration-success="state == 'done'"/>
+                        </div>
+                        <div class="fw-semibold mb-1">
+                            <field name="order_id"/> · <field name="product_id"/>
+                        </div>
+                        <div class="text-muted small">
+                            <div t-if="record.lot_id.raw_value">Batch: <field name="lot_id"/></div>
+                            <div>Expected: <field name="expected_duration"/> min</div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="fp_line_board_action" model="ir.actions.act_window">
+        <field name="name">Line Board</field>
+        <field name="res_model">fp.process.stage</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="domain">[('state', 'in', ('pending', 'in_progress')), ('order_state', 'not in', ('done', 'cancel'))]</field>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('fp_line_board_view_kanban')}),
+            (0, 0, {'view_mode': 'list'}),
+            (0, 0, {'view_mode': 'form'}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No active stages on the Line Board
+            </p>
+            <p>
+                View and drag Process Stages across Production Lines (Work Centers).
+            </p>
+        </field>
+    </record>
+</odoo>

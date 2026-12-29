@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_carcass_rejection_reason_list" model="ir.ui.view">
+        <field name="name">carcass.rejection.reason.list</field>
+        <field name="model">carcass.rejection.reason</field>
+        <field name="arch" type="xml">
+            <list string="Carcass Rejection Reasons" editable="bottom" default_order="sequence, name">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="applies_to"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_carcass_rejection_reason" model="ir.actions.act_window">
+        <field name="name">Carcass Rejection Reasons</field>
+        <field name="res_model">carcass.rejection.reason</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_carcass_rejection_reason"
+              name="Carcass Rejection Reasons"
+              parent="menu_fp_procurement_config"
+              action="action_carcass_rejection_reason"
+              sequence="40"
+              groups="fp_procurement.group_gate_manager"/>
+</odoo>

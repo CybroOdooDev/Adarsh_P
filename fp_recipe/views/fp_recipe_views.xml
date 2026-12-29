@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_recipe_view_list" model="ir.ui.view">
+        <field name="name">fp.recipe.list</field>
+        <field name="model">fp.recipe</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name" optional="hide"/>
+                <field name="product_tmpl_id"/>
+                <field name="product_id" groups="product.group_product_variant" optional="hide"/>
+                <field name="plant_id" optional="show"/>
+                <field name="active_version_id"/>
+                <field name="allergen_ids" widget="many2many_tags" optional="show"/>
+                <field name="bom_id" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_recipe_view_form" model="ir.ui.view">
+        <field name="name">fp.recipe.form</field>
+        <field name="model">fp.recipe</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_draft_version" type="object" string="Open Draft / Trial Version"
+                            class="btn-primary" invisible="not draft_version_id"
+                            groups="fp_recipe.group_fp_rnd_user,fp_base.group_fp_qa_manager"/>
+                    <button name="action_create_version" type="object" string="Create New Version"
+                            class="btn-primary" invisible="not id or version_count"
+                            groups="fp_recipe.group_fp_rnd_user,fp_base.group_fp_qa_manager"/>
+                    <button name="action_create_version" type="object" string="Create New Version"
+                            class="btn-secondary" invisible="not id or not version_count"
+                            groups="fp_recipe.group_fp_rnd_user,fp_base.group_fp_qa_manager"/>
+                    <button name="action_create_draft_version" type="object" string="Copy Last Version"
+                            class="btn-secondary" invisible="not id or not version_count"
+                            title="New draft with the ingredients of the active version, or of the last one"
+                            groups="fp_recipe.group_fp_rnd_user,fp_base.group_fp_qa_manager"/>
+                    <button name="action_open_compare" type="object" string="Compare Versions"
+                            invisible="version_count &lt; 2"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_versions" type="object" class="oe_stat_button" icon="fa-code-fork"
+                                invisible="not id">
+                            <field name="version_count" widget="statinfo" string="Versions"/>
+                        </button>
+                        <button name="action_open_bom" type="object" class="oe_stat_button" icon="fa-sitemap"
+                                invisible="not bom_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Bill of<br/>Materials</span>
+                            </div>
+                        </button>
+                        <button name="action_view_audit_log" type="object" class="oe_stat_button" icon="fa-history"
+                                groups="fp_base.group_fp_qa_manager,fp_recipe.group_fp_rnd_user">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Audit Log</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1 class="o_outlined">
+                            <field name="code" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_tmpl_id" context="{'default_fp_is_food': True, 'default_is_storable': True}"/>
+                            <field name="product_id" groups="product.group_product_variant"/>
+                            <field name="plant_id"/>
+                            <field name="draft_version_id" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="active_version_id"/>
+                            <field name="bom_id"/>
+                            <field name="allergen_ids" widget="many2many_tags"/>
+                            <field name="may_contain_allergen_ids" widget="many2many_tags"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="notes" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_recipe_view_search" model="ir.ui.view">
+        <field name="name">fp.recipe.search</field>
+        <field name="model">fp.recipe</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Recipe" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="product_tmpl_id"/>
+                <field name="plant_id"/>
+                <filter name="has_active" string="Has Active Version" domain="[('active_version_id', '!=', False)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_recipe_action" model="ir.actions.act_window">
+        <field name="name">Recipes</field>
+        <field name="res_model">fp.recipe</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first food recipe</p>
+            <p>Manage formulations, versions, allergen roll-up, substitutes, and Bill of Materials sync.</p>
+        </field>
+    </record>
+</odoo>

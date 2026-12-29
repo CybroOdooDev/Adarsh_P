@@ -1,0 +1,299 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_haccp_plan_view_list" model="ir.ui.view">
+        <field name="name">fp.haccp.plan.list</field>
+        <field name="model">fp.haccp.plan</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'active'" decoration-muted="state == 'retired'">
+                <field name="full_reference"/>
+                <field name="name"/>
+                <field name="version"/>
+                <field name="product_tmpl_ids" widget="many2many_tags" optional="show"/>
+                <field name="plant_id" optional="show"/>
+                <field name="line_id" optional="show"/>
+                <field name="responsible_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="step_count" optional="show"/>
+                <field name="ccp_count" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'active'" decoration-info="state == 'draft'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_haccp_plan_view_form" model="ir.ui.view">
+        <field name="name">fp.haccp.plan.form</field>
+        <field name="model">fp.haccp.plan</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_activate" type="object" string="Activate" class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <button name="action_retire" type="object" string="Retire"
+                            invisible="state != 'active'"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <button name="action_new_revision" type="object" string="New revision"
+                            invisible="state == 'draft'"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <button name="action_set_draft" type="object" string="Set to draft"
+                            invisible="state == 'draft'"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,active,retired"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_versions" type="object" class="oe_stat_button" icon="fa-history">
+                            <field name="revision_count" widget="statinfo" string="Versions"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="full_reference"/></h1>
+                        <h2><field name="name" placeholder="Plan name"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_tmpl_ids" widget="many2many_tags"/>
+                            <field name="plant_id"/>
+                            <field name="line_id"/>
+                        </group>
+                        <group>
+                            <field name="version"/>
+                            <field name="previous_plan_id" invisible="not previous_plan_id"/>
+                            <field name="responsible_id"/>
+                            <field name="significance_threshold" readonly="state != 'draft'"/>
+                            <field name="activated_by" invisible="state == 'draft'"/>
+                            <field name="activated_date" invisible="state == 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Process steps and hazard analysis" name="steps">
+                            <div class="mb-2" invisible="state != 'draft'">
+                                <button name="action_add_step" type="object" class="btn btn-secondary"
+                                        string="Add a step with its hazards and CCPs"/>
+                            </div>
+                            <div class="text-muted mb-2">Steps, hazards and CCPs are added only with the button above, in one dialog. They are listed here read-only.</div>
+                            <field name="step_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="description" optional="show"/>
+                                    <field name="hazard_count" string="Hazards"/>
+                                    <field name="ccp_count" string="CCPs"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Hazard analysis" name="hazards">
+                            <div class="text-muted mb-2">Hazards are added with the step. A hazard at or above the plan's threshold is significant and must be controlled by a measure or a CCP.</div>
+                            <field name="hazard_line_ids" readonly="1" nolabel="1">
+                                <list decoration-danger="significant" default_order="step_id, id">
+                                    <field name="step_id" domain="[('plan_id', '=', parent.id)]" options="{'no_create': True}"/>
+                                    <field name="hazard_id" options="{'no_create': True}"/>
+                                    <field name="hazard_type" optional="show"/>
+                                    <field name="severity"/>
+                                    <field name="likelihood"/>
+                                    <field name="risk_score"/>
+                                    <field name="significant"/>
+                                    <field name="control_measure"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Critical control points" name="ccps">
+                            <field name="plan_ccp_ids" readonly="1" nolabel="1">
+                                <list>
+                                    <field name="number" readonly="1"/>
+                                    <field name="ccp_id" options="{'no_create': True}"/>
+                                    <field name="step_id" domain="[('plan_id', '=', parent.id)]" options="{'no_create': True}"/>
+                                    <field name="limit_text"/>
+                                    <field name="monitoring_frequency"/>
+                                    <field name="responsible_id" widget="many2one_avatar_user"/>
+                                </list>
+                                <form>
+                                    <sheet>
+                                        <group>
+                                            <group string="Control point">
+                                                <field name="plan_id" invisible="1"/>
+                                                <field name="step_id" domain="[('plan_id', '=', parent.id)]" options="{'no_create': True}"/>
+                                                <field name="ccp_id" options="{'no_create': True}"/>
+                                                <field name="parameter_id"/>
+                                                <field name="quantity_kind" invisible="1"/>
+                                                <field name="number"/>
+                                            </group>
+                                            <group string="Critical limit">
+                                                <field name="limit_type"/>
+                                                <label for="min_limit_display" invisible="limit_type == 'max'"/>
+                                                <div class="o_row" invisible="limit_type == 'max'">
+                                                    <field name="min_limit_display"/>
+                                                    <field name="limit_unit_label" nolabel="1"/>
+                                                </div>
+                                                <label for="max_limit_display" invisible="limit_type == 'min'"/>
+                                                <div class="o_row" invisible="limit_type == 'min'">
+                                                    <field name="max_limit_display"/>
+                                                    <field name="limit_unit_label" nolabel="1"/>
+                                                </div>
+                                                <field name="min_limit" invisible="1"/>
+                                                <field name="max_limit" invisible="1"/>
+                                            </group>
+                                        </group>
+                                        <group>
+                                            <group string="Monitoring">
+                                                <field name="monitoring_method" placeholder="How the CCP is measured"/>
+                                                <field name="monitoring_frequency"/>
+                                                <field name="responsible_id"/>
+                                            </group>
+                                            <group string="Response and verification">
+                                                <field name="corrective_action" placeholder="What the operator does on a deviation"/>
+                                                <field name="verification"/>
+                                            </group>
+                                        </group>
+                                        <group string="Hazards controlled">
+                                            <field name="hazard_line_ids" widget="many2many_tags" nolabel="1" options="{'no_create': True}" readonly="1"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Revision" name="revision" invisible="version == 1 and state != 'draft'">
+                            <field name="revision_note" readonly="state != 'draft'"
+                                   placeholder="Why was this version made?"/>
+                        </page>
+                        <page string="Scope" name="scope">
+                            <field name="scope_note" placeholder="Scope and intended use"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_haccp_step_view_form" model="ir.ui.view">
+        <field name="name">fp.haccp.step.form</field>
+        <field name="model">fp.haccp.step</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Cooking"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="description" placeholder="What happens at this step"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Critical control points" name="ccps">
+                            <div class="text-muted mb-2">Select the CCPs of this step. The hazards they control (set on the CCP library entry) fill the Hazard analysis tab automatically; then score them.</div>
+                            <field name="plan_ccp_ids" nolabel="1">
+                                <list editable="bottom">
+                                    <field name="ccp_id" options="{'no_create': True}"/>
+                                    <field name="limit_text"/>
+                                    <field name="monitoring_frequency"/>
+                                    <field name="responsible_id" widget="many2one_avatar_user"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Hazard analysis" name="hazards">
+                            <field name="hazard_line_ids" nolabel="1">
+                                <list editable="bottom" decoration-danger="significant">
+                                    <field name="hazard_id" options="{'no_create': True}"/>
+                                    <field name="hazard_type" optional="show"/>
+                                    <field name="severity"/>
+                                    <field name="likelihood"/>
+                                    <field name="risk_score"/>
+                                    <field name="significant"/>
+                                    <field name="control_measure"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_haccp_plan_ccp_view_form" model="ir.ui.view">
+        <field name="name">fp.haccp.plan.ccp.form</field>
+        <field name="model">fp.haccp.plan.ccp</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <group string="Control point">
+                            <field name="plan_id" invisible="1"/>
+                            <field name="step_id" domain="[('plan_id', '=', plan_id)]" options="{'no_create': True}"/>
+                            <field name="ccp_id" options="{'no_create': True}"/>
+                            <field name="parameter_id"/>
+                            <field name="quantity_kind" invisible="1"/>
+                            <field name="number"/>
+                        </group>
+                        <group string="Critical limit">
+                            <field name="limit_type"/>
+                            <label for="min_limit_display" invisible="limit_type == 'max'"/>
+                            <div class="o_row" invisible="limit_type == 'max'">
+                                <field name="min_limit_display"/>
+                                <field name="limit_unit_label" nolabel="1"/>
+                            </div>
+                            <label for="max_limit_display" invisible="limit_type == 'min'"/>
+                            <div class="o_row" invisible="limit_type == 'min'">
+                                <field name="max_limit_display"/>
+                                <field name="limit_unit_label" nolabel="1"/>
+                            </div>
+                            <field name="min_limit" invisible="1"/>
+                            <field name="max_limit" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Monitoring">
+                            <field name="monitoring_method" placeholder="How the CCP is measured"/>
+                            <field name="monitoring_frequency"/>
+                            <field name="responsible_id"/>
+                        </group>
+                        <group string="Response and verification">
+                            <field name="corrective_action" placeholder="What the operator does on a deviation"/>
+                            <field name="verification"/>
+                        </group>
+                    </group>
+                    <group string="Hazards controlled">
+                        <field name="hazard_line_ids" widget="many2many_tags" nolabel="1" options="{'no_create': True}" readonly="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_haccp_plan_view_search" model="ir.ui.view">
+        <field name="name">fp.haccp.plan.search</field>
+        <field name="model">fp.haccp.plan</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Plan or reference" filter_domain="['|', ('name', 'ilike', self), ('reference', 'ilike', self)]"/>
+                <field name="product_tmpl_ids"/>
+                <field name="plant_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="active" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="retired" string="Retired" domain="[('state', '=', 'retired')]"/>
+                <group>
+                    <filter name="group_reference" string="Plan (all versions)" context="{'group_by': 'reference'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_haccp_plan_action" model="ir.actions.act_window">
+        <field name="name">HACCP Plans</field>
+        <field name="res_model">fp.haccp.plan</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_active': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first HACCP plan</p>
+        </field>
+    </record>
+</odoo>

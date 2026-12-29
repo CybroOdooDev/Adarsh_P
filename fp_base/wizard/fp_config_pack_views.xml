@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_config_pack_view_form" model="ir.ui.view">
+        <field name="name">fp.config.pack.form</field>
+        <field name="model">fp.config.pack</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="state" invisible="1"/>
+                <div invisible="state == 'done'">
+                    Turns on lots and expiry, FEFO removal on food categories, storage locations and routes, and
+                    creates the blocked location. It can be run again safely.
+                </div>
+                <field name="report" nolabel="1" invisible="state != 'done'"/>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary" invisible="state == 'done'"/>
+                    <button string="Close" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

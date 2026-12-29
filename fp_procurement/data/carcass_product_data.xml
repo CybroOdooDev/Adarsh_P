@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- One stock product per species: a passed carcass becomes a lot of it, weighed in kg -->
+        <record id="product_carcass_cattle" model="product.product">
+            <field name="name">Beef Carcass</field>
+            <field name="default_code">CARC-BEEF</field>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+            <field name="uom_id" ref="uom.product_uom_kgm"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="fp_is_food" eval="True"/>
+            <field name="fp_default_lot_status">quarantine</field>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+        <record id="product_carcass_buffalo" model="product.product">
+            <field name="name">Buffalo Carcass</field>
+            <field name="default_code">CARC-BUFF</field>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+            <field name="uom_id" ref="uom.product_uom_kgm"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="fp_is_food" eval="True"/>
+            <field name="fp_default_lot_status">quarantine</field>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+        <record id="product_carcass_sheep" model="product.product">
+            <field name="name">Mutton Carcass</field>
+            <field name="default_code">CARC-MUTT</field>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+            <field name="uom_id" ref="uom.product_uom_kgm"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="fp_is_food" eval="True"/>
+            <field name="fp_default_lot_status">quarantine</field>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+        <record id="product_carcass_goat" model="product.product">
+            <field name="name">Goat Carcass</field>
+            <field name="default_code">CARC-GOAT</field>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+            <field name="uom_id" ref="uom.product_uom_kgm"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="fp_is_food" eval="True"/>
+            <field name="fp_default_lot_status">quarantine</field>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+        <record id="product_carcass_pig" model="product.product">
+            <field name="name">Pork Carcass</field>
+            <field name="default_code">CARC-PORK</field>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+            <field name="uom_id" ref="uom.product_uom_kgm"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="fp_is_food" eval="True"/>
+            <field name="fp_default_lot_status">quarantine</field>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+        <record id="product_carcass_poultry" model="product.product">
+            <field name="name">Poultry Carcass</field>
+            <field name="default_code">CARC-POUL</field>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+            <field name="uom_id" ref="uom.product_uom_kgm"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="fp_is_food" eval="True"/>
+            <field name="fp_default_lot_status">quarantine</field>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+        <record id="product_carcass_other" model="product.product">
+            <field name="name">Other Carcass</field>
+            <field name="default_code">CARC-OTHR</field>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="tracking">lot</field>
+            <field name="uom_id" ref="uom.product_uom_kgm"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="fp_is_food" eval="True"/>
+            <field name="fp_default_lot_status">quarantine</field>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+        <!-- Allowed difference (percent) between the line weights of an animal intake and its weighbridge weight -->
+        <record id="param_livestock_weight_tolerance" model="ir.config_parameter">
+            <field name="key">fp_procurement.livestock_weight_tolerance</field>
+            <field name="value">2.0</field>
+        </record>
+    </data>
+</odoo>

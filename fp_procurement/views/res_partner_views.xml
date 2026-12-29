@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_supplier_control" model="ir.ui.view">
+        <field name="name">res.partner.form.supplier.control</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_scorecards" type="object" class="oe_stat_button" icon="fa-star"
+                        invisible="scorecard_count == 0" groups="fp_procurement.group_gate_guard">
+                    <field name="scorecard_count" widget="statinfo" string="Scorecards"/>
+                </button>
+                <button name="action_view_risk_assessments" type="object" class="oe_stat_button" icon="fa-shield"
+                        invisible="risk_assessment_count == 0" groups="fp_procurement.group_gate_guard">
+                    <field name="risk_assessment_count" widget="statinfo" string="Risk"/>
+                </button>
+                <button name="action_view_supplier_audits" type="object" class="oe_stat_button" icon="fa-check-square-o"
+                        invisible="supplier_audit_count == 0" groups="fp_procurement.group_gate_guard">
+                    <field name="supplier_audit_count" widget="statinfo" string="Audits"/>
+                </button>
+                <button name="action_view_supplier_certificates" type="object" class="oe_stat_button" icon="fa-certificate"
+                        invisible="certificate_count == 0" groups="fp_procurement.group_gate_guard">
+                    <field name="certificate_count" widget="statinfo" string="Certificates"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Supplier Control" name="supplier_control" groups="fp_procurement.group_gate_guard">
+                    <group>
+                        <group string="Rating">
+                            <field name="supplier_score"/>
+                            <field name="supplier_grade"/>
+                            <field name="supplier_risk_level"/>
+                            <field name="supplier_risk_next_review"/>
+                            <field name="supplier_next_audit_date"/>
+                        </group>
+                        <group string="Supplier Portal">
+                            <field name="portal_user_count"/>
+                            <field name="expired_certificate_count"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_supplier_control_list" model="ir.ui.view">
+        <field name="name">res.partner.supplier.control.list</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <list string="Suppliers">
+                <field name="display_name"/>
+                <field name="email"/>
+                <field name="supplier_score"/>
+                <field name="supplier_grade"/>
+                <field name="supplier_risk_level"/>
+                <field name="supplier_next_audit_date"/>
+                <field name="expired_certificate_count"/>
+                <field name="portal_user_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_partner_supplier_control_search" model="ir.ui.view">
+        <field name="name">res.partner.supplier.control.search</field>
+        <field name="model">res.partner</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="high_risk" string="High Risk" domain="[('supplier_risk_level', '=', 'high')]"/>
+                <group>
+                    <filter name="group_grade" string="Grade" context="{'group_by': 'supplier_grade'}"/>
+                    <filter name="group_risk" string="Risk" context="{'group_by': 'supplier_risk_level'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_supplier_portal_suppliers" model="ir.actions.act_window">
+        <field name="name">Suppliers</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_partner_supplier_control_list"/>
+        <field name="search_view_id" ref="view_partner_supplier_control_search"/>
+        <field name="domain">[('supplier_rank', '&gt;', 0), ('parent_id', '=', False)]</field>
+    </record>
+</odoo>

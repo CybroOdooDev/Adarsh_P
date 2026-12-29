@@ -1,0 +1,621 @@
+// Shared look of the area dashboards (Production, Planning): cocoa and tangerine theme.
+@font-face {
+    font-family: "FP Jakarta";
+    font-style: normal;
+    font-weight: 400 800;
+    font-display: swap;
+    src: url("/fp_base/static/src/fonts/plus-jakarta-sans-latin-var.woff2") format("woff2");
+}
+
+.o_fpp {
+    --fpp-bg: #F8F3EF;
+    --fpp-card: #FFFFFF;
+    --fpp-card2: #FCF9F7;
+    --fpp-line: #E3D5CB;
+    --fpp-ink: #2F1710;
+    --fpp-mut: #705B55;
+    --fpp-cocoa: #64352A;
+    --fpp-cocoa-d: #3F1D15;
+    --fpp-tang: #FF9440;
+    --fpp-tang-l: #FFCDA3;
+    --fpp-soft: #EDDFD6;
+    --fpp-soft2: #C3A294;
+    --fpp-hero-t: #EADBD3;
+    --fpp-th: #F0E6DF;
+    --fpp-good: #1E9E6A;
+    --fpp-mark: #E9771E;
+    --fpp-context: #D3BFB3;
+    --fpp-night: #4A241B;
+
+    flex: 1 1 auto;
+    width: 100%;
+    background: var(--fpp-bg);
+    color: var(--fpp-ink);
+    font: 14px/1.5 "FP Jakarta", "Plus Jakarta Sans", system-ui, sans-serif;
+
+    button, select { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid var(--fpp-tang); outline-offset: 2px; }
+    h1, h3 { margin: 0; color: inherit; font-family: inherit; font-weight: 800; letter-spacing: -.02em; }
+    p { margin: 0; }
+    small { display: block; color: var(--fpp-mut); font-size: 12px; font-weight: 500; }
+    svg { display: block; }
+
+    .o_fpp_page {
+        width: 100%;
+        max-width: 1760px;
+        margin: 0 auto;
+        padding: 18px 22px 44px;
+        transition: opacity .15s;
+        &.o_fpp_loading { opacity: .6; pointer-events: none; }
+    }
+
+    // ---------------------------------------------------------------- header
+    .o_fpp_hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+        padding: 8px 4px 20px;
+        h1 { font-size: 32px; line-height: 1.2; }
+    }
+    .o_fpp_date { margin-bottom: 4px; color: var(--fpp-mut); font-size: 13px; font-weight: 600; }
+    .o_fpp_name { color: #B8500C; }
+    .o_fpp_subtitle { margin-top: 4px; color: var(--fpp-mut); font-weight: 500; }
+    .o_fpp_quick {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        button {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            height: 46px;
+            padding: 0 20px 0 16px;
+            border: 1px solid var(--fpp-line);
+            border-radius: 30px;
+            background: var(--fpp-card);
+            font-weight: 700;
+            white-space: nowrap;
+            svg { color: #B8500C; font-size: 19px; }
+            &:hover { border-color: var(--fpp-cocoa); }
+        }
+        .o_fpp_quick_main {
+            order: 9;
+            border-color: var(--fpp-tang);
+            background: var(--fpp-tang);
+            svg { color: inherit; }
+            &:hover { border-color: var(--fpp-mark); background: #FFA45C; }
+        }
+    }
+
+    // ---------------------------------------------------------------- filters
+    .o_fpp_filters { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .o_fpp_periods {
+        display: flex;
+        flex-wrap: wrap;
+        padding: 5px;
+        border: 1px solid var(--fpp-line);
+        border-radius: 30px;
+        background: var(--fpp-card);
+        button {
+            padding: 7px 16px;
+            border: 0;
+            border-radius: 24px;
+            background: none;
+            color: var(--fpp-mut);
+            font-weight: 700;
+            &:hover { color: var(--fpp-ink); }
+            &.o_fpp_on { background: var(--fpp-cocoa); color: #fff; }
+        }
+    }
+    .o_fpp_select {
+        height: 44px;
+        max-width: 240px;
+        padding: 0 34px 0 16px;
+        border: 1px solid var(--fpp-line);
+        border-radius: 30px;
+        background: var(--fpp-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23705B55' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
+        color: var(--fpp-ink);
+        font-weight: 700;
+        appearance: none;
+        cursor: pointer;
+        &:hover { border-color: var(--fpp-cocoa); }
+    }
+    .o_fpp_range { display: flex; align-items: center; gap: 12px; margin-left: auto; color: var(--fpp-mut); font-weight: 600; }
+    .o_fpp_refresh {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--fpp-line);
+        border-radius: 50%;
+        background: var(--fpp-card);
+        color: var(--fpp-mut);
+        font-size: 18px;
+        &:hover { border-color: var(--fpp-cocoa); color: var(--fpp-ink); }
+    }
+
+    // ---------------------------------------------------------------- donut
+    // tone of a part: --fpp-c is used by the arc and by the dot of its legend row
+    .o_fpp_tone_muted { --fpp-c: #C9C1BC; }
+    .o_fpp_tone_green { --fpp-c: #0A8F6A; }
+    .o_fpp_tone_orange { --fpp-c: #E9771E; }
+    .o_fpp_tone_brown { --fpp-c: #8F3A1C; }
+    .o_fpp_donut svg, .o_fpp_ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+    .o_fpp_track { fill: none; stroke: var(--fpp-soft); }
+    .o_fpp_donut_row { display: flex; align-items: center; gap: 26px; }
+    .o_fpp_donut {
+        position: relative;
+        flex: none;
+        width: 190px;
+        height: 190px;
+        circle { stroke-width: 17; }
+    }
+    .o_fpp_arc {
+        fill: none;
+        stroke: var(--fpp-c);
+        cursor: pointer;
+        pointer-events: stroke;
+        transition: opacity .15s;
+        &.o_fpp_dim { opacity: .35; }
+    }
+    .o_fpp_center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        b { font-size: 38px; font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+        span { max-width: 110px; color: var(--fpp-mut); font-size: 12.5px; font-weight: 600; text-align: center; }
+    }
+    .o_fpp_legend { flex: 1; min-width: 0; }
+    .o_fpp_legend_row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 10px;
+        background: none;
+        font-weight: 600;
+        text-align: left;
+        &:hover { background: var(--fpp-bg); }
+        span { flex: 1; min-width: 0; }
+        b { font-size: 17px; font-weight: 800; }
+    }
+    .o_fpp_dot { flex: none; width: 12px; height: 12px; border-radius: 4px; background: var(--fpp-c); }
+    .o_fpp_held {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        margin-top: 14px;
+        padding: 9px 14px;
+        border: 0;
+        border-radius: 12px;
+        background: #EAE5FA;
+        color: #5B4BB0;
+        font-weight: 700;
+        text-align: left;
+        &:hover { background: #DFD8F7; }
+        svg { font-size: 18px; }
+        span { flex: 1; }
+        b { font-size: 17px; font-weight: 800; }
+    }
+
+    // ---------------------------------------------------------------- circle gauges
+    .o_fpp_gauges { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+    .o_fpp_gauge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 14px 6px;
+        border: 0;
+        border-radius: 16px;
+        background: none;
+        text-align: center;
+        &:hover { background: var(--fpp-bg); }
+    }
+    .o_fpp_ring {
+        position: relative;
+        width: 132px;
+        height: 132px;
+        margin-bottom: 14px;
+        circle { stroke-width: 11; }
+        b {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: -.02em;
+        }
+    }
+    .o_fpp_ring_fill { fill: none; stroke: var(--fpp-mark); }
+    .o_fpp_gauge_label { font-weight: 700; }
+
+    // ---------------------------------------------------------------- status colours
+    .o_fpp_ok { background: #DDF3E6; color: #17724A; }
+    .o_fpp_wa { background: #FDF0CC; color: #8A5A00; }
+    .o_fpp_er { background: #FBE0E0; color: #B42318; }
+    .o_fpp_in { background: var(--fpp-soft); color: var(--fpp-cocoa); }
+    .o_fpp_ho { background: #EAE5FA; color: #5B4BB0; }
+    .o_fpp_ne { background: #E5ECF4; color: #5A7088; }
+    .o_fpp_badge {
+        display: inline-block;
+        padding: 2px 11px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    // ---------------------------------------------------------------- cards
+    .o_fpp_grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 14px;
+        margin-top: 14px;
+    }
+    .o_fpp_grid_3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1.25fr); }
+    .o_fpp_grid_single { grid-template-columns: minmax(0, 1fr); }
+    .o_fpp_chart { display: flex; flex-direction: column; }
+    .o_fpp_card {
+        padding: 20px 22px;
+        border: 1px solid var(--fpp-line);
+        border-radius: 20px;
+        background: var(--fpp-card);
+        h3 { font-size: 18px; }
+        > p, .o_fpp_card_head p { margin: 2px 0 14px; color: var(--fpp-mut); font-size: 13px; }
+    }
+    .o_fpp_card_head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .o_fpp_link {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 34px;
+        padding: 0 12px;
+        border: 1px solid var(--fpp-line);
+        border-radius: 12px;
+        background: var(--fpp-card2);
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+        &:hover { border-color: var(--fpp-cocoa); }
+    }
+    .o_fpp_empty { padding: 30px 12px; color: var(--fpp-mut); text-align: center; }
+
+    // ---------------------------------------------------------------- bar chart
+    .o_fpp_total {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 4px 10px;
+        padding: 4px 10px;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        &:hover { background: var(--fpp-bg); }
+    }
+    .o_fpp_value { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+    .o_fpp_keys {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 18px;
+        color: var(--fpp-mut);
+        font-size: 13px;
+        font-weight: 600;
+        span { display: flex; align-items: center; gap: 7px; }
+        b { color: var(--fpp-ink); font-weight: 800; }
+    }
+    .o_fpp_key_value, .o_fpp_key_compare { flex: none; width: 11px; height: 11px; border-radius: 4px; background: var(--fpp-mark); }
+    .o_fpp_key_compare { background: var(--fpp-context); }
+    .o_fpp_columns { display: flex; gap: 12px; flex: 1; min-height: 230px; margin-top: 14px; }
+    .o_fpp_axis {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        margin: 12px 0 28px;
+        color: var(--fpp-mut);
+        font-size: 12px;
+        font-weight: 600;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        span { line-height: 0; }
+    }
+    .o_fpp_plot {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        padding-top: 12px;
+        // three hairlines: top, middle and base of the scale
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 12px 0 28px;
+            border: solid var(--fpp-soft);
+            border-width: 1px 0;
+            background: linear-gradient(var(--fpp-soft), var(--fpp-soft)) center / 100% 1px no-repeat;
+        }
+    }
+    .o_fpp_column {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        &.o_fpp_today .o_fpp_column_label { color: var(--fpp-ink); font-weight: 800; }
+        &:hover .o_fpp_pair, &:focus-visible .o_fpp_pair { background: rgba(100, 53, 42, .06); }
+        &:hover .o_fpp_tip, &:focus-visible .o_fpp_tip { opacity: 1; }
+        &:last-child .o_fpp_tip { right: 0; left: auto; transform: none; }
+    }
+    .o_fpp_pair {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 2px;
+        i { position: relative; display: block; width: 32%; max-width: 26px; border-radius: 4px 4px 0 0; }
+        em {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 800;
+        }
+    }
+    .o_fpp_col_value { background: var(--fpp-mark); }
+    .o_fpp_col_compare { background: var(--fpp-context); }
+    .o_fpp_column_label { height: 28px; padding-top: 8px; color: var(--fpp-mut); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+    .o_fpp_tip {
+        position: absolute;
+        z-index: 5;
+        bottom: calc(100% - 40px);
+        left: 50%;
+        transform: translateX(-50%);
+        display: grid;
+        gap: 4px;
+        min-width: 150px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: var(--fpp-cocoa-d);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 500;
+        text-align: left;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .12s;
+        > span { display: flex; align-items: center; gap: 7px; }
+        strong { margin-left: auto; padding-left: 14px; font-weight: 800; }
+    }
+
+    // ---------------------------------------------------------------- dark card with rings
+    .o_fpp_dark {
+        --fpp-mut: #E2CDC2;
+        display: flex;
+        flex-direction: column;
+        border-color: var(--fpp-night);
+        background: var(--fpp-night);
+        color: #fff;
+        .o_fpp_track { stroke: rgba(255, 255, 255, .13); }
+        .o_fpp_empty { margin: auto; }
+        .o_fpp_link {
+            border-color: rgba(255, 255, 255, .22);
+            background: rgba(255, 255, 255, .08);
+            color: #fff;
+            &:hover { border-color: #fff; background: rgba(255, 255, 255, .16); }
+        }
+    }
+    .o_fpp_rings {
+        position: relative;
+        width: 210px;
+        height: 210px;
+        margin: 4px auto 16px;
+        svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        circle { fill: none; stroke-width: 12; }
+        .o_fpp_center b { font-size: 32px; }
+        .o_fpp_center span { font-size: 12px; }
+    }
+    .o_fpp_rings_fill { stroke-linecap: round; }
+    .o_fpp_ring_a { stroke: #E8781F; background: #E8781F; }
+    .o_fpp_ring_b { stroke: #2FA37C; background: #2FA37C; }
+    .o_fpp_ring_c { stroke: #A97FD6; background: #A97FD6; }
+    .o_fpp_facts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: auto;
+        > div { padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .08); }
+        b { display: block; font-size: 19px; font-weight: 800; line-height: 1.25; }
+        span { display: flex; align-items: center; gap: 6px; color: var(--fpp-mut); font-size: 12px; font-weight: 600; }
+        i { flex: none; width: 9px; height: 9px; border-radius: 3px; }
+    }
+
+    // ---------------------------------------------------------------- figures with small bars
+    .o_fpp_tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .o_fpp_tile {
+        display: flex;
+        flex-direction: column;
+        padding: 18px 20px;
+        border: 1px solid var(--fpp-line);
+        border-radius: 20px;
+        background: var(--fpp-card);
+        text-align: left;
+        &:hover { border-color: var(--fpp-cocoa); }
+        small { min-height: 18px; }
+        .o_fpp_badge { align-self: flex-start; }
+    }
+    .o_fpp_tile_head {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 8px;
+        font-weight: 700;
+        svg { color: #B8500C; font-size: 20px; }
+    }
+    .o_fpp_figure { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; overflow-wrap: anywhere; }
+    .o_fpp_spark {
+        display: flex;
+        align-items: flex-end;
+        gap: 4px;
+        height: 38px;
+        margin-top: auto;
+        padding-top: 10px;
+        box-sizing: content-box;
+        i { flex: 1; border-radius: 3px 3px 0 0; background: var(--fpp-context); }
+        i:last-child { background: var(--fpp-mark); }
+    }
+
+    // ---------------------------------------------------------------- people
+    .o_fpp_faces {
+        display: inline-flex;
+        img, .o_fpp_more {
+            width: 34px;
+            height: 34px;
+            margin-left: -9px;
+            border: 2px solid var(--fpp-card);
+            border-radius: 50%;
+            background: var(--fpp-soft);
+            object-fit: cover;
+        }
+        > :first-child { margin-left: 0; }
+        .o_fpp_more { display: grid; place-items: center; color: var(--fpp-cocoa); font-size: 11.5px; font-weight: 800; }
+    }
+    .o_fpp_dark .o_fpp_faces { img, .o_fpp_more { width: 40px; height: 40px; border-color: var(--fpp-night); } }
+
+    // ---------------------------------------------------------------- ranked bars
+    .o_fpp_rank, .o_fpp_check {
+        width: calc(100% + 16px);
+        margin: 0 -8px;
+        padding: 9px 8px;
+        border: 0;
+        border-radius: 12px;
+        background: none;
+        text-align: left;
+        &:hover { background: var(--fpp-bg); }
+        b { flex: none; font-weight: 800; }
+    }
+    .o_fpp_rank { display: block; }
+    .o_fpp_rank_head { display: flex; justify-content: space-between; gap: 12px; }
+    .o_fpp_rank_name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .o_fpp_progress {
+        display: block;
+        height: 8px;
+        margin-top: 6px;
+        border-radius: 4px;
+        background: var(--fpp-soft);
+        i { display: block; height: 100%; border-radius: 4px; background: var(--fpp-mark); }
+    }
+
+    // ---------------------------------------------------------------- attention list
+    .o_fpp_check {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-weight: 600;
+        b { font-size: 18px; }
+    }
+    .o_fpp_check_icon {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: #FBE0E0;
+        color: #B42318;
+        font-size: 20px;
+    }
+    .o_fpp_check_main { flex: 1; min-width: 0; }
+    .o_fpp_start {
+        padding: 46px 20px;
+        text-align: center;
+        > svg { margin: 0 auto 12px; color: var(--fpp-tang); font-size: 46px; }
+        h3 { font-size: 20px; }
+        p { margin: 6px 0 18px; }
+    }
+    .o_fpp_primary {
+        padding: 11px 26px;
+        border: 0;
+        border-radius: 30px;
+        background: var(--fpp-tang);
+        color: var(--fpp-ink);
+        font-weight: 800;
+        &:hover { background: var(--fpp-tang-l); }
+    }
+    .o_fpp_clear svg { margin: 0 auto 8px; color: var(--fpp-good); font-size: 40px; }
+
+    // ---------------------------------------------------------------- table
+    .o_fpp_table_wrap { overflow: auto; border: 1px solid var(--fpp-line); border-radius: 16px; }
+    .o_fpp_table {
+        width: 100%;
+        border-collapse: collapse;
+        th {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--fpp-line);
+            background: var(--fpp-th);
+            color: var(--fpp-mut);
+            font-size: 12.5px;
+            font-weight: 700;
+            text-align: left;
+            white-space: nowrap;
+            &.o_fpp_num { text-align: right; }
+        }
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--fpp-line);
+            font-weight: 500;
+            white-space: nowrap;
+            vertical-align: middle;
+            &:first-child { font-weight: 700; }
+            .o_fpp_progress { width: 130px; height: 6px; }
+            &.o_fpp_num { text-align: right; font-variant-numeric: tabular-nums; }
+        }
+        .o_fpp_cell_wide { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+        tbody tr { cursor: pointer; &:hover { background: var(--fpp-card2); } &:last-child td { border-bottom: 0; } }
+    }
+
+    @media (max-width: 1400px) {
+        .o_fpp_grid_3 {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+            > :nth-child(3) { grid-column: 1 / -1; }
+            > .o_fpp_tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        }
+    }
+    @media (max-width: 1000px) {
+        .o_fpp_grid, .o_fpp_grid_3 { grid-template-columns: minmax(0, 1fr); > .o_fpp_tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .o_fpp_hero { flex-direction: column; align-items: flex-start; }
+        .o_fpp_quick { justify-content: flex-start; }
+    }
+    @media (max-width: 640px) {
+        .o_fpp_page { padding: 12px; }
+        .o_fpp_hero h1 { font-size: 25px; }
+        .o_fpp_range { margin-left: 0; }
+        .o_fpp_donut_row { flex-direction: column; }
+        .o_fpp_legend { width: 100%; }
+        .o_fpp_figure { font-size: 23px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+    }
+}
+
+// fp_base makes every action transparent to show its wallpaper: this screen keeps the plain theme colour
+.o_web_client .o_action_manager .o_action.o_fpp { background-color: #F8F3EF; }

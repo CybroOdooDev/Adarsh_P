@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fp_quality_spec_list" model="ir.ui.view">
+        <field name="name">fp.quality.spec.list</field>
+        <field name="model">fp.quality.spec</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'obsolete'" decoration-success="state == 'approved'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="spec_type"/>
+                <field name="product_id"/>
+                <field name="version"/>
+                <field name="shelf_life_days" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_spec_form" model="ir.ui.view">
+        <field name="name">fp.quality.spec.form</field>
+        <field name="model">fp.quality.spec</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            invisible="state != 'draft'" groups="fp_base.group_fp_qa_manager"/>
+                    <button name="action_new_version" string="New Version" type="object"
+                            invisible="state == 'draft'"/>
+                    <button name="action_create_template" string="Create QC Template" type="object"
+                            invisible="state != 'approved'"/>
+                    <button name="action_apply_shelf_life" string="Apply Shelf Life to Product" type="object"
+                            invisible="state != 'approved' or not shelf_life_days"
+                            groups="fp_base.group_fp_qa_manager"/>
+                    <button name="action_obsolete" string="Make Obsolete" type="object"
+                            invisible="state != 'approved'" groups="fp_base.group_fp_qa_manager"/>
+                    <button name="action_reset_draft" string="Back to Draft" type="object"
+                            invisible="state != 'obsolete'" groups="fp_base.group_fp_qa_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Obsolete" bg_color="text-bg-secondary"
+                            invisible="state != 'obsolete'"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_templates" type="object" class="oe_stat_button"
+                                icon="fa-check-square-o" invisible="template_count == 0">
+                            <field name="template_count" widget="statinfo" string="QC Templates"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <div class="text-muted" invisible="not version">Version <field name="version" class="oe_inline"/></div>
+                        <h1><field name="name"/></h1>
+                        <h2><field name="title" placeholder="Specification title"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="spec_type" readonly="state != 'draft'"/>
+                            <field name="product_id" readonly="state != 'draft'"/>
+                            <field name="previous_spec_id" invisible="not previous_spec_id"/>
+                        </group>
+                        <group>
+                            <field name="approved_by_id" invisible="state == 'draft'"/>
+                            <field name="approved_date" invisible="state == 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Parameters" name="parameters">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="parameter_id" optional="show"/>
+                                    <field name="name"/>
+                                    <field name="test_type"/>
+                                    <field name="method" optional="show"/>
+                                    <field name="unit"/>
+                                    <field name="has_min" string="Has Min" optional="hide"/>
+                                    <field name="min_value" invisible="test_type != 'numeric'" readonly="not has_min"/>
+                                    <field name="has_max" string="Has Max" optional="hide"/>
+                                    <field name="max_value" invisible="test_type != 'numeric'" readonly="not has_max"/>
+                                    <field name="defect_class"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Shelf Life" name="shelf_life">
+                            <group>
+                                <group>
+                                    <field name="shelf_life_days"/>
+                                    <field name="storage_conditions"/>
+                                    <field name="storage_class_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_spec_search" model="ir.ui.view">
+        <field name="name">fp.quality.spec.search</field>
+        <field name="model">fp.quality.spec</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="product_id"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="obsolete" string="Obsolete" domain="[('state', '=', 'obsolete')]"/>
+                <group>
+                    <filter name="group_type" string="Type" context="{'group_by': 'spec_type'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fp_quality_spec" model="ir.actions.act_window">
+        <field name="name">Specifications</field>
+        <field name="res_model">fp.quality.spec</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_approved': 1}</field>
+    </record>
+</odoo>

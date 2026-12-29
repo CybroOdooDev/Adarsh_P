@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_fp_safety" model="ir.ui.view">
+        <field name="name">res.config.settings.form.fp.safety</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="fp_base.res_config_settings_view_form_fp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='fp_regulation_container']" position="after">
+                <block title="Food safety" name="fp_safety_container">
+                    <setting string="HACCP plans" help="Hazard library, critical control points and HACCP plans.">
+                        <field name="group_fp_safety_haccp"/>
+                    </setting>
+                    <setting string="Sanitation and line readiness" help="Cleaning plans and records. A production stage cannot start on a line that is not ready.">
+                        <field name="group_fp_safety_sanitation"/>
+                    </setting>
+                    <setting string="Prerequisite registers" help="Pest control, water tests and foreign-body records. A finding opens an NCR with a CAPA.">
+                        <field name="group_fp_safety_prp"/>
+                    </setting>
+                    <setting string="Food-grade maintenance sign-off" help="Hygiene sign-off after maintenance on food-contact equipment. Until it is verified, the equipment cannot be used for a CCP reading.">
+                        <field name="group_fp_safety_hygiene"/>
+                    </setting>
+                    <setting string="Line detection equipment verification" help="Challenge tests and verification for metal detectors, X-ray systems, and line detectors.">
+                        <field name="group_fp_safety_detector"/>
+                    </setting>
+                    <setting string="Heat-treatment records" help="Time-temperature profiles, validation, and approval for thermal processes.">
+                        <field name="group_fp_safety_heat_treatment"/>
+                    </setting>
+                    <setting string="Visitor and contractor management" help="Site entry/exit, hygiene declarations, safety induction, and contractor work authorization.">
+                        <field name="group_fp_safety_visitor"/>
+                    </setting>
+                    <setting string="Product claims" help="Claims on the marks of a product (Organic, Vegan...). Each claim needs its supporting document (CoA, certificate, licence...) as PDF or Word. QA approves them; an expired document suspends the claim.">
+                        <field name="group_fp_safety_claims"/>
+                    </setting>
+                    <setting string="Business type" invisible="not group_fp_safety_claims"
+                             help="Proposes the source of a new claim: Manufacturing for a manufacturer, Supply for a distributor.">
+                        <field name="fp_business_type" widget="radio" options="{'horizontal': True}"/>
+                    </setting>
+                    <setting string="Environmental monitoring" help="Sampling points by zone and microbial results against alert and action limits. A failure opens an NCR with a CAPA and a re-test.">
+                        <field name="group_fp_safety_em"/>
+                    </setting>
+                    <setting string="Food safety incidents"
+                             help="Report, contain, investigate and close incidents: lot holds, trace to customers, withdrawal or recall. A new incident pops up a warning with a beep for every user.">
+                        <field name="group_fp_safety_incident"/>
+                    </setting>
+                    <setting string="Pre-work checklists and inspections"
+                             help="Workers complete a hygiene checklist before every shift. Workers not cleared or missing are flagged to their supervisor; inspectors verify on the floor and take action.">
+                        <field name="group_fp_safety_prework"/>
+                        <div class="content-group mt-2" invisible="not group_fp_safety_prework">
+                            <div class="row">
+                                <label for="fp_prework_grace_minutes" class="col-lg-6 o_light_label"/>
+                                <field name="fp_prework_grace_minutes"/>
+                            </div>
+                            <div class="row">
+                                <label for="fp_prework_warning_days" class="col-lg-6 o_light_label"/>
+                                <field name="fp_prework_warning_days"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

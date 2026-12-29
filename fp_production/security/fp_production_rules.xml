@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_process_stage_company_rule" model="ir.rule">
+        <field name="name">fp.process.stage multi-company</field>
+        <field name="model_id" ref="model_fp_process_stage"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_process_reading_company_rule" model="ir.rule">
+        <field name="name">fp.process.reading multi-company</field>
+        <field name="model_id" ref="model_fp_process_reading"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_production_waste_company_rule" model="ir.rule">
+        <field name="name">fp.production.waste multi-company</field>
+        <field name="model_id" ref="model_fp_production_waste"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_weigh_line_company_rule" model="ir.rule">
+        <field name="name">fp.weigh.line multi-company</field>
+        <field name="model_id" ref="model_fp_weigh_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_disassembly_company_rule" model="ir.rule">
+        <field name="name">fp.disassembly multi-company</field>
+        <field name="model_id" ref="model_fp_disassembly"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_packing_order_company_rule" model="ir.rule">
+        <field name="name">fp.packing.order multi-company</field>
+        <field name="model_id" ref="model_fp_packing_order"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_rework_order_company_rule" model="ir.rule">
+        <field name="name">fp.rework.order multi-company</field>
+        <field name="model_id" ref="model_fp_rework_order"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
+

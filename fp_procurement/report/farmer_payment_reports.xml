@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_farmer_payment_advice" model="ir.actions.report">
+        <field name="name">Payment Advices</field>
+        <field name="model">fp.farmer.payment.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_procurement.report_farmer_payment_advice</field>
+        <field name="print_report_name">'Payment Advices - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_fp_farmer_payment_run"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_farmer_cash_sheet" model="ir.actions.report">
+        <field name="name">Cash Payment Sheet</field>
+        <field name="model">fp.farmer.payment.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_procurement.report_farmer_cash_sheet</field>
+        <field name="print_report_name">'Cash Payment Sheet - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_fp_farmer_payment_run"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- One advice per farmer paid in the run: what is paid, how, and what it settles -->
+    <template id="report_farmer_payment_advice">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-foreach="o.line_ids.filtered(lambda l: not l.on_hold)" t-as="line">
+                    <t t-call="web.external_layout">
+                        <t t-set="settlement_line" t-value="line.settlement_id.line_ids.filtered(lambda s: s.bill_id == line.bill_id)[:1]"/>
+                        <div class="page">
+                            <h2>Payment Advice</h2>
+                            <div class="row mt-3 mb-3">
+                                <div class="col-6">
+                                    <strong>Farmer:</strong> <span t-field="line.farmer_id.name"/>
+                                    (<span t-field="line.farmer_code"/>)<br/>
+                                    <strong>Centre:</strong> <span t-field="line.centre_id.display_name"/><br/>
+                                    <strong>Paid by:</strong> <span t-field="line.payment_mode"/>
+                                    <t t-if="line.payment_mode == 'bank'">
+                                        to <span t-field="line.bank_account_id.acc_number"/>
+                                        <t t-if="line.bank_account_id.bank_name">(<span t-field="line.bank_account_id.bank_name"/>)</t>
+                                    </t>
+                                    <t t-if="line.payment_mode == 'mobile'">to <span t-field="line.mobile_wallet"/></t>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Payment run:</strong> <span t-field="o.name"/><br/>
+                                    <strong>Payment date:</strong> <span t-field="o.payment_date"/><br/>
+                                    <strong>Payment:</strong> <span t-field="line.payment_id.name"/>
+                                </div>
+                            </div>
+                            <table class="table table-sm table-bordered">
+                                <thead><tr><th>Bill</th><th>Settlement</th><th>Period</th><th class="text-end">Bill Total</th><th class="text-end">Paid Now</th></tr></thead>
+                                <tbody>
+                                    <tr>
+                                        <td><span t-field="line.bill_id.name"/></td>
+                                        <td><span t-field="line.settlement_id.name"/></td>
+                                        <td>
+                                            <t t-if="line.settlement_id"><span t-field="line.settlement_id.date_from"/> to <span t-field="line.settlement_id.date_to"/></t>
+                                        </td>
+                                        <td class="text-end"><span t-field="line.bill_total"/></td>
+                                        <td class="text-end"><span t-field="line.amount"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table t-if="settlement_line" class="table table-sm table-bordered w-50 ms-auto">
+                                <tr><td>Quantity delivered</td><td class="text-end"><span t-field="settlement_line.quantity"/></td></tr>
+                                <tr><td>Gross amount</td><td class="text-end"><span t-field="settlement_line.gross_amount"/></td></tr>
+                                <tr t-foreach="settlement_line.deduction_line_ids" t-as="d">
+                                    <td>Less: <span t-field="d.type_id.name"/> (<span t-field="d.deduction_id.name"/>)</td>
+                                    <td class="text-end">-<span t-field="d.amount"/></td>
+                                </tr>
+                                <tr><td>Net payable</td><td class="text-end"><span t-field="settlement_line.net_amount"/></td></tr>
+                                <tr class="fw-bold"><td>Paid in this run</td><td class="text-end"><span t-field="line.amount"/></td></tr>
+                                <tr><td>Still due after this payment</td><td class="text-end"><span t-field="line.amount_residual"/></td></tr>
+                            </table>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Cash handed out at the centres: one page per centre, signed by each farmer -->
+    <template id="report_farmer_cash_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-set="cash_lines" t-value="o.line_ids.filtered(lambda l: not l.on_hold and l.payment_mode == 'cash')"/>
+                <t t-foreach="cash_lines.centre_id or [False]" t-as="centre">
+                    <t t-set="centre_lines" t-value="cash_lines.filtered(lambda l: l.centre_id == centre) if centre else cash_lines"/>
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <h2>Cash Payment Sheet <span t-field="o.name"/></h2>
+                            <div class="row mt-3 mb-3">
+                                <div class="col-6">
+                                    <strong>Centre:</strong> <span t-if="centre" t-out="centre.display_name"/><br/>
+                                    <strong>Payment date:</strong> <span t-field="o.payment_date"/>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Approved by:</strong> <span t-field="o.approved_by_id.name"/><br/>
+                                    <strong>Cash journal:</strong> <span t-field="o.cash_journal_id.name"/>
+                                </div>
+                            </div>
+                            <p t-if="not centre_lines">No cash payments in this run.</p>
+                            <table t-if="centre_lines" class="table table-sm table-bordered">
+                                <thead><tr><th>#</th><th>Code</th><th>Farmer</th><th>Bill</th><th class="text-end">Amount</th><th style="width: 30%">Signature / Thumb</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="centre_lines" t-as="line" style="height: 2.5em">
+                                        <td><t t-out="line_index + 1"/></td>
+                                        <td><span t-field="line.farmer_code"/></td>
+                                        <td><span t-field="line.farmer_id.name"/></td>
+                                        <td><span t-field="line.bill_id.name"/></td>
+                                        <td class="text-end"><span t-field="line.amount"/></td>
+                                        <td/>
+                                    </tr>
+                                    <tr class="fw-bold">
+                                        <td colspan="4">Total cash</td>
+                                        <td class="text-end"><span t-out="sum(centre_lines.mapped('amount'))" t-options="{'widget': 'monetary', 'display_currency': o.currency_id}"/></td>
+                                        <td/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="row mt-5">
+                                <div class="col-4">Cash issued by: ____________________</div>
+                                <div class="col-4">Centre in-charge: ____________________</div>
+                                <div class="col-4">Verified by: ____________________</div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_regulatory_profile_view_list" model="ir.ui.view">
+        <field name="name">fp.regulatory.profile.list</field>
+        <field name="model">fp.regulatory.profile</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="allergen_set_id"/>
+                <field name="retention_months"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_regulatory_profile_view_form" model="ir.ui.view">
+        <field name="name">fp.regulatory.profile.form</field>
+        <field name="model">fp.regulatory.profile</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="allergen_set_id"/>
+                            <field name="retention_months"/>
+                            <field name="label_rule_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="label_rules"/>
+                        <field name="mandatory_records"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_regulatory_profile_action" model="ir.actions.act_window">
+        <field name="name">Regulatory profiles</field>
+        <field name="res_model">fp.regulatory.profile</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

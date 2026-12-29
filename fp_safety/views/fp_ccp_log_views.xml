@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_ccp_log_view_list" model="ir.ui.view">
+        <field name="name">fp.ccp.log.list</field>
+        <field name="model">fp.ccp.log</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="result == 'fail'" create="1">
+                <field name="name"/>
+                <field name="reading_date"/>
+                <field name="plan_ccp_id"/>
+                <field name="plan_id" optional="hide"/>
+                <field name="value_display"/>
+                <field name="limit_unit_label" string="Unit"/>
+                <field name="limit_text"/>
+                <field name="lot_id" optional="show"/>
+                <field name="hold_reason_note" optional="hide"/>
+                <field name="operator_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="plant_id" optional="hide"/>
+                <field name="result" widget="badge" decoration-success="result == 'pass'" decoration-danger="result == 'fail'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_ccp_log_view_form" model="ir.ui.view">
+        <field name="name">fp.ccp.log.form</field>
+        <field name="model">fp.ccp.log</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="result" widget="statusbar" invisible="not id"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not line_warning">
+                        <strong>Line not ready.</strong> <field name="line_warning" class="oe_inline" style="white-space: pre-line;"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="result != 'fail'">
+                        <strong>Deviation:</strong> <field name="deviation_reason" class="oe_inline"/>
+                        <span invisible="not hold_id"> The lot is on hold and a non-conformance was opened.</span>
+                        <span invisible="hold_id"> Saving will hold the lot and open a non-conformance.</span>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="plan_ccp_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="plan_id"/>
+                            <field name="step_id"/>
+                            <field name="quantity_kind" invisible="1"/>
+                            <field name="parameter_id" invisible="1"/>
+                            <field name="limit_type" invisible="1"/>
+                            <field name="min_limit" invisible="1"/>
+                            <field name="max_limit" invisible="1"/>
+                            <field name="value" invisible="1"/>
+                            <label for="value_display"/>
+                            <div class="o_row">
+                                <field name="value_display" readonly="id"/>
+                                <field name="limit_unit_label" nolabel="1"/>
+                            </div>
+                            <field name="limit_text"/>
+                        </group>
+                        <group>
+                            <field name="reading_date" readonly="id"/>
+                            <field name="operator_id" readonly="id"/>
+                            <field name="lot_id" readonly="id"/>
+                            <field name="equipment_id" readonly="id" groups="fp_base.group_fp_equipment"/>
+                            <field name="product_tmpl_id"/>
+                            <field name="plant_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Deviation" invisible="not hold_id">
+                        <field name="hold_id"/>
+                        <field name="ncr_id"/>
+                        <field name="hold_reason_id"/>
+                        <field name="hold_reason_note"/>
+                    </group>
+                    <field name="note" placeholder="Note"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_ccp_log_view_search" model="ir.ui.view">
+        <field name="name">fp.ccp.log.search</field>
+        <field name="model">fp.ccp.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="plan_ccp_id"/>
+                <field name="plan_id"/>
+                <field name="lot_id"/>
+                <field name="operator_id"/>
+                <filter name="deviation" string="Deviations" domain="[('result', '=', 'fail')]"/>
+                <filter name="within" string="Within limit" domain="[('result', '=', 'pass')]"/>
+                <filter name="today" string="Today"
+                        domain="[('reading_date', '&gt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_ccp" string="CCP" context="{'group_by': 'ccp_id'}"/>
+                    <filter name="group_plan" string="HACCP plan" context="{'group_by': 'plan_id'}"/>
+                    <filter name="group_result" string="Result" context="{'group_by': 'result'}"/>
+                    <filter name="group_day" string="Day" context="{'group_by': 'reading_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_ccp_log_action" model="ir.actions.act_window">
+        <field name="name">CCP Monitoring</field>
+        <field name="res_model">fp.ccp.log</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Enter the first CCP reading</p>
+            <p>Only CCPs of an active HACCP plan can be monitored. A reading outside the critical limit holds the lot and opens a non-conformance.</p>
+        </field>
+    </record>
+
+    <record id="fp_ccp_log_view_pivot" model="ir.ui.view">
+        <field name="name">fp.ccp.log.pivot</field>
+        <field name="model">fp.ccp.log</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="ccp_id" type="row"/>
+                <field name="result" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="fp_ccp_log_view_graph" model="ir.ui.view">
+        <field name="name">fp.ccp.log.graph</field>
+        <field name="model">fp.ccp.log</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="ccp_id"/>
+                <field name="result"/>
+            </graph>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sign-in, sign-up, password reset and other pages on the login layout ("refined split"):
+         the brand panel on the left (app logo, the batch flow from gate to dispatch), the form on the right. -->
+    <!-- priority 30: applied after the website layout (20), so the sign-in page
+         stays full screen, without the website header and footer, in both cases. -->
+    <template id="fp_login_layout" inherit_id="web.login_layout" name="Food Processing Login Layout" priority="30">
+        <xpath expr="t[@t-call]" position="replace">
+          <t t-call="web.frontend_layout"
+              html_data="{'style': 'height: 100%;'}"
+              body_classname.f="o_fp_login_body"
+              no_header="True"
+              no_footer="True"
+              head="head">
+            <div class="o_fp_login">
+                <section class="o_fp_login_brand">
+                    <div class="o_fp_login_logo">
+                        <!-- the Food Processing app's own icon -->
+                        <img src="/fp_base/static/description/icon.png" alt="" width="40" height="40"/>
+                        <span>Food Processing ERP</span>
+                    </div>
+                    <div class="o_fp_login_pitch">
+                        <p class="o_fp_login_headline">Every batch, traced from gate to dispatch.</p>
+                        <p class="o_fp_login_lead">Procurement, quality, recipes, production and packing in one connected system.</p>
+                    </div>
+                    <div class="o_fp_login_flow">
+                        <ol>
+                            <t t-foreach="[
+                                ('Gate entry', 'M4 21V4M4 8l16-3M4 21h16'),
+                                ('Procurement', 'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01'),
+                                ('Quality', 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8.5 12l2.5 2.5 4.5-5'),
+                                ('Recipe', 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3'),
+                                ('Production', 'M3 21V10l6 4v-4l6 4V4h4l2 17z'),
+                                ('Packing', 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10'),
+                                ('Dispatch', 'M2 6h12v11H2zM14 10h4l4 4v3h-8M7 17v2M18 17v2'),
+                            ]" t-as="fp_stage">
+                                <li>
+                                    <span class="o_fp_login_flow_icon">
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                             stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <path t-att-d="fp_stage[1]"/>
+                                        </svg>
+                                    </span>
+                                    <span class="o_fp_login_flow_label" t-out="fp_stage[0]"/>
+                                </li>
+                            </t>
+                        </ol>
+                    </div>
+                </section>
+                <main class="o_fp_login_main">
+                    <div class="o_fp_login_center">
+                        <div t-attf-class="o_fp_login_card {{login_card_classes}} o_database_list">
+                            <t t-out="0"/>
+                            <div class="o_fp_login_links" t-if="not disable_footer and not disable_database_manager">
+                                <a href="/web/database/manager">Manage databases</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="o_fp_login_powered" t-if="not disable_footer">
+                        <a href="https://www.odoo.com?utm_source=db&amp;utm_medium=auth" target="_blank">Powered by Odoo</a>
+                    </div>
+                </main>
+            </div>
+          </t>
+        </xpath>
+    </template>
+
+    <!-- Sign-in page: title and welcome line above the form. -->
+    <template id="fp_login" inherit_id="web.login" name="Food Processing Login" priority="40">
+        <xpath expr="//div[@id='oe_structure_login_top']" position="after">
+            <div class="o_fp_login_title">
+                <h2>Sign in</h2>
+                <p>Welcome back. Enter your account details.</p>
+            </div>
+        </xpath>
+        <xpath expr="//input[@name='login']" position="attributes">
+            <attribute name="placeholder">you@company.com</attribute>
+        </xpath>
+    </template>
+</odoo>

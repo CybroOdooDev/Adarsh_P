@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_fp_shrinkage" model="ir.actions.report">
+        <field name="name">Shrinkage Note</field>
+        <field name="model">fp.shrinkage</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_procurement.report_fp_shrinkage</field>
+        <field name="print_report_name">'Shrinkage - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_fp_shrinkage"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_fp_shrinkage">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="rec">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Shrinkage Note <span t-field="rec.name"/></h2>
+                        <table class="table table-sm mt-3">
+                            <tr><th style="width: 30%">Date</th><td><span t-field="rec.date"/></td></tr>
+                            <tr><th>Where</th><td><span t-field="rec.place"/>:
+                                <t t-if="rec.place == 'centre'"><span t-field="rec.centre_id"/></t>
+                                <t t-else=""><span t-field="rec.warehouse_id"/></t>
+                                (<span t-field="rec.location_id"/>)</td></tr>
+                            <tr><th>Product</th><td><span t-field="rec.product_id"/></td></tr>
+                            <tr t-if="rec.lot_id"><th>Lot</th><td><span t-field="rec.lot_id"/></td></tr>
+                            <tr><th>Quantity lost</th><td><strong><span t-field="rec.quantity"/> <span t-field="rec.uom_id"/></strong>
+                                <t t-if="rec.qty_before"> of <span t-field="rec.qty_before"/> on hand (<span t-field="rec.shrinkage_pct"/> %)</t></td></tr>
+                            <tr><th>Value lost</th><td><span t-field="rec.value"/></td></tr>
+                            <tr><th>Cause</th><td><span t-field="rec.cause"/></td></tr>
+                            <tr><th>Reason</th><td><span t-field="rec.reason_id"/></td></tr>
+                            <tr t-if="rec.description"><th>What happened</th><td><span t-field="rec.description"/></td></tr>
+                            <tr><th>Reported by</th><td><span t-field="rec.reported_by_id"/></td></tr>
+                            <tr t-if="rec.approved_by_id"><th>Approved by</th><td><span t-field="rec.approved_by_id"/></td></tr>
+                        </table>
+                        <div class="row mt-5">
+                            <div class="col-4">Reported by: ________________</div>
+                            <div class="col-4">Store in-charge: ________________</div>
+                            <div class="col-4">Approved by: ________________</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

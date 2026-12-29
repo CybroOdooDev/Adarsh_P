@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_production_area_view_list" model="ir.ui.view">
+        <field name="name">fp.production.area.list</field>
+        <field name="model">fp.production.area</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="plant_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_production_area_view_form" model="ir.ui.view">
+        <field name="name">fp.production.area.form</field>
+        <field name="model">fp.production.area</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <h1><field name="code"/></h1>
+                    </div>
+                    <group>
+                        <field name="name" placeholder="e.g. Mixing"/>
+                        <field name="plant_id"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                    <field name="note" placeholder="Notes about this area"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="fp_production_area_view_search" model="ir.ui.view">
+        <field name="name">fp.production.area.search</field>
+        <field name="model">fp.production.area</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="plant_id"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_production_area_action" model="ir.actions.act_window">
+        <field name="name">Production Areas</field>
+        <field name="res_model">fp.production.area</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_plant': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add a production area</p>
+            <p>Production areas belong to a plant, for example Mixing, Cooling or Filling. HACCP plans, sanitation plans and records pick them from here.</p>
+        </field>
+    </record>
+</odoo>

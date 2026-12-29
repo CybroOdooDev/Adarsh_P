@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Alerts of this module. The calibration and certificate events come from fp_base; this module
+         adds who receives them and the events of its own. -->
+    <record id="alert_calibration_expiry_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="fp_base.alert_calibration_expiry"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_certificate_expiry_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="fp_base.alert_certificate_expiry"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+
+    <record id="alert_calibration_failed_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="fp_base.alert_calibration_failed"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+
+    <record id="alert_sanitation_failed" model="fp.alert.event">
+        <field name="name">Cleaning failed</field>
+        <field name="code">sanitation_failed</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_sanitation_failed_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_sanitation_failed"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_sanitation_failed_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_sanitation_failed"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_prp_pest_activity" model="fp.alert.event">
+        <field name="name">High pest activity</field>
+        <field name="code">prp_pest_activity</field>
+        <field name="critical">False</field>
+    </record>
+    <record id="alert_prp_pest_activity_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_prp_pest_activity"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_prp_pest_activity_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_prp_pest_activity"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_prp_water_out_of_limit" model="fp.alert.event">
+        <field name="name">Water test out of limit</field>
+        <field name="code">prp_water_out_of_limit</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_prp_water_out_of_limit_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_prp_water_out_of_limit"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_prp_water_out_of_limit_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_prp_water_out_of_limit"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_prp_foreign_body" model="fp.alert.event">
+        <field name="name">Foreign body found</field>
+        <field name="code">prp_foreign_body</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_prp_foreign_body_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_prp_foreign_body"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_prp_foreign_body_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_prp_foreign_body"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_em_action" model="fp.alert.event">
+        <field name="name">Environmental monitoring action limit exceeded</field>
+        <field name="code">em_action</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_em_action_group_fp_qa_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_em_action"/>
+        <field name="group_id" ref="fp_base.group_fp_qa_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_em_action_group_fp_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_em_action"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_em_overdue" model="fp.alert.event">
+        <field name="name">Environmental monitoring sample overdue</field>
+        <field name="code">em_overdue</field>
+    </record>
+    <record id="alert_em_overdue_group_fp_qa_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_em_overdue"/>
+        <field name="group_id" ref="fp_base.group_fp_qa_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_em_overdue_group_fp_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_em_overdue"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_prp_water_due" model="fp.alert.event">
+        <field name="name">Water sample due</field>
+        <field name="code">prp_water_due</field>
+    </record>
+    <record id="alert_prp_water_due_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_prp_water_due"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_prp_water_overdue" model="fp.alert.event">
+        <field name="name">Water sample overdue</field>
+        <field name="code">prp_water_overdue</field>
+    </record>
+    <record id="alert_prp_water_overdue_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_prp_water_overdue"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="hold_reason_water_out_of_limit" model="fp.hold.reason">
+        <field name="name">Water test out of limit</field>
+        <field name="code">water_out_of_limit</field>
+        <field name="creates_ncr">True</field>
+        <field name="creates_capa">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="hold_reason_em_excursion" model="fp.hold.reason">
+        <field name="name">Environmental monitoring over limit</field>
+        <field name="code">em_over_limit</field>
+        <field name="creates_ncr">True</field>
+        <field name="creates_capa">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="hold_reason_foreign_body" model="fp.hold.reason">
+        <field name="name">Foreign body found</field>
+        <field name="code">foreign_body</field>
+        <field name="creates_ncr">True</field>
+        <field name="creates_capa">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="alert_prp_rm_treatment_failed" model="fp.alert.event">
+        <field name="name">Raw material treatment out of limit</field>
+        <field name="code">prp_rm_treatment_failed</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_prp_rm_treatment_failed_group_fp_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_prp_rm_treatment_failed"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_prp_rm_treatment_failed_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_prp_rm_treatment_failed"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="hold_reason_rm_treatment_failed" model="fp.hold.reason">
+        <field name="name">Raw material treatment out of limit</field>
+        <field name="code">rm_treatment_failed</field>
+        <field name="creates_ncr">True</field>
+        <field name="creates_capa">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+
+    <!-- Line Detection Equipment Verification Alerts -->
+    <record id="alert_detector_verification_failed" model="fp.alert.event">
+        <field name="name">Line detector verification failed</field>
+        <field name="code">detector_verification_failed</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_detector_verification_failed_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_detector_verification_failed"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_detector_verification_failed_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_detector_verification_failed"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_detector_verification_overdue" model="fp.alert.event">
+        <field name="name">Line detector verification overdue</field>
+        <field name="code">detector_verification_overdue</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_detector_verification_overdue_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_detector_verification_overdue"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_detector_verification_overdue_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_detector_verification_overdue"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+
+    <!-- Heat-Treatment Records Alerts -->
+    <record id="alert_heat_treatment_failed" model="fp.alert.event">
+        <field name="name">Heat-treatment process failed</field>
+        <field name="code">heat_treatment_failed</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_heat_treatment_failed_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_heat_treatment_failed"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_heat_treatment_failed_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_heat_treatment_failed"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+</odoo>

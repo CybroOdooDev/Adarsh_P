@@ -1,0 +1,208 @@
+// Filled fields: in a form, a field that can be edited is a soft box, so it is
+// seen without hovering it. Read-only values stay plain text. Titles, the status
+// bar and the lines of a table keep the flat look of web.
+
+$fp-field-bg: #F8EDE1;
+$fp-field-bg-hover: #F3E4D5;
+$fp-field-radius: 9px;
+$fp-field-py: 5px;
+$fp-field-px: 11px;
+$fp-field-label-pt: $fp-field-py + 1px;
+
+@mixin fp-field-focus {
+    border-color: $fp-tangerine;
+    background-color: #FFF;
+    box-shadow: 0 0 0 3px rgba($fp-tangerine, .18);
+}
+
+.o_form_view .o_form_renderer {
+    .o_input:not(.o_input *, .o_list_renderer *, .o_kanban_renderer *, .oe_title *, .o_form_statusbar *, h1 *, h2 *, h3 *) {
+        max-width: 100%;
+        padding: $fp-field-py $fp-field-px;
+        border: 1px solid transparent;
+        border-radius: $fp-field-radius;
+        background-color: $fp-field-bg;
+        transition: background-color .15s, border-color .15s, box-shadow .15s;
+
+        &::placeholder {
+            color: $o-gray-600;
+            opacity: .85;
+        }
+        &:hover {
+            border-color: $o-gray-300;
+            background-color: $fp-field-bg-hover;
+        }
+        &:focus, &:focus-within {
+            @include fp-field-focus;
+        }
+    }
+
+    // a wrong value: red, also while the field is not being edited
+    .o_field_invalid .o_input:not(.o_input *, .o_list_renderer *, .o_kanban_renderer *, .oe_title *, .o_form_statusbar *, h1 *, h2 *, h3 *):not(:focus):not(:focus-within) {
+        border-color: rgba($o-danger, .55);
+        background-color: mix($o-danger, #FFF, 8%);
+    }
+
+    // web.MonetaryField places a position-absolute span.o_input over the <input>
+    // for the currency symbol; keep it transparent so typed values remain visible.
+    .o_field_monetary span.o_input,
+    .o_field_monetary span.o_input:hover,
+    .o_field_invalid .o_field_monetary span.o_input {
+        background-color: transparent;
+        border-color: transparent;
+        box-shadow: none;
+    }
+
+    // the label on the same line as the text in the box. Some labels are a span,
+    // on which a padding only counts once it is no longer inline.
+    // No :not(:has()) here: Chrome then misses the fields that are mounted later.
+    .o_cell:has(+ .o_cell .o_input) {
+        .o_form_label:not(.form-check-label) {
+            display: inline-block;
+            padding-top: $fp-field-label-pt;
+        }
+        .o_form_label .o_form_label:not(.form-check-label) {
+            padding-top: 0;
+        }
+        .o_form_label.mt-1:not(.form-check-label) {
+            padding-top: $fp-field-label-pt - 4px;
+        }
+    }
+    // label and box in the same cell (TIN), or in a row of the settings or of a dialog
+    .o_form_label:has(+ .o_row > .o_field_widget:not(.o_readonly_modifier)) {
+        padding-top: $fp-field-label-pt !important;
+    }
+    .row > .o_form_label:has(+ * .o_input, + .o_input),
+    .d-flex:not(.align-items-center, .align-items-baseline) > .o_form_label:has(+ * .o_input, + .o_input),
+    .row > .o_td_label:has(+ * .o_input) > .o_form_label {
+        padding-top: $fp-field-label-pt !important;
+    }
+    // next to a button, a table or badges
+    .o_cell.o_wrap_label {
+        &:has(+ .o_cell .o_field_many2many_binary) .o_form_label {
+            padding-top: $fp-field-label-pt;
+        }
+        &:has(+ .o_cell > .o_field_widget > .o_field_x2many_list, + .o_cell > .o_field_widget > .o_field_x2many > .o_list_renderer) .o_form_label {
+            padding-top: 8px;
+        }
+        &:has(+ .o_cell > .o_field_widget > .d-flex > .o_selection_badge) .o_form_label {
+            padding-top: 3px;
+        }
+        // a large amount
+        &:has(+ .o_cell > .o_field_monetary.h3 .o_input) .o_form_label:not(.form-check-label) {
+            padding-top: 2px;
+        }
+        // radio buttons, with a box behind one of them
+        &:has(+ .o_cell .o_field_radio_followed_by_element) .o_form_label:not(.form-check-label) {
+            padding-top: 0;
+        }
+    }
+    .o_radio_item:has(.o_input) > .o_radio_input {
+        margin-top: $fp-field-label-pt + 3px;
+    }
+
+    // words beside a box
+    .o_cell .d-flex:not(.flex-column, [class*="align-items-"]):has(> * .o_input),
+    .o_form_sheet > .d-flex:not(.flex-column, [class*="align-items-"]):has(> .o_field_widget .o_input) {
+        align-items: baseline;
+    }
+    .o_field_percentage > .d-flex {
+        align-items: baseline;
+    }
+    .o_row > div:has(> [name="zip_from"], > [name="zip_to"]) {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+    }
+
+    // short fields: the padding comes on top of their width in characters
+    .o_field_float_time.oe_inline, .o_field_percentage.oe_inline {
+        &, input.o_input {
+            max-width: calc(7ch + #{$fp-field-px * 2 + 2px});
+        }
+    }
+    .o_field_float, .o_field_integer, .o_field_percentage {
+        &[style*="width:"]:has(.o_input) {
+            min-width: 5rem;
+        }
+    }
+    @for $i from 2 through 16 {
+        .o_field_widget.o_input_#{$i}ch input.o_input {
+            width: calc(#{$i * 1ch} + #{$fp-field-px * 2 + 2px}) !important;
+        }
+    }
+
+    // arrow of the dropdowns and dates
+    .o_input_dropdown .o_dropdown_button, .o_datepicker .o_datepicker_button, .o_select_menu .o_select_menu_caret {
+        top: 50%;
+        right: $fp-field-px;
+        transform: translateY(-50%);
+    }
+}
+
+// ---------------------------------------------------------------- field buttons
+// Odoo shows the buttons of a field (call, SMS, email, website, open record,
+// translate, emoji, arrows...) only while the mouse is over it. In a form they
+// are always there; the lines of a table and the cards of a kanban keep the
+// hover, a button on every line would be too much.
+$-fp-not-in-rows: ":not(.o_list_renderer *, .o_kanban_renderer *)";
+
+.o_form_view .o_form_renderer {
+    .o_field_widget.o_field_phone .o_phone_form_link.btn.btn-sm#{$-fp-not-in-rows},
+    .o_field_widget.o_field_email input ~ a.btn.btn-sm#{$-fp-not-in-rows},
+    .o_field_widget.o_field_url input ~ a.btn.btn-sm#{$-fp-not-in-rows} {
+        display: inline-flex !important;
+        align-self: center;
+        flex: 0 0 auto;
+        height: 24px;
+        padding-inline: 9px;
+        border-color: transparent;
+        border-radius: 999px;
+        background-color: $fp-field-bg-hover;
+        color: $fp-cocoa;
+
+        &:hover, &:focus-visible {
+            background-color: $fp-tangerine-light;
+            color: $fp-ink;
+        }
+    }
+
+    .o_field_many2one_selection .o_external_button#{$-fp-not-in-rows},
+    .o_field_many2one_selection .o_dropdown_button#{$-fp-not-in-rows},
+    .o_field_many2many_selection .o_dropdown_button#{$-fp-not-in-rows},
+    .o_datepicker .o_datepicker_button#{$-fp-not-in-rows},
+    .o_field_widget .o_field_input_buttons#{$-fp-not-in-rows},
+    .o_field_widget .btn.o_field_translate#{$-fp-not-in-rows} {
+        visibility: visible;
+    }
+    .o_property_field_value .o_properties_external_button,
+    .o_property_field_value .o_dropdown_button {
+        display: block;
+    }
+    // tags: the arrow is already inside the padding of the box
+    .o_input .o_field_many2many_selection .o_dropdown_button#{$-fp-not-in-rows} {
+        right: 0;
+    }
+    .o_field_many2one_selection .o_external_button#{$-fp-not-in-rows} {
+        color: $fp-cocoa;
+    }
+
+    // the cross that takes a person off a list
+    .o_tag .o_delete.opacity-0#{$-fp-not-in-rows}:not(:hover) {
+        opacity: .65 !important;
+    }
+
+    // the text stops before the arrow or the buttons that lie on the box
+    .o_field_selection:has(.o_input_dropdown .o_input)#{$-fp-not-in-rows} {
+        min-width: 5rem;
+    }
+    .o_input_dropdown:has(.o_dropdown_button) input.o_input#{$-fp-not-in-rows}:not(.o_input *) {
+        padding-right: $fp-field-px + 16px !important;
+    }
+    .o_field_widget:has(> .o_field_input_buttons > *) > .o_input#{$-fp-not-in-rows} {
+        padding-right: 40px;
+    }
+    .o_field_widget:has(> .o_field_input_buttons > * + *) > .o_input#{$-fp-not-in-rows} {
+        padding-right: 72px;
+    }
+}

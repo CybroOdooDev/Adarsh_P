@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_view_form_fp_recipe" model="ir.ui.view">
+        <field name="name">product.template.form.fp.recipe</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_fp_recipes" type="object" class="oe_stat_button"
+                        icon="fa-file-text-o" invisible="not fp_is_food"
+                        groups="fp_recipe.group_fp_recipe">
+                    <field name="fp_recipe_count" widget="statinfo" string="Recipes"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_view_form_fp_food_recipe" model="ir.ui.view">
+        <field name="name">product.template.form.fp.food.recipe</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="fp_base.product_template_view_form_fp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='fp_default_lot_status']" position="after">
+                <field name="fp_active_recipe_version_id" invisible="not fp_is_food"
+                       groups="fp_recipe.group_fp_recipe"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

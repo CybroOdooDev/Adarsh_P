@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fp_collection_shift_sheet_list" model="ir.ui.view">
+        <field name="name">fp.collection.shift.sheet.list</field>
+        <field name="model">fp.collection.shift.sheet</field>
+        <field name="arch" type="xml">
+            <list string="Shift Sheets" decoration-muted="state == 'cancelled'" decoration-danger="over_tolerance">
+                <field name="name"/>
+                <field name="collection_date"/>
+                <field name="shift_id"/>
+                <field name="centre_id"/>
+                <field name="product_id" optional="show"/>
+                <field name="farmer_count"/>
+                <field name="total_qty" sum="Total"/>
+                <field name="rejected_count" optional="show"/>
+                <field name="avg_rate" optional="show"/>
+                <field name="total_amount" sum="Total"/>
+                <field name="measured_qty" optional="hide"/>
+                <field name="variance_pct" optional="show"/>
+                <field name="over_tolerance" column_invisible="True"/>
+                <field name="user_id" optional="hide"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-info="state == 'open'" decoration-success="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_collection_shift_sheet_form" model="ir.ui.view">
+        <field name="name">fp.collection.shift.sheet.form</field>
+        <field name="model">fp.collection.shift.sheet</field>
+        <field name="arch" type="xml">
+            <form string="Shift Sheet">
+                <header>
+                    <button name="action_close" string="Close Shift" type="object" class="btn-primary"
+                            invisible="state != 'open' or not id"
+                            confirm="All draft deliveries are confirmed and the sheet is closed. Continue?"/>
+                    <button name="action_reopen" string="Reopen" type="object" invisible="state != 'closed'"
+                            groups="fp_procurement.group_collection_supervisor"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state != 'open' or not id"
+                            confirm="Draft deliveries of this sheet are cancelled. Continue?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_absent_farmers" type="object" class="oe_stat_button" icon="fa-user-times"
+                                invisible="not id">
+                            <field name="absent_farmer_count" widget="statinfo" string="Not Delivered"/>
+                        </button>
+                        <button name="action_view_collections" type="object" class="oe_stat_button" icon="fa-tint"
+                                invisible="not entry_count">
+                            <field name="entry_count" widget="statinfo" string="Slips"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Over Tolerance" bg_color="text-bg-danger" invisible="not over_tolerance"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="centre_id" readonly="(id and entry_count) or state != 'open'" options="{'no_create': True}"/>
+                            <field name="collection_date" readonly="(id and entry_count) or state != 'open'"/>
+                            <field name="shift_id" readonly="(id and entry_count) or state != 'open'" options="{'no_create': True}"/>
+                            <field name="product_id" readonly="(id and entry_count) or state != 'open'" options="{'no_create': True}"/>
+                            <field name="user_id"/>
+                            <field name="closed_by_id" invisible="not closed_by_id"/>
+                            <field name="closed_date" invisible="not closed_by_id"/>
+                        </group>
+                        <group string="Shift Totals">
+                            <field name="farmer_count"/>
+                            <label for="total_qty"/>
+                            <div class="o_row">
+                                <field name="total_qty"/>
+                                <field name="uom_id"/>
+                            </div>
+                            <field name="rejected_count"/>
+                            <field name="rejected_qty" invisible="not rejected_count"/>
+                            <field name="avg_rate"/>
+                            <field name="total_amount" class="fw-bold"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="id and entry_count"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Deliveries" name="deliveries">
+                            <field name="collection_ids" readonly="state != 'open'"
+                                   context="{'default_centre_id': centre_id, 'default_collection_date': collection_date,
+                                             'default_shift_id': shift_id, 'default_product_id': product_id,
+                                             'default_company_id': company_id}">
+                                <list editable="bottom" decoration-danger="state == 'rejected'"
+                                      decoration-muted="state == 'cancelled'" decoration-success="state == 'confirmed'">
+                                    <field name="farmer_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                                    <field name="farmer_code" optional="show"/>
+                                    <field name="quantity" readonly="state != 'draft'" sum="Total"/>
+                                    <field name="container_count" optional="hide" readonly="state != 'draft'"/>
+                                    <field name="rate" readonly="1"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="state" widget="badge" decoration-info="state == 'draft'"
+                                           decoration-success="state == 'confirmed'" decoration-danger="state == 'rejected'"/>
+                                    <field name="centre_id" column_invisible="True"/>
+                                    <field name="collection_date" column_invisible="True"/>
+                                    <field name="shift_id" column_invisible="True"/>
+                                    <field name="product_id" column_invisible="True"/>
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                            <div class="text-muted small">
+                                One row per delivery. The rate and amount come from the product (its shift price, or its Cost).
+                                Open a slip from the Slips button to print it or
+                                to correct a single delivery.
+                            </div>
+                        </page>
+                        <page string="Bulk Check" name="variance">
+                            <group>
+                                <group>
+                                    <field name="measured_qty" readonly="state != 'open'"/>
+                                    <field name="variance_qty"/>
+                                    <field name="variance_pct"/>
+                                    <field name="variance_tolerance" readonly="state != 'open'"
+                                           groups="fp_procurement.group_collection_supervisor"/>
+                                    <field name="over_tolerance" invisible="1"/>
+                                </group>
+                                <group>
+                                    <field name="variance_reason" readonly="state != 'open'"
+                                           required="over_tolerance and state == 'open'" invisible="not over_tolerance"/>
+                                </group>
+                            </group>
+                            <div class="text-muted small">
+                                Enter the quantity measured in the bulk tank or store at the end of the shift. Above the
+                                tolerance, the shift can only be closed with an explanation, and the centre in-charge gets a to-do.
+                            </div>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fp_collection_shift_sheet_search" model="ir.ui.view">
+        <field name="name">fp.collection.shift.sheet.search</field>
+        <field name="model">fp.collection.shift.sheet</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="centre_id"/>
+                <field name="shift_id"/>
+                <field name="product_id"/>
+                <filter name="open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+                <filter name="over" string="Over Tolerance" domain="[('over_tolerance', '=', True)]"/>
+                <separator/>
+                <filter name="today" string="Today"
+                        domain="[('collection_date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="collection_date" string="Date" date="collection_date"/>
+                <group>
+                    <filter name="group_centre" string="Centre" context="{'group_by': 'centre_id'}"/>
+                    <filter name="group_shift" string="Shift" context="{'group_by': 'shift_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'collection_date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_fp_collection_shift_sheet_pivot" model="ir.ui.view">
+        <field name="name">fp.collection.shift.sheet.pivot</field>
+        <field name="model">fp.collection.shift.sheet</field>
+        <field name="arch" type="xml">
+            <pivot string="Shift Sheets">
+                <field name="collection_date" interval="day" type="row"/>
+                <field name="shift_id" type="col"/>
+                <field name="total_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_fp_collection_shift_sheet" model="ir.actions.act_window">
+        <field name="name">Shift Sheets</field>
+        <field name="res_model">fp.collection.shift.sheet</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="context">{'search_default_today': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Open the shift</p>
+            <p>Pick the centre, shift and product, then enter every farmer's delivery in one grid: quantity and
+                with the rate and amount from the product price. Close the shift to confirm all deliveries.</p>
+        </field>
+    </record>
+</odoo>

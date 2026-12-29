@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Rail: home, then the apps. Their names show while it is hovered. -->
+    <t t-name="fp_base.Sidebar">
+        <aside t-if="!this.ui.isSmall" class="o_fp_sidebar d-print-none" aria-label="Apps"
+            t-on-transitionend="(ev) => this.onTransitionEnd(ev)">
+            <button type="button" class="o_fp_side_btn o_fp_side_home"
+                aria-label="Home Menu" t-on-click="() => this.onHome()">
+                <i class="oi oi-apps"/>
+                <span class="o_fp_side_name">Home Menu</span>
+            </button>
+            <nav class="o_fp_side_apps" aria-label="Apps">
+                <a t-foreach="this.apps" t-as="app" t-key="app.id" class="o_fp_side_app"
+                    t-att-class="app.id === this.state.appId ? 'o_fp_active' : ''"
+                    t-att-href="app.href" t-att-aria-label="app.label" t-att-data-menu-xmlid="app.xmlid"
+                    t-att-aria-current="app.id === this.state.appId ? 'true' : undefined"
+                    t-on-click="(ev) => this.onAppClick(app, ev)">
+                    <img t-if="this.appIcon(app)" class="o_fp_side_app_icon" t-att-src="this.appIcon(app)" alt=""
+                        draggable="false"/>
+                    <span t-else="" class="o_fp_side_app_icon o_fp_side_app_icon_font"
+                        t-attf-style="color: {{app.webIcon.color}}; background-color: {{app.webIcon.backgroundColor}};">
+                        <i t-att-class="app.webIcon.icon"/>
+                    </span>
+                    <span class="o_fp_side_name" t-out="app.label"/>
+                </a>
+            </nav>
+        </aside>
+    </t>
+
+    <!-- The sidebar sits next to the navbar and the page; it goes with the navbar in full screen. -->
+    <t t-inherit="web.WebClient" t-inherit-mode="extension">
+        <xpath expr="//NavBar" position="before">
+            <FpSidebar/>
+        </xpath>
+    </t>
+
+</templates>

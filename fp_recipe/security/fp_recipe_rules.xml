@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="fp_recipe_company_rule" model="ir.rule">
+        <field name="name">Recipe multi-company</field>
+        <field name="model_id" ref="model_fp_recipe"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_recipe_plant_rule" model="ir.rule">
+        <field name="name">Recipe plant</field>
+        <field name="model_id" ref="model_fp_recipe"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_recipe_version_company_rule" model="ir.rule">
+        <field name="name">Recipe version multi-company</field>
+        <field name="model_id" ref="model_fp_recipe_version"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_recipe_version_plant_rule" model="ir.rule">
+        <field name="name">Recipe version plant</field>
+        <field name="model_id" ref="model_fp_recipe_version"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_recipe_line_company_rule" model="ir.rule">
+        <field name="name">Recipe line multi-company</field>
+        <field name="model_id" ref="model_fp_recipe_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_recipe_substitute_company_rule" model="ir.rule">
+        <field name="name">Recipe substitute multi-company</field>
+        <field name="model_id" ref="model_fp_recipe_substitute"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_allergen_changeover_company_rule" model="ir.rule">
+        <field name="name">Allergen changeover multi-company</field>
+        <field name="model_id" ref="model_fp_allergen_changeover"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_shelf_life_study_company_rule" model="ir.rule">
+        <field name="name">Shelf-life study multi-company</field>
+        <field name="model_id" ref="model_fp_shelf_life_study"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_shelf_life_study_plant_rule" model="ir.rule">
+        <field name="name">Shelf-life study plant</field>
+        <field name="model_id" ref="model_fp_shelf_life_study"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_shelf_life_criterion_company_rule" model="ir.rule">
+        <field name="name">Shelf-life criterion multi-company</field>
+        <field name="model_id" ref="model_fp_shelf_life_criterion"/>
+        <field name="domain_force">[('study_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_shelf_life_criterion_plant_rule" model="ir.rule">
+        <field name="name">Shelf-life criterion plant</field>
+        <field name="model_id" ref="model_fp_shelf_life_criterion"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('study_id.plant_id', '=', False), ('study_id.plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_shelf_life_test_day_company_rule" model="ir.rule">
+        <field name="name">Shelf-life test day multi-company</field>
+        <field name="model_id" ref="model_fp_shelf_life_test_day"/>
+        <field name="domain_force">[('study_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_shelf_life_test_day_plant_rule" model="ir.rule">
+        <field name="name">Shelf-life test day plant</field>
+        <field name="model_id" ref="model_fp_shelf_life_test_day"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('study_id.plant_id', '=', False), ('study_id.plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_shelf_life_result_company_rule" model="ir.rule">
+        <field name="name">Shelf-life result multi-company</field>
+        <field name="model_id" ref="model_fp_shelf_life_result"/>
+        <field name="domain_force">[('study_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_shelf_life_result_plant_rule" model="ir.rule">
+        <field name="name">Shelf-life result plant</field>
+        <field name="model_id" ref="model_fp_shelf_life_result"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('study_id.plant_id', '=', False), ('study_id.plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+</odoo>

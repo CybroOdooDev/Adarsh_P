@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_add_shift_wizard_view_form" model="ir.ui.view">
+        <field name="name">fp.add.shift.wizard.form</field>
+        <field name="model">fp.add.shift.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Add Shifts">
+                <div class="alert alert-warning" role="alert" invisible="not cert_warning">
+                    <field name="cert_warning" nolabel="1"/>
+                </div>
+                <group>
+                    <group>
+                        <field name="assign_to" widget="radio"/>
+                        <field name="employee_ids" widget="many2many_tags"
+                               invisible="assign_to != 'selected'"
+                               required="assign_to == 'selected'"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                    </group>
+                </group>
+                <group>
+                    <group>
+                        <field name="shift_id"/>
+                        <field name="role_id"/>
+                    </group>
+                    <group>
+                        <field name="line_id" options="{'no_create': True}"/>
+                        <field name="note" placeholder="Optional note..."/>
+                    </group>
+                </group>
+                <p class="text-muted">
+                    Creates one <strong>Draft</strong> shift per employee per day.
+                    Overlapping shifts are automatically skipped.
+                </p>
+                <footer>
+                    <button name="action_create_shifts" string="Create Shifts" type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_add_shift_wizard_action" model="ir.actions.act_window">
+        <field name="name">Add Shifts</field>
+        <field name="res_model">fp.add.shift.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
+

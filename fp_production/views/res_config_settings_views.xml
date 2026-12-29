@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- fp_base keeps the Quality control switch hidden; production uses QC checks, so show it here -->
+    <record id="res_config_settings_view_form_fp_production" model="ir.ui.view">
+        <field name="name">res.config.settings.form.fp.production</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="fp_base.res_config_settings_view_form_fp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='fp_pack_container']" position="before">
+                <block title="Quality" name="fp_quality_container">
+                    <setting string="Quality control"
+                             help="QC templates and sampling plans, laboratory results (QC checks), specifications, OOS investigations and certificates of analysis. Used by the in-process and finished product checks of production. Switch off to hide these menus and features.">
+                        <field name="group_fp_quality_control"/>
+                    </setting>
+                </block>
+                <block title="Production" name="fp_production_container">
+                    <setting string="Yield tolerance"
+                             help="A process stage whose actual output is below its expected output by more than this percentage needs a loss reason before it can be completed.">
+                        <div class="o_row">
+                            <field name="fp_yield_tolerance_pct"/>
+                            <span>%</span>
+                        </div>
+                    </setting>
+                </block>
+                <block title="Weigh-Up and Dispensing" name="fp_weigh_container">
+                    <setting string="Weigh-up and dispensing tolerance"
+                             help="Require operators to scan/pick ingredient lots and weigh within recipe tolerance. Out-of-tolerance weigh-ups require second-person supervisor approval.">
+                        <field name="group_fp_weigh_dispense"/>
+                        <div class="content-group mt-2" invisible="not group_fp_weigh_dispense">
+                            <div class="row">
+                                <label for="fp_weigh_default_tolerance_pct" class="col-lg-6 o_light_label"/>
+                                <field name="fp_weigh_default_tolerance_pct"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting string="By-products and mass balance"
+                             help="Reconcile consumed inputs against outputs, by-products, waste, and process loss, and flag gaps over the limit.">
+                        <field name="group_fp_mass_balance"/>
+                        <div class="content-group mt-2" invisible="not group_fp_mass_balance">
+                            <div class="row">
+                                <label for="fp_mass_balance_limit_pct" class="col-lg-6 o_light_label"/>
+                                <field name="fp_mass_balance_limit_pct"/>
+                            </div>
+                        </div>
+                    </setting>
+                    <setting string="Multi-output disassembly"
+                             help="Split one source lot into multiple weighed output lots with expiry capping and mass balance.">
+                        <field name="group_fp_disassembly"/>
+                    </setting>
+                    <setting string="Packing orders"
+                             help="Pack bulk lots with packaging materials into packed lots linked back to the bulk lot.">
+                        <field name="group_fp_packing"/>
+                    </setting>
+                    <setting string="Rework batches"
+                             help="Rework rejected lots into new quarantined lots with source lineage, allergen carry-over, and rework percentage limits.">
+                        <field name="group_fp_rework"/>
+                        <div class="content-group mt-2" invisible="not group_fp_rework">
+                            <div class="row">
+                                <label for="fp_rework_max_pct" class="col-lg-6 o_light_label"/>
+                                <field name="fp_rework_max_pct"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

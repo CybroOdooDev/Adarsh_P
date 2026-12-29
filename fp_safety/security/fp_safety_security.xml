@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- fp_base defines only the User and Manager roles. The Food Safety Admin role belongs to this
+         module, in the same Food Processing section of the user form. It adds its own access rows
+         (ir.access.csv) for the fp_base models it needs. -->
+    <record id="privilege_fp_safety" model="res.groups.privilege">
+        <field name="name">Food Safety</field>
+        <field name="sequence">40</field>
+        <field name="category_id" ref="fp_base.module_category_food_processing"/>
+    </record>
+    <record id="group_fp_food_safety" model="res.groups">
+        <field name="name">Food Safety Admin</field>
+        <field name="privilege_id" ref="privilege_fp_safety"/>
+        <field name="implied_ids" eval="[(4, ref('fp_base.group_fp_user'))]"/>
+    </record>
+    <record id="group_fp_visit_reception" model="res.groups">
+        <field name="name">Reception / Site Security</field>
+        <field name="privilege_id" ref="privilege_fp_safety"/>
+        <field name="implied_ids" eval="[(4, ref('fp_base.group_fp_user'))]"/>
+    </record>
+
+    <!-- One technical group per feature area. The Settings switch adds or removes it;
+         menus and views of the area are bound to it. On by default for every internal user,
+         who only see the Food Processing app when they hold a Food Processing role. -->
+    <record id="group_fp_safety_haccp" model="res.groups">
+        <field name="name">Food Safety: HACCP plans</field>
+    </record>
+    <record id="group_fp_safety_sanitation" model="res.groups">
+        <field name="name">Food Safety: Sanitation and line readiness</field>
+    </record>
+    <record id="group_fp_safety_prp" model="res.groups">
+        <field name="name">Food Safety: Prerequisite registers</field>
+    </record>
+    <record id="group_fp_safety_hygiene" model="res.groups">
+        <field name="name">Food Safety: Food-grade maintenance sign-off</field>
+    </record>
+    <record id="group_fp_safety_detector" model="res.groups">
+        <field name="name">Food Safety: Line detection verification</field>
+    </record>
+    <record id="group_fp_safety_heat_treatment" model="res.groups">
+        <field name="name">Food Safety: Heat-treatment records</field>
+    </record>
+    <record id="group_fp_safety_visitor" model="res.groups">
+        <field name="name">Food Safety: Visitor and contractor management</field>
+    </record>
+    <record id="group_fp_safety_claims" model="res.groups">
+        <field name="name">Food Safety: Product claims</field>
+    </record>
+    <record id="group_fp_safety_em" model="res.groups">
+        <field name="name">Food Safety: Environmental monitoring</field>
+    </record>
+    <record id="group_fp_safety_prework" model="res.groups">
+        <field name="name">Food Safety: Pre-work checklists and inspections</field>
+    </record>
+
+    <!-- Hygiene inspector: walks the plant, verifies the pre-work checks and takes action
+         against workers who did not follow them. The Food Safety Admin is one too. -->
+    <record id="group_fp_prework_inspector" model="res.groups">
+        <field name="name">Hygiene Inspector</field>
+        <field name="privilege_id" ref="privilege_fp_safety"/>
+        <field name="implied_ids" eval="[(4, ref('fp_base.group_fp_user'))]"/>
+    </record>
+    <record id="group_fp_safety_incident" model="res.groups">
+        <field name="name">Food Safety: Incidents</field>
+    </record>
+
+    <!-- Incident manager: classifies, contains, investigates and closes food safety incidents.
+         Any Food Processing user can report one. The Food Safety Admin is one too. -->
+    <record id="group_fp_incident_manager" model="res.groups">
+        <field name="name">Incident Manager</field>
+        <field name="privilege_id" ref="privilege_fp_safety"/>
+        <field name="implied_ids" eval="[(4, ref('fp_base.group_fp_user'))]"/>
+    </record>
+    <record id="group_fp_food_safety" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_fp_prework_inspector')), (4, ref('group_fp_incident_manager'))]"/>
+    </record>
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_fp_safety_claims')),
+                                         (4, ref('group_fp_safety_haccp')),
+                                         (4, ref('group_fp_safety_sanitation')),
+                                         (4, ref('group_fp_safety_prp')),
+                                         (4, ref('group_fp_safety_hygiene')),
+                                         (4, ref('group_fp_safety_detector')),
+                                         (4, ref('group_fp_safety_heat_treatment')),
+                                         (4, ref('group_fp_safety_visitor')),
+                                         (4, ref('group_fp_safety_em')),
+                                         (4, ref('group_fp_safety_prework')),
+                                         (4, ref('group_fp_safety_incident'))]"/>
+    </record>
+</odoo>

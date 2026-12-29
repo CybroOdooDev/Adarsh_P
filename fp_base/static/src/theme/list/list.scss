@@ -1,0 +1,389 @@
+// Main lists: a white panel on the strip colour with the search, the quick
+// filters and one bordered table. The tables inside forms keep the look of
+// theme/views/views.scss.
+$fp-list-page: $fp-strip;
+$fp-list-line: #F0DDCC;
+$fp-list-head: #FFF6F0;
+$fp-list-edge: 24px;
+$fp-list-panel-radius: 22px;
+
+/// Status pills in soft colours, for the lists and the cards (theme/kanban).
+@mixin fp-soft-badges {
+    .badge:not(.o_tag) {
+        padding: .42em .95em;
+        border-color: transparent !important;
+        outline: 0;
+        background-color: #F4E9DF !important;
+        color: $fp-ink !important;
+        font-size: .8rem;
+
+        &.text-bg-info, &.text-bg-warning { background-color: #FDEBCF !important; color: #6E4300 !important; }
+        &.text-bg-success { background-color: #DFF0E3 !important; color: #17552E !important; }
+        &.text-bg-danger { background-color: #F8DCD7 !important; color: #87210F !important; }
+    }
+}
+
+.o_web_client .o_action_manager > .o_action.o_list_view {
+    background: $fp-list-page;
+
+    // -------------------------------------------------- title and buttons
+    @media screen and (min-width: 992px) {
+        > .o_control_panel {
+            padding: 14px $fp-list-edge 0 !important;
+            border-bottom: 0;
+            background: $fp-list-page;
+
+            .o_control_panel_main {
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                gap: 14px 12px !important;
+            }
+            .o_control_panel_breadcrumbs {
+                display: contents !important;
+
+                > .me-auto { display: none; }
+                > .o_breadcrumb {
+                    flex: 1 1 0 !important;
+                    min-width: 0;
+                }
+            }
+            .o_last_breadcrumb_item.active,
+            .o_last_breadcrumb_item span {
+                font-size: 1.4rem;
+            }
+            .o_control_panel_navigation {
+                order: 1 !important;
+                flex: 0 0 auto !important;
+                align-items: center;
+            }
+            .o_breadcrumb .btn {
+                border-color: transparent !important;
+            }
+            // the main button comes first, before the title, as on the other pages
+            .o_control_panel_main_buttons {
+                gap: 8px !important;
+                padding: 0 !important;
+
+                .btn {
+                    padding: 8px 18px;
+                    border-radius: 999px;
+                }
+                .btn-secondary {
+                    border-color: $fp-cocoa;
+                    color: $fp-cocoa;
+                }
+            }
+
+            // ------------------------------------------ top of the panel
+            .o_control_panel_actions {
+                order: 3 !important;
+                flex: 0 0 100% !important;
+                flex-wrap: wrap;
+                justify-content: flex-start !important;
+                gap: 10px !important;
+                padding: 18px 18px 10px;
+                border-radius: $fp-list-panel-radius $fp-list-panel-radius 0 0;
+                background-color: #FFF;
+            }
+            .o_cp_searchview {
+                flex: 0 1 auto;
+                width: auto;
+                min-width: 300px;
+                max-width: 60%;
+                min-height: 40px;
+                height: auto !important;
+                border-color: $fp-list-line;
+                background-color: #FFF4E9;
+            }
+            // "Filters" opens this menu
+            .o_cp_searchview:has(~ .o_fp_list_filters) .o_searchview_dropdown_toggler {
+                width: 14px;
+                min-width: 0;
+                padding: 0;
+                overflow: hidden;
+                opacity: 0;
+                pointer-events: none;
+            }
+        }
+        > .o_content:not(.o_component_with_search_panel) {
+            display: flex;
+            flex-direction: column;
+            flex: 0 1 auto !important;
+            height: auto !important;
+            min-height: 0;
+            overflow: hidden;
+
+            &:has(.o_view_nocontent) { flex: 1 1 auto !important; }
+            > * { flex: 0 0 auto; }
+            > .o_list_renderer { flex: 0 1 auto; }
+        }
+        > .o_content {
+            margin: 0 $fp-list-edge 18px;
+            padding: 0 18px 18px;
+            border-radius: 0 0 $fp-list-panel-radius $fp-list-panel-radius;
+            background-color: #FFF;
+        }
+    }
+
+    > .o_content .o_list_renderer {
+        margin: 0;
+        padding: 0;
+        border: 1px solid $fp-list-line;
+        border-radius: 16px;
+        box-shadow: none;
+        overflow: auto;
+    }
+}
+
+.o_fp_list_filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    .btn.o_fp_pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        padding: 6px 16px;
+        border: 1px solid $fp-list-line;
+        border-radius: 999px;
+        background-color: #FFF;
+        color: $fp-ink;
+        font-weight: 500;
+
+        &:hover, &.show {
+            border-color: $fp-tangerine;
+            background-color: #FFF4E9;
+        }
+        &.o_fp_pill_on {
+            border-color: $fp-tangerine-deep;
+            background-color: #FFE2CB;
+            font-weight: 600;
+        }
+    }
+}
+.o_fp_quick_menu {
+    max-height: 340px;
+    overflow-y: auto;
+}
+.o_fp_list_total {
+    flex: 0 0 100%;
+    color: $fp-muted;
+    font-size: .92rem;
+}
+.o_fp_row_menu {
+    min-width: 180px;
+
+    .dropdown-item {
+        padding: 7px 12px;
+        border-radius: 6px;
+
+        &:hover { background-color: mix($fp-tangerine, #FFF, 10%); }
+    }
+}
+
+// (one2many fields carry the o_list_view class too)
+.o_list_view .o_list_renderer:not(.o_form_view *) {
+    background-color: #FFF;
+
+    .o_list_table {
+        --ListRenderer-table-padding-x: 16px;
+        --ListRenderer-thead-bg-color: #{$fp-list-head};
+        --table-bg: transparent;
+        --table-striped-bg: transparent;
+        --table-hover-bg: transparent;
+
+        border-collapse: separate;
+        border-spacing: 0;
+
+        // room between a number and the text of the next column
+        > * > tr > th, > * > tr > td {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+        thead th {
+            padding-top: 13px;
+            padding-bottom: 13px;
+            border-bottom: 1px solid $fp-list-line !important;
+            background: $fp-list-head;
+            box-shadow: none;
+            color: $fp-muted;
+            font-size: .86rem;
+            font-weight: 700;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+
+        // ------------------------------------------------ rows
+        tbody > tr.o_data_row > td {
+            padding-top: 9px;
+            padding-bottom: 9px;
+            border: solid $fp-list-line;
+            border-width: 0 0 1px;
+            background-color: #FFF;
+            vertical-align: middle;
+            transition: background-color .12s;
+        }
+        tbody > tr.o_data_row:hover > td {
+            background-color: #FFF8F2;
+        }
+        tbody > tr.o_data_row.o_data_row_selected > td {
+            background-color: mix($fp-tangerine, #FFF, 14%);
+        }
+        // the status has its pill: the row itself stays dark
+        tbody > tr.o_data_row.text-info > td:not(.text-info):not(.o_fp_reference) {
+            color: $fp-ink;
+        }
+        // rows that only fill up a short list
+        tbody > tr:not([class]) > td {
+            border: 0;
+            background: none;
+        }
+        .form-check-input[type="checkbox"]:not([role="switch"]) {
+            border-radius: 4px;
+        }
+
+        // ------------------------------------------------ cells
+        tbody > tr.o_data_row > td.o_fp_reference {
+            color: #8A2F1D;
+            font-weight: 400 !important;
+        }
+        td[name^="amount_total"] {
+            font-weight: 400 !important;
+        }
+        td.o_fp_lead {
+            position: relative;
+            color: $fp-ink;
+            font-weight: 600;
+        }
+        .text-muted > td.o_fp_lead {
+            color: inherit;
+        }
+        td.o_fp_lead_avatar {
+            height: 54px;
+            padding-left: 54px !important;
+        }
+        .o_fp_lead_circle {
+            position: absolute;
+            top: 50%;
+            left: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-color: #FFE2CB;
+            color: $fp-ink;
+            font-size: .8rem;
+            font-weight: 700;
+            transform: translateY(-50%);
+        }
+        // people are named without their picture
+        .o_data_cell .o_m2o_avatar,
+        .o_data_cell[name="user_id"] .o_field_many2one_avatar_user .o_avatar {
+            display: none !important;
+        }
+        .o_fp_empty {
+            color: $fp-muted;
+        }
+        .o_field_relative_date,
+        .o_field_remaining_days {
+            font-weight: 600;
+        }
+
+        // ------------------------------------------------ actions
+        .o_fp_row_actions {
+            display: flex;
+            align-items: center;
+
+            .btn {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 32px;
+                height: 32px;
+                padding: 0;
+                border: 0;
+                border-radius: 50%;
+                background: none;
+                color: $fp-ink;
+                font-size: 1.1rem;
+
+                &:hover { background-color: #FFE2CB; }
+            }
+        }
+
+        // ------------------------------------------------ status pills
+        @include fp-soft-badges;
+
+        .badge:not(.o_tag) {
+            padding: .55em .9em;
+            border-radius: 8px !important;
+        }
+        td.o_fp_sent .badge:not(.o_tag) {
+            background-color: #F6DAD3 !important;
+            color: #7A2318 !important;
+        }
+
+        // ------------------------------------------------ groups and totals
+        tbody > tr.o_group_header {
+            > th, > td {
+                border-bottom: 1px solid $fp-list-line;
+                background-color: #FFEFE1;
+            }
+            &:hover > th, &:hover > td {
+                background-color: #FFE6D2;
+            }
+        }
+        tfoot, tfoot > tr > td {
+            border: 0;
+            background: #FFF;
+        }
+    }
+}
+
+.modal .o_list_view .o_list_renderer:not(.o_form_view *) {
+    padding: 0 12px 12px;
+}
+
+// ---------------------------------------------------------------- numbers above the purchase list
+.o_action_manager .o_purchase_dashboard {
+    .purchase-dashboard-card {
+        display: flex;
+        flex-direction: row-reverse;       // the text, then its number
+        align-items: center;
+        justify-content: center;
+        gap: .45em;
+        min-height: 36px;
+        padding: 4px 12px !important;
+        border: 1px solid $fp-list-line;
+        border-radius: 999px !important;
+        background-color: #FFF4E9 !important;
+        color: $fp-ink !important;
+        font-weight: 400;
+        line-height: 1.2;
+
+        > div {
+            font-size: 1rem !important;
+            font-weight: 700;
+            white-space: nowrap;
+
+            > .ps-4 { padding-left: .4em !important; }
+        }
+        &.bg-warning-subtle, &.btn-warning { border-color: transparent; background-color: #FDEBCF !important; color: #6E4300 !important; }
+        &.bg-danger-subtle { border-color: transparent; background-color: #F8DCD7 !important; color: #87210F !important; }
+        &.o_no_hover:not(.btn-warning) { border-color: transparent; background: none !important; color: $fp-muted !important; }
+    }
+    @include media-breakpoint-down(md) {
+        .purchase-dashboard-card {
+            flex-direction: column;        // no room beside the text
+            gap: 0;
+            padding: 4px 2px !important;
+            border-radius: 14px !important;
+            font-size: .62rem;
+        }
+    }
+    .o_priority_star { color: $fp-tangerine-deep; }
+}

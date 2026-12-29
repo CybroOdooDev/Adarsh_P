@@ -1,0 +1,593 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Pest control devices -->
+    <record id="fp_pest_device_view_list" model="ir.ui.view">
+        <field name="name">fp.pest.device.list</field>
+        <field name="model">fp.pest.device</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="device_type"/>
+                <field name="plant_id"/>
+                <field name="area"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_pest_device_action" model="ir.actions.act_window">
+        <field name="name">Pest Control Devices</field>
+        <field name="res_model">fp.pest.device</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Pest control records -->
+    <record id="fp_pest_record_view_list" model="ir.ui.view">
+        <field name="name">fp.pest.record.list</field>
+        <field name="model">fp.pest.record</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="activity == 'high'" decoration-warning="activity == 'low'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="plant_id"/>
+                <field name="device_id"/>
+                <field name="area"/>
+                <field name="pest_type"/>
+                <field name="activity" widget="badge"/>
+                <field name="state" widget="badge" decoration-success="state == 'signed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_pest_record_view_form" model="ir.ui.view">
+        <field name="name">fp.pest.record.form</field>
+        <field name="model">fp.pest.record</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_sign" type="object" string="Sign" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state == 'signed'"/>
+                            <field name="plant_id" readonly="state == 'signed'"/>
+                            <field name="device_id" readonly="state == 'signed'"/>
+                            <field name="area" readonly="state == 'signed'"/>
+                        </group>
+                        <group>
+                            <field name="pest_type" readonly="state == 'signed'"/>
+                            <field name="activity" readonly="state == 'signed'"/>
+                            <field name="contractor" readonly="state == 'signed'"/>
+                            <field name="inspector_id" readonly="state == 'signed'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Action taken">
+                        <field name="action_taken" nolabel="1" colspan="2" readonly="state == 'signed'"
+                               placeholder="Bait replaced, proofing done, treatment applied"/>
+                    </group>
+                    <group string="Finding" invisible="not ncr_id">
+                        <field name="ncr_id"/>
+                        <field name="hold_id" invisible="not hold_id"/>
+                    </group>
+                    <group string="Signed" invisible="state != 'signed'">
+                        <field name="signed_by"/>
+                        <field name="signed_date"/>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fp_pest_record_view_search" model="ir.ui.view">
+        <field name="name">fp.pest.record.search</field>
+        <field name="model">fp.pest.record</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="device_id"/>
+                <field name="area"/>
+                <filter name="high" string="High activity" domain="[('activity', '=', 'high')]"/>
+                <filter name="draft" string="To sign" domain="[('state', '=', 'draft')]"/>
+                <group>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                    <filter name="group_pest" string="Pest" context="{'group_by': 'pest_type'}"/>
+                    <filter name="group_activity" string="Activity" context="{'group_by': 'activity'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_pest_record_action" model="ir.actions.act_window">
+        <field name="name">Pest Control</field>
+        <field name="res_model">fp.pest.record</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Water tests -->
+    <record id="fp_water_test_view_list" model="ir.ui.view">
+        <field name="name">fp.water.test.list</field>
+        <field name="model">fp.water.test</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="result_state == 'fail'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="plant_id"/>
+                <field name="point_id"/>
+                <field name="area_id" optional="show"/>
+                <field name="water_source" optional="show"/>
+                <field name="result_state" widget="badge" decoration-success="result_state == 'pass'" decoration-danger="result_state == 'fail'"/>
+                <field name="state" widget="badge" decoration-success="state == 'signed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_water_test_view_form" model="ir.ui.view">
+        <field name="name">fp.water.test.form</field>
+        <field name="model">fp.water.test</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_sign" type="object" string="Sign" class="btn-primary" context="{'fp_ask_closure': True}"
+                            invisible="state != 'draft' or (result_state == 'fail' and not ncr_id and not hold_id)"/>
+                    <button name="action_raise_ncr" type="object" string="Raise NCR" class="btn-danger"
+                            invisible="result_state != 'fail' or ncr_id or hold_id or not ncr_enabled"/>
+                    <button name="action_create_retest" type="object" string="Create Re-test and Hold" class="btn-danger"
+                            invisible="result_state != 'fail' or ncr_id or hold_id or ncr_enabled"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Failed" bg_color="text-bg-danger" invisible="result_state != 'fail' or retest_passed"/>
+                    <widget name="web_ribbon" title="Re-test passed" bg_color="text-bg-warning" invisible="result_state != 'fail' or not retest_passed"/>
+                    <widget name="web_ribbon" title="Passed" bg_color="text-bg-success" invisible="result_state != 'pass'"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_retests" type="object" class="oe_stat_button" icon="fa-repeat"
+                                invisible="not retest_count">
+                            <field name="retest_count" widget="statinfo" string="Re-tests"/>
+                            <field name="retest_passed" invisible="1"/>
+                        </button>
+                        <button name="action_view_ncr" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
+                                invisible="not ncr_id">
+                            <div class="o_stat_info"><span class="o_stat_text">NCR</span></div>
+                        </button>
+                        <button name="action_view_capa" type="object" class="oe_stat_button" icon="fa-wrench"
+                                invisible="not capa_count">
+                            <field name="capa_count" widget="statinfo" string="CAPA"/>
+                        </button>
+                        <button name="action_view_hold" type="object" class="oe_stat_button" icon="fa-pause-circle"
+                                invisible="not hold_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Hold</span></div>
+                        </button>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="hold_state != 'open'">
+                        This water is on hold until the investigation and the re-test are complete.
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Sample">
+                            <field name="date" readonly="state == 'signed'"/>
+                            <field name="plant_id" readonly="state == 'signed'"/>
+                            <field name="point_id" readonly="state == 'signed'" options="{'no_create': True}"/>
+                            <field name="retest_of_id" invisible="not retest_of_id"/>
+                            <field name="water_source"/>
+                            <field name="sampler_id" readonly="state == 'signed'"/>
+                            <field name="has_micro" invisible="1"/>
+                            <field name="neutralizer_added" invisible="not has_micro" readonly="state == 'signed'"/>
+                        </group>
+                        <group string="Testing">
+                            <field name="lab_type" readonly="state == 'signed'"/>
+                            <field name="lab_name" invisible="lab_type == 'onsite'" readonly="state == 'signed'"/>
+                            <field name="product_contact" readonly="state == 'signed'"/>
+                            <field name="hold_reason_id" readonly="1"/>
+                            <field name="hold_id" invisible="1"/>
+                            <field name="hold_state" invisible="1"/>
+                            <field name="ncr_enabled" invisible="1"/>
+                            <field name="result_state" widget="badge" invisible="not line_ids" decoration-success="result_state == 'pass'" decoration-danger="result_state == 'fail'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Parameters" name="parameters">
+                            <field name="line_ids" readonly="state == 'signed'">
+                                <list editable="bottom" decoration-danger="result_state == 'fail'">
+                                    <field name="parameter_id" domain="[('water_source', '=', parent.water_source)]" options="{'no_create': True}"/>
+                                    <field name="category" optional="show"/>
+                                    <field name="method"/>
+                                    <field name="unit"/>
+                                    <field name="min_limit"/>
+                                    <field name="max_limit"/>
+                                    <field name="result"/>
+                                    <field name="result_state" widget="badge" decoration-success="result_state == 'pass'" decoration-danger="result_state == 'fail'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Signature" name="signature" invisible="state != 'signed'">
+                            <group>
+                                <field name="signed_by"/>
+                                <field name="signed_date"/>
+                            </group>
+                        </page>
+                    </notebook>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fp_water_test_view_search" model="ir.ui.view">
+        <field name="name">fp.water.test.search</field>
+        <field name="model">fp.water.test</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="point_id"/>
+                <field name="line_ids" string="Parameter" filter_domain="[('line_ids.parameter_id', 'ilike', self)]"/>
+                <filter name="fail" string="Out of limit" domain="[('result_state', '=', 'fail')]"/>
+                <filter name="draft" string="To sign" domain="[('state', '=', 'draft')]"/>
+                <filter name="planned" string="Planned, to sample" domain="[('water_planned', '=', True), ('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="src_incoming" string="Incoming" domain="[('water_source', '=', 'incoming')]"/>
+                <filter name="src_process" string="Process" domain="[('water_source', '=', 'process')]"/>
+                <filter name="src_treated" string="Treated" domain="[('water_source', '=', 'treated')]"/>
+                <filter name="src_wastewater" string="Wastewater" domain="[('water_source', '=', 'wastewater')]"/>
+                <group>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                    <filter name="group_source" string="Water source" context="{'group_by': 'water_source'}"/>
+                    <filter name="group_point" string="Sampling point" context="{'group_by': 'point_id'}"/>
+                    <filter name="group_area" string="Production area" context="{'group_by': 'area_id'}"/>
+                    <filter name="group_result" string="Result" context="{'group_by': 'result_state'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_water_test_action" model="ir.actions.act_window">
+        <field name="name">Water Tests</field>
+        <field name="res_model">fp.water.test</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+    </record>
+    <record id="fp_water_test_view_pivot" model="ir.ui.view">
+        <field name="name">fp.water.test.pivot</field>
+        <field name="model">fp.water.test</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="date" type="row" interval="month"/>
+                <field name="water_source" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="fp_water_test_view_graph" model="ir.ui.view">
+        <field name="name">fp.water.test.graph</field>
+        <field name="model">fp.water.test</field>
+        <field name="arch" type="xml">
+            <graph type="bar" stacked="1">
+                <field name="date" interval="month"/>
+                <field name="result_state"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Water parameters (configuration) -->
+    <record id="fp_water_parameter_view_list" model="ir.ui.view">
+        <field name="name">fp.water.parameter.list</field>
+        <field name="model">fp.water.parameter</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="water_source"/>
+                <field name="category"/>
+                <field name="method"/>
+                <field name="unit"/>
+                <field name="min_limit"/>
+                <field name="max_limit"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_water_parameter_view_form" model="ir.ui.view">
+        <field name="name">fp.water.parameter.form</field>
+        <field name="model">fp.water.parameter</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name" readonly="id" placeholder="pH, free chlorine, E. coli"/></h1></div>
+                    <group>
+                        <group string="Parameter">
+                            <field name="water_source" readonly="id"/>
+                            <field name="category" readonly="id"/>
+                            <field name="method" readonly="id"/>
+                            <field name="unit" readonly="id"/>
+                            <field name="active" invisible="1"/>
+                            <field name="can_edit_limits" invisible="1"/>
+                        </group>
+                        <group string="Limit (QC analyst)">
+                            <field name="min_limit" readonly="not can_edit_limits"/>
+                            <field name="max_limit" readonly="not can_edit_limits"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fp_water_parameter_view_search" model="ir.ui.view">
+        <field name="name">fp.water.parameter.search</field>
+        <field name="model">fp.water.parameter</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="src_incoming" string="Incoming" domain="[('water_source', '=', 'incoming')]"/>
+                <filter name="src_process" string="Process" domain="[('water_source', '=', 'process')]"/>
+                <filter name="src_treated" string="Treated" domain="[('water_source', '=', 'treated')]"/>
+                <filter name="src_wastewater" string="Wastewater" domain="[('water_source', '=', 'wastewater')]"/>
+                <separator/>
+                <filter name="micro" string="Microbiological" domain="[('category', '=', 'micro')]"/>
+                <filter name="chemical" string="Chemical" domain="[('category', '=', 'chemical')]"/>
+                <filter name="physical" string="Physical" domain="[('category', '=', 'physical')]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_source" string="Water source" context="{'group_by': 'water_source'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_water_parameter_action" model="ir.actions.act_window">
+        <field name="name">Water Parameters</field>
+        <field name="res_model">fp.water.parameter</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_group_source': 1}</field>
+    </record>
+
+    <!-- Water sampling points (sampling plan) -->
+    <record id="fp_water_point_view_list" model="ir.ui.view">
+        <field name="name">fp.water.point.list</field>
+        <field name="model">fp.water.point</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="on_hold or (next_due and next_due &lt; current_date)">
+                <field name="name"/>
+                <field name="plant_id"/>
+                <field name="area_id" optional="show"/>
+                <field name="on_hold" column_invisible="1"/>
+                <field name="water_source"/>
+                <field name="frequency"/>
+                <field name="last_test_date"/>
+                <field name="next_due"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_water_point_view_form" model="ir.ui.view">
+        <field name="name">fp.water.point.form</field>
+        <field name="model">fp.water.point</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_tests" type="object" class="oe_stat_button" icon="fa-tint"
+                                invisible="not test_count">
+                            <field name="test_count" widget="statinfo" string="Water Tests"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <widget name="web_ribbon" title="On Hold" bg_color="text-bg-danger" invisible="not on_hold or not active"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="Inlet, tank, tap or line"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="plant_id"/>
+                            <field name="area_id" options="{'no_create': True}"/>
+                            <field name="on_hold" invisible="1"/>
+                            <field name="water_source"/>
+                            <field name="frequency"/>
+                            <field name="parameter_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="last_test_date"/>
+                            <field name="next_due"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fp_water_point_view_search" model="ir.ui.view">
+        <field name="name">fp.water.point.search</field>
+        <field name="model">fp.water.point</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="overdue" string="Test overdue" domain="[('next_due', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                    <filter name="group_area" string="Production area" context="{'group_by': 'area_id'}"/>
+                    <filter name="group_source" string="Water source" context="{'group_by': 'water_source'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_water_point_action" model="ir.actions.act_window">
+        <field name="name">Water Sampling Points</field>
+        <field name="res_model">fp.water.point</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Foreign bodies -->
+    <record id="fp_foreign_body_view_list" model="ir.ui.view">
+        <field name="name">fp.foreign.body.list</field>
+        <field name="model">fp.foreign.body</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="body_type in ('metal', 'glass', 'hard_plastic')">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="plant_id"/>
+                <field name="body_type"/>
+                <field name="found_where"/>
+                <field name="found_by"/>
+                <field name="lot_id"/>
+                <field name="state" widget="badge" decoration-success="state == 'signed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_foreign_body_view_form" model="ir.ui.view">
+        <field name="name">fp.foreign.body.form</field>
+        <field name="model">fp.foreign.body</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_sign" type="object" string="Sign" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="What was found">
+                            <field name="date" readonly="state == 'signed'"/>
+                            <field name="plant_id" readonly="state == 'signed'"/>
+                            <field name="body_type" readonly="state == 'signed'"/>
+                            <field name="found_by" readonly="state == 'signed'"/>
+                            <field name="found_where" readonly="state == 'signed'"/>
+                            <field name="line_id" readonly="state == 'signed'"/>
+                            <field name="lot_id" readonly="state == 'signed'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Cause and action">
+                        <field name="cause" readonly="state == 'signed'"/>
+                        <field name="action_taken" readonly="state == 'signed'"/>
+                    </group>
+                    <group string="Finding">
+                        <field name="ncr_id"/>
+                        <field name="hold_id" invisible="not hold_id"/>
+                    </group>
+                    <group string="Signed" invisible="state != 'signed'">
+                        <field name="signed_by"/>
+                        <field name="signed_date"/>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fp_foreign_body_view_search" model="ir.ui.view">
+        <field name="name">fp.foreign.body.search</field>
+        <field name="model">fp.foreign.body</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="found_where"/>
+                <field name="lot_id"/>
+                <filter name="hard" string="Metal, glass, hard plastic" domain="[('body_type', 'in', ('metal', 'glass', 'hard_plastic'))]"/>
+                <filter name="draft" string="To sign" domain="[('state', '=', 'draft')]"/>
+                <group>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                    <filter name="group_type" string="Foreign body" context="{'group_by': 'body_type'}"/>
+                    <filter name="group_found" string="Found by" context="{'group_by': 'found_by'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_foreign_body_action" model="ir.actions.act_window">
+        <field name="name">Foreign Bodies</field>
+        <field name="res_model">fp.foreign.body</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Hygiene sign-off -->
+    <record id="fp_hygiene_signoff_view_list" model="ir.ui.view">
+        <field name="name">fp.hygiene.signoff.list</field>
+        <field name="model">fp.hygiene.signoff</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'verified'">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="request_id"/>
+                <field name="performed_by" widget="many2one_avatar_user"/>
+                <field name="verified_by" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge" decoration-success="state == 'verified'"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_hygiene_signoff_view_form" model="ir.ui.view">
+        <field name="name">fp.hygiene.signoff.form</field>
+        <field name="model">fp.hygiene.signoff</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_verify" type="object" string="Verify" class="btn-primary" invisible="state != 'draft'"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="request_id" readonly="state == 'verified'"/>
+                            <field name="equipment_id"/>
+                            <field name="performed_by" readonly="state == 'verified'"/>
+                        </group>
+                        <group invisible="state != 'verified'">
+                            <field name="verified_by"/>
+                            <field name="verified_date"/>
+                        </group>
+                    </group>
+                    <group string="Checks before the equipment goes back to work">
+                        <field name="food_grade_lubricant" readonly="state == 'verified'"/>
+                        <field name="tools_counted" readonly="state == 'verified'"/>
+                        <field name="area_cleaned" readonly="state == 'verified'"/>
+                        <field name="no_loose_parts" readonly="state == 'verified'"/>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fp_hygiene_signoff_action" model="ir.actions.act_window">
+        <field name="name">Hygiene Sign-offs</field>
+        <field name="res_model">fp.hygiene.signoff</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Equipment and maintenance request forms -->
+    <record id="maintenance_equipment_view_form_fp_food_contact" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.fp.food.contact</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="fp_base.maintenance_equipment_view_form_fp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='fp_plant_id']" position="after">
+                <field name="fp_food_contact" groups="fp_safety.group_fp_safety_hygiene"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="maintenance_request_view_form_fp_hygiene" model="ir.ui.view">
+        <field name="name">maintenance.request.form.fp.hygiene</field>
+        <field name="model">maintenance.request</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_request_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="Hygiene sign-off" name="fp_hygiene" invisible="not fp_hygiene_required"
+                       groups="fp_safety.group_fp_safety_hygiene">
+                    <field name="fp_hygiene_required" invisible="1"/>
+                    <field name="fp_signoff_state" widget="badge"
+                           decoration-success="fp_signoff_state == 'signed'"
+                           decoration-warning="fp_signoff_state == 'pending'"/>
+                    <button name="action_fp_new_signoff" type="object" string="Start the hygiene sign-off"
+                            class="btn-primary" invisible="fp_signoff_state == 'signed' or not id"/>
+                    <field name="fp_signoff_ids" nolabel="1" colspan="2">
+                        <list>
+                            <field name="name"/>
+                            <field name="performed_by" widget="many2one_avatar_user"/>
+                            <field name="verified_by" widget="many2one_avatar_user"/>
+                            <field name="state" widget="badge" decoration-success="state == 'verified'"/>
+                        </list>
+                    </field>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

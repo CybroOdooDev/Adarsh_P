@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="fp_hold_company_rule" model="ir.rule">
+        <field name="name">Hold multi-company</field>
+        <field name="model_id" ref="model_fp_hold"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_hold_plant_rule" model="ir.rule">
+        <field name="name">Hold plant</field>
+        <field name="model_id" ref="model_fp_hold"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_ncr_company_rule" model="ir.rule">
+        <field name="name">NCR multi-company</field>
+        <field name="model_id" ref="model_fp_ncr"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_ncr_plant_rule" model="ir.rule">
+        <field name="name">NCR plant</field>
+        <field name="model_id" ref="model_fp_ncr"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_audit_log_company_rule" model="ir.rule">
+        <field name="name">Audit log multi-company</field>
+        <field name="model_id" ref="model_fp_audit_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_override_company_rule" model="ir.rule">
+        <field name="name">Override multi-company</field>
+        <field name="model_id" ref="model_fp_override"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_cost_line_company_rule" model="ir.rule">
+        <field name="name">Cost line multi-company</field>
+        <field name="model_id" ref="model_fp_cost_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_complaint_company_rule" model="ir.rule">
+        <field name="name">Complaint multi-company</field>
+        <field name="model_id" ref="model_fp_complaint"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_complaint_plant_rule" model="ir.rule">
+        <field name="name">Complaint plant</field>
+        <field name="model_id" ref="model_fp_complaint"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_calibration_company_rule" model="ir.rule">
+        <field name="name">fp.calibration multi-company</field>
+        <field name="model_id" ref="model_fp_calibration"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_calibration_plant_rule" model="ir.rule">
+        <field name="name">fp.calibration plant</field>
+        <field name="model_id" ref="model_fp_calibration"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_compliance_item_company_rule" model="ir.rule">
+        <field name="name">fp.compliance.item multi-company</field>
+        <field name="model_id" ref="model_fp_compliance_item"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_compliance_item_plant_rule" model="ir.rule">
+        <field name="name">fp.compliance.item plant</field>
+        <field name="model_id" ref="model_fp_compliance_item"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_capa_company_rule" model="ir.rule">
+        <field name="name">CAPA multi-company</field>
+        <field name="model_id" ref="model_fp_capa"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_quality_check_comp_rule" model="ir.rule">
+        <field name="name">check multi-company</field>
+        <field name="model_id" ref="model_fp_quality_check"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_quality_oos_comp_rule" model="ir.rule">
+        <field name="name">oos multi-company</field>
+        <field name="model_id" ref="model_fp_quality_oos"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_quality_coa_comp_rule" model="ir.rule">
+        <field name="name">coa multi-company</field>
+        <field name="model_id" ref="model_fp_quality_coa"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_quality_spec_comp_rule" model="ir.rule">
+        <field name="name">spec multi-company</field>
+        <field name="model_id" ref="model_fp_quality_spec"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_production_area_company_rule" model="ir.rule">
+        <field name="name">fp.production.area multi-company</field>
+        <field name="model_id" ref="model_fp_production_area"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_production_area_plant_rule" model="ir.rule">
+        <field name="name">fp.production.area plant</field>
+        <field name="model_id" ref="model_fp_production_area"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_workcenter_plant_rule" model="ir.rule">
+        <field name="name">mrp.workcenter plant</field>
+        <field name="model_id" ref="mrp.model_mrp_workcenter"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_work_shift_company_rule" model="ir.rule">
+        <field name="name">fp.work.shift multi-company</field>
+        <field name="model_id" ref="model_fp_work_shift"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="fp_audit_company_rule" model="ir.rule">
+        <field name="name">fp.audit multi-company</field>
+        <field name="model_id" ref="model_fp_audit"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_audit_plant_rule" model="ir.rule">
+        <field name="name">fp.audit plant</field>
+        <field name="model_id" ref="model_fp_audit"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_audit_programme_company_rule" model="ir.rule">
+        <field name="name">fp.audit.programme multi-company</field>
+        <field name="model_id" ref="model_fp_audit_programme"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_audit_programme_plant_rule" model="ir.rule">
+        <field name="name">fp.audit.programme plant</field>
+        <field name="model_id" ref="model_fp_audit_programme"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_audit_finding_company_rule" model="ir.rule">
+        <field name="name">fp.audit.finding multi-company</field>
+        <field name="model_id" ref="model_fp_audit_finding"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_audit_finding_plant_rule" model="ir.rule">
+        <field name="name">fp.audit.finding plant</field>
+        <field name="model_id" ref="model_fp_audit_finding"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_audit_line_company_rule" model="ir.rule">
+        <field name="name">fp.audit.line multi-company</field>
+        <field name="model_id" ref="model_fp_audit_line"/>
+        <field name="domain_force">[('audit_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_audit_line_plant_rule" model="ir.rule">
+        <field name="name">fp.audit.line plant</field>
+        <field name="model_id" ref="model_fp_audit_line"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('audit_id.plant_id', '=', False), ('audit_id.plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_audit_template_company_rule" model="ir.rule">
+        <field name="name">fp.audit.template multi-company</field>
+        <field name="model_id" ref="model_fp_audit_template"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="fp_management_review_company_rule" model="ir.rule">
+        <field name="name">fp.management.review multi-company</field>
+        <field name="model_id" ref="model_fp_management_review"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_management_review_plant_rule" model="ir.rule">
+        <field name="name">fp.management.review plant</field>
+        <field name="model_id" ref="model_fp_management_review"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_management_review_input_company_rule" model="ir.rule">
+        <field name="name">fp.management.review.input multi-company</field>
+        <field name="model_id" ref="model_fp_management_review_input"/>
+        <field name="domain_force">[('review_id.company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_management_review_input_plant_rule" model="ir.rule">
+        <field name="name">fp.management.review.input plant</field>
+        <field name="model_id" ref="model_fp_management_review_input"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('review_id.plant_id', '=', False), ('review_id.plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_management_review_action_company_rule" model="ir.rule">
+        <field name="name">fp.management.review.action multi-company</field>
+        <field name="model_id" ref="model_fp_management_review_action"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_management_review_action_plant_rule" model="ir.rule">
+        <field name="name">fp.management.review.action plant</field>
+        <field name="model_id" ref="model_fp_management_review_action"/>
+        <field name="domain_force">[] if user.fp_all_plants else ['|', ('plant_id', '=', False), ('plant_id', 'in', user.fp_plant_ids.ids)]</field>
+    </record>
+    <record id="fp_management_review_action_responsible_rule" model="ir.rule">
+        <field name="name">fp.management.review.action responsible</field>
+        <field name="model_id" ref="model_fp_management_review_action"/>
+        <field name="groups" eval="[(4, ref('fp_base.group_fp_user'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('responsible_id', '=', user.id)]</field>
+    </record>
+    <!-- managers are users too: without this rule they could only change their own actions -->
+    <record id="fp_management_review_action_manager_rule" model="ir.rule">
+        <field name="name">fp.management.review.action manager</field>
+        <field name="model_id" ref="model_fp_management_review_action"/>
+        <field name="groups" eval="[(4, ref('fp_base.group_fp_manager')), (4, ref('base.group_system'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_write" eval="True"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

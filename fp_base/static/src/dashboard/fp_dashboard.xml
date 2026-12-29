@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="fp_base.Dashboard">
+        <div class="o_action o_fp_dashboard">
+            <div class="o_fp_dashboard_header">
+                <div class="o_fp_dashboard_title">
+                    <h3 class="mb-0">Food Processing Dashboard</h3>
+                </div>
+                <div class="o_fp_dashboard_controls">
+                    <div class="btn-group" role="group" aria-label="Period">
+                        <t t-foreach="this.state.data ? this.state.data.periods : []" t-as="days" t-key="days">
+                            <button type="button" class="btn btn-sm"
+                                    t-att-class="days === this.state.period ? 'btn-primary' : 'btn-outline-secondary'"
+                                    t-on-click="() => this.setPeriod(days)"
+                                    t-out="this.periodLabel(days)"/>
+                        </t>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" t-on-click="() => this.load()">
+                        Refresh
+                    </button>
+                </div>
+            </div>
+            <div class="o_fp_dashboard_main">
+                <div class="o_fp_dashboard_scroll">
+                    <div class="o_fp_dashboard_body">
+                        <div t-if="this.state.data and !this.state.data.sections.length" class="o_fp_dashboard_empty">
+                            No dashboard cards are available for your role.
+                        </div>
+                        <t t-foreach="this.state.data ? this.state.data.sections : []" t-as="section" t-key="section.key">
+                            <section class="o_fp_dashboard_section" t-att-data-section="section.key">
+                                <h5 class="o_fp_dashboard_section_title">
+                                    <span t-out="section.name"/>
+                                </h5>
+                                <div t-if="section.tiles.length" class="o_fp_dashboard_tiles">
+                                    <t t-foreach="section.tiles" t-as="tile" t-key="tile.id">
+                                        <button type="button" class="o_fp_tile"
+                                                t-att-class="'o_fp_tile_' + tile.status"
+                                                t-att-data-code="tile.code"
+                                                t-on-click="() => this.openCard(tile)">
+                                            <span class="o_fp_tile_value" t-out="this.formatValue(tile)"/>
+                                            <span class="o_fp_tile_name" t-out="tile.name"/>
+                                        </button>
+                                    </t>
+                                </div>
+                                <div t-if="section.charts.length" class="o_fp_dashboard_charts">
+                                    <t t-foreach="section.charts" t-as="chart" t-key="chart.id">
+                                        <div class="o_fp_chart" t-att-data-code="chart.code">
+                                            <div class="o_fp_chart_head">
+                                                <span class="o_fp_chart_name" t-out="chart.name"/>
+                                                <a href="#" class="o_fp_chart_open" t-on-click.prevent="() => this.openCard(chart)">
+                                                    Open ›
+                                                </a>
+                                            </div>
+                                            <FpDashboardChart chart="chart"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </section>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="fp_base.DashboardChart">
+        <div class="o_fp_chart_body">
+            <canvas t-if="this.hasData" t-ref="chart"/>
+            <div t-else="" class="o_fp_chart_empty"><span>No data for this period</span></div>
+        </div>
+    </t>
+
+</templates>

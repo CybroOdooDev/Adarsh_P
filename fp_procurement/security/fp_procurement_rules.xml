@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="gate_entry_comp_rule" model="ir.rule">
+        <field name="name">Gate Entry multi-company</field>
+        <field name="model_id" ref="model_gate_entry"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="weighbridge_ticket_comp_rule" model="ir.rule">
+        <field name="name">Weighbridge Ticket multi-company</field>
+        <field name="model_id" ref="model_weighbridge_ticket"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="supplier_certificate_comp_rule" model="ir.rule">
+        <field name="name">supplier.certificate multi-company</field>
+        <field name="model_id" ref="model_supplier_certificate"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="supplier_risk_assessment_comp_rule" model="ir.rule">
+        <field name="name">supplier.risk.assessment multi-company</field>
+        <field name="model_id" ref="model_supplier_risk_assessment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="supplier_scorecard_comp_rule" model="ir.rule">
+        <field name="name">supplier.scorecard multi-company</field>
+        <field name="model_id" ref="model_supplier_scorecard"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="supplier_audit_comp_rule" model="ir.rule">
+        <field name="name">supplier.audit multi-company</field>
+        <field name="model_id" ref="model_supplier_audit"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="access_fp_farmer_collection_clerk_rule" model="ir.rule">
+        <field name="name">fp.farmer.collection.clerk</field>
+        <field name="model_id" ref="model_fp_farmer_collection"/>
+        <field name="groups" eval="[(4, ref('group_collection_clerk'))]"/>
+        <field name="domain_force">[('centre_id.user_ids', 'in', user.id)]</field>
+    </record>
+    <!-- A supervisor is a clerk too: without this rule they would only see the centres they are assigned to. -->
+    <record id="fp_farmer_collection_supervisor_rule" model="ir.rule">
+        <field name="name">fp.farmer.collection.supervisor</field>
+        <field name="model_id" ref="model_fp_farmer_collection"/>
+        <field name="groups" eval="[(4, ref('group_collection_supervisor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="fp_collection_centre_comp_rule" model="ir.rule">
+        <field name="name">fp.collection.centre multi-company</field>
+        <field name="model_id" ref="model_fp_collection_centre"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_farmer_collection_comp_rule" model="ir.rule">
+        <field name="name">fp.farmer.collection multi-company</field>
+        <field name="model_id" ref="model_fp_farmer_collection"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_farmer_deduction_comp_rule" model="ir.rule">
+        <field name="name">fp.farmer.deduction multi-company</field>
+        <field name="model_id" ref="model_fp_farmer_deduction"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_farmer_settlement_comp_rule" model="ir.rule">
+        <field name="name">fp.farmer.settlement multi-company</field>
+        <field name="model_id" ref="model_fp_farmer_settlement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_farmer_payment_run_comp_rule" model="ir.rule">
+        <field name="name">fp.farmer.payment.run multi-company</field>
+        <field name="model_id" ref="model_fp_farmer_payment_run"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="access_fp_collection_shift_sheet_clerk_rule" model="ir.rule">
+        <field name="name">fp.collection.shift.sheet.clerk</field>
+        <field name="model_id" ref="model_fp_collection_shift_sheet"/>
+        <field name="groups" eval="[(4, ref('group_collection_clerk'))]"/>
+        <field name="domain_force">[('centre_id.user_ids', 'in', user.id)]</field>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- A supervisor is a clerk too: without this rule they would only see the centres they are assigned to. -->
+    <record id="fp_collection_shift_sheet_supervisor_rule" model="ir.rule">
+        <field name="name">fp.collection.shift.sheet.supervisor</field>
+        <field name="model_id" ref="model_fp_collection_shift_sheet"/>
+        <field name="groups" eval="[(4, ref('group_collection_supervisor'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="fp_collection_shift_sheet_comp_rule" model="ir.rule">
+        <field name="name">fp.collection.shift.sheet multi-company</field>
+        <field name="model_id" ref="model_fp_collection_shift_sheet"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="livestock_intake_comp_rule" model="ir.rule">
+        <field name="name">livestock.intake multi-company</field>
+        <field name="model_id" ref="model_livestock_intake"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="carcass_intake_comp_rule" model="ir.rule">
+        <field name="name">carcass.intake multi-company</field>
+        <field name="model_id" ref="model_carcass_intake"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="carcass_disposal_comp_rule" model="ir.rule">
+        <field name="name">carcass.disposal multi-company</field>
+        <field name="model_id" ref="model_carcass_disposal"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="livestock_disposal_comp_rule" model="ir.rule">
+        <field name="name">livestock.disposal multi-company</field>
+        <field name="model_id" ref="model_livestock_disposal"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_shrinkage_comp_rule" model="ir.rule">
+        <field name="name">fp.shrinkage multi-company</field>
+        <field name="model_id" ref="model_fp_shrinkage"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_quality_check_carcass_inspector_rule" model="ir.rule">
+        <field name="name">fp.quality.check carcass inspector</field>
+        <field name="model_id" ref="fp_base.model_fp_quality_check"/>
+        <field name="groups" eval="[(4, ref('group_carcass_inspector'))]"/>
+        <field name="domain_force">['|', ('livestock_intake_id', '!=', False), ('carcass_id', '!=', False)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="fp_quality_check_line_carcass_inspector_rule" model="ir.rule">
+        <field name="name">fp.quality.check.line carcass inspector</field>
+        <field name="model_id" ref="fp_base.model_fp_quality_check_line"/>
+        <field name="groups" eval="[(4, ref('group_carcass_inspector'))]"/>
+        <field name="domain_force">['|', ('check_id.livestock_intake_id', '!=', False), ('check_id.carcass_id', '!=', False)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <!-- Every user reads the checks: the rules by role only limit what is recorded. -->
+    <record id="fp_quality_check_gate_guard_rule" model="ir.rule">
+        <field name="name">fp.quality.check gate guard</field>
+        <field name="model_id" ref="fp_base.model_fp_quality_check"/>
+        <field name="groups" eval="[(4, ref('group_gate_guard'))]"/>
+        <field name="domain_force">[('gate_entry_id', '!=', False)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="fp_quality_check_line_gate_guard_rule" model="ir.rule">
+        <field name="name">fp.quality.check.line gate guard</field>
+        <field name="model_id" ref="fp_base.model_fp_quality_check_line"/>
+        <field name="groups" eval="[(4, ref('group_gate_guard'))]"/>
+        <field name="domain_force">[('check_id.gate_entry_id', '!=', False)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="fp_quality_check_analyst_rule" model="ir.rule">
+        <field name="name">fp.quality.check analyst</field>
+        <field name="model_id" ref="fp_base.model_fp_quality_check"/>
+        <field name="groups" eval="[(4, ref('fp_base.group_fp_qc')), (4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+    <record id="fp_quality_check_line_analyst_rule" model="ir.rule">
+        <field name="name">fp.quality.check.line analyst</field>
+        <field name="model_id" ref="fp_base.model_fp_quality_check_line"/>
+        <field name="groups" eval="[(4, ref('fp_base.group_fp_qc')), (4, ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
+</odoo>

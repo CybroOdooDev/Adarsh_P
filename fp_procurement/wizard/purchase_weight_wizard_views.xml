@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_purchase_weight_wizard_form" model="ir.ui.view">
+        <field name="name">purchase.weight.wizard.form</field>
+        <field name="model">purchase.weight.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Weight Is More Than Ordered">
+                <field name="purchase_id" invisible="1"/>
+                <p>The goods weigh more than was ordered:</p>
+                <field name="summary" nolabel="1"/>
+                <p class="text-muted">If the weight is right, confirm it: the accepted weight is received. If it is not, go back and correct the weighbridge ticket, the animal intake or the carcass.</p>
+                <footer>
+                    <button name="action_confirm" string="Weight Is Right, Receive" type="object" class="btn-primary"/>
+                    <button string="Go Back" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

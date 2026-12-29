@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_reason_wizard_view_form" model="ir.ui.view">
+        <field name="name">fp.reason.wizard.form</field>
+        <field name="model">fp.reason.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="action" invisible="1"/>
+                <field name="res_model" invisible="1"/>
+                <field name="res_id" invisible="1"/>
+                <field name="has_open_hold" invisible="1"/>
+                <group>
+                    <field name="hold_decision" invisible="not has_open_hold" required="has_open_hold"/>
+                    <field name="reason" placeholder="Why? The reason is kept in the audit log."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_reason_wizard_action_lot_release" model="ir.actions.act_window">
+        <field name="name">Release lot</field>
+        <field name="res_model">fp.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_action': 'lot_release', 'default_res_model': 'stock.lot', 'default_res_id': active_id}</field>
+    </record>
+    <record id="fp_reason_wizard_action_lot_reject" model="ir.actions.act_window">
+        <field name="name">Reject lot</field>
+        <field name="res_model">fp.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_action': 'lot_reject', 'default_res_model': 'stock.lot', 'default_res_id': active_id}</field>
+    </record>
+    <record id="fp_reason_wizard_action_hold_release" model="ir.actions.act_window">
+        <field name="name">Release hold</field>
+        <field name="res_model">fp.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_action': 'hold_release', 'default_res_model': 'fp.hold', 'default_res_id': active_id}</field>
+    </record>
+    <record id="fp_reason_wizard_action_hold_reject" model="ir.actions.act_window">
+        <field name="name">Reject the lot</field>
+        <field name="res_model">fp.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_action': 'hold_reject', 'default_res_model': 'fp.hold', 'default_res_id': active_id}</field>
+    </record>
+    <record id="fp_reason_wizard_action_ncr_close" model="ir.actions.act_window">
+        <field name="name">Close NCR</field>
+        <field name="res_model">fp.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_action': 'ncr_close', 'default_res_model': 'fp.ncr', 'default_res_id': active_id}</field>
+    </record>
+    <record id="fp_reason_wizard_action_complaint_close" model="ir.actions.act_window">
+        <field name="name">Close complaint</field>
+        <field name="res_model">fp.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_action': 'complaint_close', 'default_res_model': 'fp.complaint', 'default_res_id': active_id}</field>
+    </record>
+</odoo>

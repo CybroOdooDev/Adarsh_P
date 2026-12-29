@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_schedule_confirm_wizard_view_form" model="ir.ui.view">
+        <field name="name">fp.schedule.confirm.wizard.form</field>
+        <field name="model">fp.schedule.confirm.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Check Before Creating Orders">
+                <div class="alert alert-danger" role="alert" invisible="not skipped">
+                    <strong>No active recipe, so no order is created for:</strong>
+                    <field name="skipped" nolabel="1"/>
+                </div>
+                <div class="alert alert-warning" role="alert" invisible="not full">
+                    <strong>More work than the line has hours, and no earlier week can take it:</strong>
+                    <field name="full" nolabel="1"/>
+                </div>
+                <div class="alert alert-info" role="alert" invisible="not early">
+                    <strong>The line is full this week, so this part is made earlier:</strong>
+                    <field name="early" nolabel="1"/>
+                </div>
+                <p>
+                    Orders that will be created: <strong><field name="order_count" class="oe_inline"/></strong><br/>
+                    <span invisible="not skipped">Do you want to continue with the valid lines?</span>
+                    <span invisible="skipped">Do you want to continue?</span>
+                </p>
+                <footer>
+                    <button name="action_continue" string="Continue with Valid Lines" type="object"
+                            class="btn-primary" invisible="not skipped" data-hotkey="q"/>
+                    <button name="action_continue" string="Continue" type="object"
+                            class="btn-primary" invisible="skipped" data-hotkey="q"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

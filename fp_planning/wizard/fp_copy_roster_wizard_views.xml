@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_copy_roster_wizard_view_form" model="ir.ui.view">
+        <field name="name">fp.copy.roster.wizard.form</field>
+        <field name="model">fp.copy.roster.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Copy Previous Week Roster">
+                <group>
+                    <field name="source_week_start"/>
+                    <field name="target_week_start"/>
+                    <field name="overwrite_existing"/>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                </group>
+                <p class="text-muted">
+                    Published shifts from the source week are copied as <strong>Draft</strong>
+                    so you can review before publishing. Leave entries are preserved.
+                </p>
+                <footer>
+                    <button name="action_copy_roster" string="Copy Roster" type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_copy_roster_wizard_action" model="ir.actions.act_window">
+        <field name="name">Copy Previous Week</field>
+        <field name="res_model">fp.copy.roster.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
+

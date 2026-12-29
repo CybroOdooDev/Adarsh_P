@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="kpi_active_recipes" model="fp.kpi">
+        <field name="name">Active recipe versions</field>
+        <field name="code">active_recipe_versions</field>
+        <field name="kind">tile</field>
+        <field name="section">quality</field>
+        <field name="sequence">60</field>
+        <field name="res_model">fp.recipe.version</field>
+        <field name="domain">[('state', '=', 'active')]</field>
+        <field name="action_xmlid">fp_recipe.fp_recipe_version_action</field>
+    </record>
+    <record id="kpi_pending_substitutes" model="fp.kpi">
+        <field name="name">Substitutes pending QA approval</field>
+        <field name="code">pending_recipe_substitutes</field>
+        <field name="kind">tile</field>
+        <field name="section">quality</field>
+        <field name="sequence">65</field>
+        <field name="res_model">fp.recipe.substitute</field>
+        <field name="domain">[('state', '=', 'pending')]</field>
+        <field name="warn_above">1</field>
+        <field name="group_id" eval="ref('fp_base.group_fp_qa_manager')"/>
+        <field name="action_xmlid">fp_recipe.fp_recipe_substitute_action</field>
+    </record>
+    <record id="kpi_recipe_allergen_review" model="fp.kpi">
+        <field name="name">Recipes needing allergen review</field>
+        <field name="code">recipe_allergen_review</field>
+        <field name="kind">tile</field>
+        <field name="section">quality</field>
+        <field name="sequence">70</field>
+        <field name="res_model">fp.recipe.version</field>
+        <field name="domain">[('allergen_review_needed', '=', True), ('state', 'in', ['qa_approved', 'active'])]</field>
+        <field name="warn_above">1</field>
+        <field name="group_id" eval="ref('fp_base.group_fp_qa_manager')"/>
+        <field name="action_xmlid">fp_recipe.fp_recipe_version_action</field>
+    </record>
+    <record id="kpi_shelf_life_test_due" model="fp.kpi">
+        <field name="name">Shelf-life tests due</field>
+        <field name="code">shelf_life_test_due</field>
+        <field name="kind">tile</field>
+        <field name="section">quality</field>
+        <field name="sequence">75</field>
+        <field name="res_model">fp.shelf.life.study</field>
+        <field name="domain">[('next_test_date', '!=', False), ('next_test_date', '&lt;=', context_today().strftime('%Y-%m-%d'))]</field>
+        <field name="warn_above">1</field>
+        <field name="group_id" eval="ref('fp_recipe.group_fp_recipe_shelf_life')"/>
+        <field name="action_xmlid">fp_recipe.fp_shelf_life_study_action</field>
+    </record>
+</odoo>

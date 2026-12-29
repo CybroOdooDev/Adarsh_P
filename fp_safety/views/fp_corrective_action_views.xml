@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_corrective_action_view_list" model="ir.ui.view">
+        <field name="name">fp.corrective.action.list</field>
+        <field name="model">fp.corrective.action</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="overdue" decoration-success="state == 'verified'">
+                <field name="name"/>
+                <field name="ncr_id"/>
+                <field name="description"/>
+                <field name="responsible_id" widget="many2one_avatar_user"/>
+                <field name="due_date"/>
+                <field name="overdue" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'done'" decoration-success="state == 'verified'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_corrective_action_view_form" model="ir.ui.view">
+        <field name="name">fp.corrective.action.form</field>
+        <field name="model">fp.corrective.action</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_done" type="object" string="Mark done" class="btn-primary"
+                            invisible="state != 'open'"/>
+                    <button name="action_verify" type="object" string="Verify" class="btn-primary"
+                            invisible="state != 'done'"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <button name="action_send_back" type="object" string="Send back"
+                            invisible="state != 'done'"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="open,done,verified"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="ncr_id" readonly="state == 'verified'"/>
+                            <field name="lot_id"/>
+                            <field name="responsible_id" readonly="state == 'verified'"/>
+                            <field name="due_date" readonly="state == 'verified'"/>
+                            <field name="overdue" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="plant_id"/>
+                            <field name="done_by" invisible="state == 'open'"/>
+                            <field name="done_date" invisible="state == 'open'"/>
+                            <field name="verified_by" invisible="state != 'verified'"/>
+                            <field name="verified_date" invisible="state != 'verified'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" readonly="state == 'verified'"/>
+                        <field name="action_taken" readonly="state != 'open'"/>
+                        <field name="verification_note" readonly="state != 'done'"
+                               invisible="state == 'open' and not verification_note"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_corrective_action_view_search" model="ir.ui.view">
+        <field name="name">fp.corrective.action.search</field>
+        <field name="model">fp.corrective.action</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="ncr_id"/>
+                <field name="responsible_id"/>
+                <filter name="mine" string="My actions" domain="[('responsible_id', '=', uid)]"/>
+                <filter name="open" string="Open" domain="[('state', '=', 'open')]"/>
+                <filter name="to_verify" string="To verify" domain="[('state', '=', 'done')]"/>
+                <filter name="overdue" string="Overdue" domain="[('overdue', '=', True)]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_responsible" string="Responsible" context="{'group_by': 'responsible_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_corrective_action_action" model="ir.actions.act_window">
+        <field name="name">Corrective Actions</field>
+        <field name="res_model">fp.corrective.action</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No corrective action yet</p>
+            <p>Add actions from a non-conformance. The non-conformance can only be closed when every action is verified.</p>
+        </field>
+    </record>
+</odoo>

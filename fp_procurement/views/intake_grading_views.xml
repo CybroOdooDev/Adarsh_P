@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Rate Chart Views -->
+    <record id="view_intake_rate_chart_list" model="ir.ui.view">
+        <field name="name">intake.rate.chart.list</field>
+        <field name="model">intake.rate.chart</field>
+        <field name="arch" type="xml">
+            <list string="Intake Rate Charts">
+                <field name="name"/>
+                <field name="product_ids" widget="many2many_tags"/>
+                <field name="partner_id"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_intake_rate_chart_form" model="ir.ui.view">
+        <field name="name">intake.rate.chart.form</field>
+        <field name="model">intake.rate.chart</field>
+        <field name="arch" type="xml">
+            <form string="Intake Rate Chart">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Raw Materials" name="materials">
+                            <field name="product_ids">
+                                <list>
+                                    <field name="default_code"/>
+                                    <field name="display_name" string="Raw Material"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Quality Rules" name="rules">
+                            <field name="parameter_ids">
+                                <list>
+                                    <field name="parameter_id"/>
+                                    <field name="condition_count"/>
+                                    <field name="summary"/>
+                                </list>
+                                <form string="Quality Rules">
+                                    <group>
+                                        <field name="parameter_id" options="{'no_create': True}"/>
+                                    </group>
+                                    <field name="line_ids" nolabel="1">
+                                        <list editable="bottom">
+                                            <field name="min_value"/>
+                                            <field name="max_value"/>
+                                            <field name="adjustment_type" readonly="is_reject_range"/>
+                                            <field name="adjustment_value" readonly="is_reject_range" force_save="1"/>
+                                            <field name="is_reject_range"/>
+                                        </list>
+                                    </field>
+                                </form>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_intake_rate_chart" model="ir.actions.act_window">
+        <field name="name">Rate Charts</field>
+        <field name="res_model">intake.rate.chart</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Intake Grading Views -->
+    <record id="view_intake_grading_list" model="ir.ui.view">
+        <field name="name">intake.grading.list</field>
+        <field name="model">intake.grading</field>
+        <field name="arch" type="xml">
+            <list string="Intake Gradings">
+                <field name="name"/>
+                <field name="picking_id"/>
+                <field name="purchase_id"/>
+                <field name="partner_id"/>
+                <field name="product_id"/>
+                <field name="base_price"/>
+                <field name="total_adjustment"/>
+                <field name="final_price"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'" decoration-info="state == 'graded'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_intake_grading_form" model="ir.ui.view">
+        <field name="name">intake.grading.form</field>
+        <field name="model">intake.grading</field>
+        <field name="arch" type="xml">
+            <form string="Intake Grading">
+                <header>
+                    <button name="action_grade" string="Grade" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" groups="fp_procurement.group_gate_manager" string="Approve &amp; Update Price" type="object" class="btn-primary" invisible="state != 'graded'"/>
+                    <button name="action_reject" groups="fp_procurement.group_gate_manager" string="Reject" type="object" class="btn-danger" invisible="state not in ('draft', 'graded')"/>
+                    <button name="action_retest" groups="fp_procurement.group_gate_manager" string="Retest" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,graded,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="picking_id"/>
+                            <field name="purchase_id"/>
+                            <field name="partner_id"/>
+                            <field name="product_id"/>
+                        </group>
+                        <group>
+                            <field name="rate_chart_id"/>
+                            <field name="base_price"/>
+                            <field name="total_adjustment"/>
+                            <field name="final_price"/>
+                            <field name="has_rejection"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Quality Readings" name="readings">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="parameter_id" options="{'no_create': True}"/>
+                                    <field name="measured_value"/>
+                                    <field name="matched_rule_id"/>
+                                    <field name="adjustment_amount"/>
+                                    <field name="is_out_of_spec"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_intake_grading" model="ir.actions.act_window">
+        <field name="name">Intake Gradings</field>
+        <field name="res_model">intake.grading</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

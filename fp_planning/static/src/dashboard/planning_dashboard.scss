@@ -1,0 +1,64 @@
+// Planning dashboard: the running shift and the coverage of the week.
+.o_fpp.o_fpp_workforce {
+    .o_fpp_facts_2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .o_fpp_now_faces { display: flex; justify-content: center; margin-bottom: 16px; }
+    .o_fpp_now .o_fpp_rings { width: 190px; height: 190px; circle { stroke-width: 13; } }
+    .o_fpp_now .o_fpp_center b { font-size: 44px; }
+    .o_fpp_shifts .o_fpp_donut_row { flex-direction: column; gap: 14px; }
+    .o_fpp_shifts .o_fpp_legend { width: 100%; }
+    .o_fpp_start { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .o_fpp_rank_name small { display: inline; margin-left: 6px; }
+
+    .o_fpp_ready { display: flex; flex-direction: column; .o_fpp_gauges { margin: auto 0; } .o_fpp_ring { width: 164px; height: 164px; b { font-size: 32px; } } }
+
+    .o_fpp_week { display: flex; flex-direction: column; }
+    .o_fpp_heat_wrap { flex: 1; overflow-x: auto; }
+    .o_fpp_heat {
+        width: 100%;
+        min-width: 520px;
+        height: 100%;
+        border-collapse: separate;
+        border-spacing: 5px;
+        table-layout: fixed;
+        th, tfoot td { padding: 2px 0; text-align: center; font-weight: 700; }
+        th:first-child { width: 112px; text-align: left; }
+        thead th {
+            color: var(--fpp-mut);
+            font-size: 12.5px;
+            b { display: block; color: var(--fpp-ink); font-size: 17px; font-weight: 800; line-height: 1.2; }
+            &.o_fpp_day_on { border-bottom: 3px solid var(--fpp-mark); }
+            &.o_fpp_day_today b { color: #B8500C; }
+        }
+        tbody td { height: 54px; padding: 0; }
+        tfoot { th, td { color: var(--fpp-mut); font-size: 13px; } td { color: var(--fpp-ink); font-weight: 800; } }
+    }
+    .o_fpp_heat_cell {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        min-height: 54px;
+        border: 0;
+        border-radius: 12px;
+        // one hue, light to strong with the number of people
+        background: color-mix(in srgb, #EE8433 var(--fpp-heat, 0%), #FFF3E8);
+        font-size: 17px;
+        font-weight: 800;
+        &:hover { box-shadow: inset 0 0 0 2px var(--fpp-cocoa); }
+        i { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--fpp-cocoa); box-shadow: 0 0 0 2px #fff; }
+    }
+    .o_fpp_heat_none { background: var(--fpp-card2); color: var(--fpp-mut); font-weight: 500; }
+    .o_fpp_heat_key {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 22px;
+        margin-top: 12px;
+        color: var(--fpp-mut);
+        font-size: 12.5px;
+        font-weight: 600;
+        span { display: flex; align-items: center; gap: 8px; }
+    }
+    .o_fpp_heat_ramp { width: 84px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #FFF3E8, #EE8433); }
+    .o_fpp_heat_dot { width: 8px; height: 8px; border-radius: 50%; background: var(--fpp-cocoa); }
+}

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- "Collected from Farmers" next to "Purchase" on the product form -->
+    <record id="product_template_form_view_farmer_collectable" model="ir.ui.view">
+        <field name="name">product.template.form.farmer.collectable</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='options']" position="inside">
+                <span name="farmer_collectable_option" class="d-inline-flex" invisible="type == 'combo'">
+                    <field name="fp_farmer_collectable" widget="boolean_checkbox" class="w-auto"/>
+                    <label for="fp_farmer_collectable"/>
+                </span>
+                <!-- without units of measure the form has no unit: the kg proposed for meat would not be saved -->
+                <field name="uom_id" invisible="1" groups="!uom.group_uom"/>
+                <field name="fp_livestock_enabled" invisible="1"/>
+                <field name="fp_carcass_enabled" invisible="1"/>
+                <span name="animal_option" class="d-inline-flex"
+                      invisible="not fp_livestock_enabled or type == 'combo' or fp_is_meat">
+                    <field name="fp_is_animal" widget="boolean_checkbox" class="w-auto"/>
+                    <label for="fp_is_animal"/>
+                </span>
+                <span name="meat_option" class="d-inline-flex"
+                      invisible="not fp_carcass_enabled or type == 'combo' or fp_is_animal">
+                    <field name="fp_is_meat" widget="boolean_checkbox" class="w-auto"/>
+                    <label for="fp_is_meat"/>
+                </span>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Farmer collection price in the product's Food tab: Cost, or one price per shift -->
+    <record id="product_template_form_view_farmer_price" model="ir.ui.view">
+        <field name="name">product.template.form.farmer.price</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="fp_base.product_template_view_form_fp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='fp_food']//field[@name='fp_default_lot_status']" position="after">
+                <field name="fp_species" invisible="not fp_is_animal and not fp_is_meat" required="fp_is_animal"/>
+            </xpath>
+            <xpath expr="//page[@name='fp_food']" position="inside">
+                <group name="fp_farmer_collection" string="Farmer collection price" invisible="not fp_farmer_collectable">
+                    <div class="text-muted" colspan="2">
+                        Farmers are paid the product <strong>Cost</strong> per unit (General Information tab)<span
+                        groups="fp_procurement.group_fp_collection_shift">, or the price of the shift below when
+                        shift-wise pricing is on</span>. Price changes are logged in the chatter.
+                    </div>
+                    <field name="fp_shift_pricing" groups="fp_procurement.group_fp_collection_shift"/>
+                </group>
+                <field name="fp_shift_price_ids" groups="fp_procurement.group_fp_collection_shift"
+                       invisible="not fp_farmer_collectable or not fp_shift_pricing">
+                    <list editable="bottom">
+                        <field name="sequence" column_invisible="True"/>
+                        <field name="shift_id" options="{'no_create': True}"/>
+                        <field name="price"/>
+                        <field name="uom_id"/>
+                        <field name="currency_id" column_invisible="True"/>
+                    </list>
+                </field>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_search_view_farmer_collectable" model="ir.ui.view">
+        <field name="name">product.template.search.farmer.collectable</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_to_sell']" position="before">
+                <filter string="Collected from Farmers" name="filter_farmer_collectable"
+                        domain="[('fp_farmer_collectable', '=', True)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_fp_collectable_products" model="ir.actions.act_window">
+        <field name="name">Collectable Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="domain">[('fp_farmer_collectable', '=', True)]</field>
+        <field name="context">{'default_fp_farmer_collectable': True, 'default_purchase_ok': True, 'default_sale_ok': False, 'default_is_storable': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add the products you collect from farmers</p>
+            <p>For example raw milk (litres), paddy (kg) or fresh fruit (kg). Only these products can be chosen on shift
+                sheets, collections and dispatches. Farmers are paid the product Cost, or its shift price. On any product, tick "Collected from Farmers".</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_shelf_life_study_view_list" model="ir.ui.view">
+        <field name="name">fp.shelf.life.study.list</field>
+        <field name="model">fp.shelf.life.study</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'approved'" decoration-muted="state == 'rejected'">
+                <field name="name"/>
+                <field name="product_tmpl_id"/>
+                <field name="version_id"/>
+                <field name="study_type"/>
+                <field name="storage_class_id" optional="show"/>
+                <field name="plant_id" optional="hide"/>
+                <field name="start_date"/>
+                <field name="next_test_date" invisible="not next_test_date"/>
+                <field name="target_days"/>
+                <field name="validated_days"/>
+                <field name="approved_days" string="Approved (days)" invisible="state != 'approved'"/>
+                <field name="responsible_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'running'"
+                       decoration-warning="state == 'done'" decoration-success="state == 'approved'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_shelf_life_study_view_form" model="ir.ui.view">
+        <field name="name">fp.shelf.life.study.form</field>
+        <field name="model">fp.shelf.life.study</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start Study" class="btn-primary"
+                            invisible="state != 'draft'" groups="fp_recipe.group_fp_rnd_user"/>
+                    <button name="action_open_finish_wizard" type="object" string="Finish Testing" class="btn-primary"
+                            invisible="state != 'running'" groups="fp_recipe.group_fp_rnd_user"/>
+                    <button name="action_approve" type="object" string="QA Approve" class="btn-primary"
+                            invisible="state != 'done'" groups="fp_base.group_fp_qa_manager"/>
+                    <button name="%(fp_recipe_reason_action_shelf_life_reject)d" type="action" string="Reject"
+                            invisible="state not in ('running', 'done')"
+                            groups="fp_recipe.group_fp_rnd_manager,fp_base.group_fp_qa_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,running,done,approved"/>
+                </header>
+                <sheet>
+                    <field name="has_failed" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_audit_log" type="object" class="oe_stat_button" icon="fa-history"
+                                groups="fp_base.group_fp_qa_manager,fp_recipe.group_fp_rnd_user">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Audit Log</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not formula_changed">
+                        The recipe version changed after this study started. The results no longer apply to its formula.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not has_failed or state not in ('running', 'done')">
+                        The product failed on day <field name="failed_day" class="oe_inline"/>. No later test is needed.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Recipe">
+                            <field name="version_id" readonly="id or context.get('default_version_id')" force_save="1"
+                                   options="{'no_create': True}"/>
+                            <field name="product_tmpl_id"/>
+                            <field name="plant_id" invisible="not plant_id"/>
+                            <field name="responsible_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Study">
+                            <field name="study_type" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
+                            <!-- both from the product -->
+                            <field name="storage_class_id" readonly="1"/>
+                            <field name="storage_temperature" readonly="1" invisible="study_type != 'accelerated'"/>
+                            <field name="test_temperature" readonly="state != 'draft'" invisible="study_type != 'accelerated'"/>
+                            <field name="q10" readonly="state != 'draft'" invisible="study_type != 'accelerated'"/>
+                            <field name="acceleration_factor" invisible="study_type != 'accelerated'"/>
+                        </group>
+                        <group string="Plan">
+                            <field name="start_date" readonly="state != 'draft'"/>
+                            <field name="target_days" readonly="state != 'draft'"/>
+                            <field name="safety_margin_pct" readonly="state != 'draft'"/>
+                            <field name="next_test_date" invisible="not next_test_date"/>
+                        </group>
+                        <group string="Outcome" invisible="state == 'draft'">
+                            <field name="finish_date" invisible="not finish_date"/>
+                            <field name="validated_days"/>
+                            <field name="recommended_days"/>
+                            <field name="approved_days" readonly="state != 'done'" invisible="state not in ('done', 'approved')"/>
+                            <field name="approved_by" invisible="not approved_by"/>
+                            <field name="approved_date" invisible="not approved_by"/>
+                            <field name="reject_reason" invisible="not reject_reason"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Results" name="results" invisible="state == 'draft'">
+                            <field name="result_ids" nolabel="1" readonly="state != 'running'">
+                                <list editable="bottom" create="0" delete="0" limit="200"
+                                      decoration-danger="state == 'fail'" decoration-success="state == 'pass'"
+                                      decoration-muted="state == 'skipped'">
+                                    <field name="day" readonly="1"/>
+                                    <field name="planned_date" readonly="1"/>
+                                    <field name="criterion_id" readonly="1" options="{'no_open': True}"/>
+                                    <field name="test_type" column_invisible="1"/>
+                                    <field name="limit_display"/>
+                                    <field name="value" invisible="test_type != 'numeric'"/>
+                                    <field name="value_entered" width="80px" invisible="test_type != 'numeric'"/>
+                                    <field name="verdict" invisible="test_type == 'numeric'"/>
+                                    <field name="observation"/>
+                                    <field name="tested_date" optional="show"/>
+                                    <field name="tested_by" readonly="1" optional="hide"/>
+                                    <field name="state" widget="badge" decoration-danger="state == 'fail'"
+                                           decoration-success="state == 'pass'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Acceptance Criteria" name="criteria">
+                            <button name="action_load_criteria" type="object" string="Load from QC Template"
+                                    class="btn-secondary mb-2" invisible="state != 'draft'"
+                                    groups="fp_recipe.group_fp_rnd_user"/>
+                            <field name="criterion_ids" nolabel="1" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="from_template" column_invisible="1"/>
+                                    <field name="parameter_id" readonly="from_template" optional="show" domain="[('is_shelf_life', '=', True)]"
+                                           context="{'default_is_shelf_life': True}"/>
+                                    <field name="name" readonly="from_template"/>
+                                    <field name="test_type" readonly="from_template"/>
+                                    <field name="has_min" readonly="from_template" invisible="test_type != 'numeric'"/>
+                                    <field name="min_value" readonly="from_template" invisible="test_type != 'numeric' or not has_min"/>
+                                    <field name="has_max" readonly="from_template" invisible="test_type != 'numeric'"/>
+                                    <field name="max_value" readonly="from_template" invisible="test_type != 'numeric' or not has_max"/>
+                                    <field name="unit" readonly="from_template" invisible="test_type != 'numeric'"/>
+                                    <field name="method" readonly="from_template" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Test Days" name="test_days">
+                            <button name="action_plan_test_days" type="object" string="Plan from Target Shelf Life"
+                                    class="btn-secondary mb-2" invisible="state != 'draft'"
+                                    groups="fp_recipe.group_fp_rnd_user"/>
+                            <field name="test_day_ids" nolabel="1" readonly="state != 'draft'">
+                                <list editable="bottom" decoration-danger="state == 'fail'"
+                                      decoration-success="state == 'pass'" decoration-muted="state == 'skipped'">
+                                    <field name="day"/>
+                                    <field name="planned_date"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Conclusion and Notes" name="notes">
+                            <field name="notes" nolabel="1" readonly="state in ('approved', 'rejected')"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_shelf_life_study_view_search" model="ir.ui.view">
+        <field name="name">fp.shelf.life.study.search</field>
+        <field name="model">fp.shelf.life.study</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_tmpl_id"/>
+                <field name="version_id"/>
+                <filter name="running" string="In Progress" domain="[('state', '=', 'running')]"/>
+                <filter name="to_approve" string="To Approve" domain="[('state', '=', 'done')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <separator/>
+                <filter name="test_due" string="Test Due" domain="[('next_test_date', '&lt;=', 'today')]"/>
+                <separator/>
+                <filter name="real_time" string="Real Time" domain="[('study_type', '=', 'real_time')]"/>
+                <filter name="accelerated" string="Accelerated" domain="[('study_type', '=', 'accelerated')]"/>
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter name="group_version" string="Recipe Version" context="{'group_by': 'version_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_shelf_life_study_action" model="ir.actions.act_window">
+        <field name="name">Shelf-Life Studies</field>
+        <field name="res_model">fp.shelf.life.study</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Start your first shelf-life study</p>
+            <p>Test samples of a recipe version over time. The approved result sets the expiry of the product.</p>
+        </field>
+    </record>
+</odoo>

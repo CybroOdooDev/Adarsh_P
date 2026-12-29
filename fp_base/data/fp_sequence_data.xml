@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_fp_hold" model="ir.sequence">
+        <field name="name">Hold</field>
+        <field name="code">fp.hold</field>
+        <field name="prefix">HOLD/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_ncr" model="ir.sequence">
+        <field name="name">Non-Conformance Report</field>
+        <field name="code">fp.ncr</field>
+        <field name="prefix">NCR/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_capa" model="ir.sequence">
+        <field name="name">CAPA</field>
+        <field name="code">fp.capa</field>
+        <field name="prefix">CAPA/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="seq_fp_complaint" model="ir.sequence">
+        <field name="name">Customer Complaint</field>
+        <field name="code">fp.complaint</field>
+        <field name="prefix">CMP/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_calibration" model="ir.sequence">
+        <field name="name">Equipment Calibration</field>
+        <field name="code">fp.calibration</field>
+        <field name="prefix">CAL/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_quality_check" model="ir.sequence">
+        <field name="name">QC Check</field>
+        <field name="code">fp.quality.check</field>
+        <field name="prefix">QC/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_fp_quality_coa" model="ir.sequence">
+        <field name="name">Certificate of Analysis</field>
+        <field name="code">fp.quality.coa</field>
+        <field name="prefix">COA/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+    <record id="seq_fp_quality_oos" model="ir.sequence">
+        <field name="name">OOS Investigation</field>
+        <field name="code">fp.quality.oos</field>
+        <field name="prefix">OOS/%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

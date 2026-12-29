@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Food Safety screens live under the headings of the Food Processing app (fp_base).
+         No app or top-bar area is created here. -->
+    <menuitem id="menu_fp_haccp_plans" name="HACCP Plans" parent="fp_base.menu_fp_sec_food_safety" sequence="10"
+              groups="fp_safety.group_fp_safety_haccp"
+              action="fp_haccp_plan_action"/>
+    <menuitem id="menu_fp_ccp_logs" name="CCP Monitoring" parent="fp_base.menu_fp_sec_food_safety" sequence="20"
+              groups="fp_safety.group_fp_safety_haccp"
+              action="fp_ccp_log_action"/>
+    <menuitem id="menu_fp_heat_treatment_records" name="Heat-Treatment Records" parent="fp_base.menu_fp_sec_food_safety" sequence="30"
+              groups="fp_safety.group_fp_safety_heat_treatment"
+              action="fp_heat_treatment_record_action"/>
+
+    <menuitem id="menu_fp_line_readiness" name="Line Readiness" parent="fp_base.menu_fp_sec_food_safety" sequence="40"
+              groups="fp_safety.group_fp_safety_sanitation"
+              action="fp_line_readiness_action"/>
+    <menuitem id="menu_fp_sanitation_logs" name="Cleaning Records" parent="fp_base.menu_fp_sec_food_safety" sequence="50"
+              groups="fp_safety.group_fp_safety_sanitation"
+              action="fp_sanitation_log_action"/>
+
+    <!-- Prerequisite registers -->
+    <menuitem id="menu_fp_sec_prerequisites" name="Prerequisites" parent="fp_base.menu_fp_safety_control" sequence="17"
+              groups="fp_safety.group_fp_safety_prp"/>
+    <menuitem id="menu_fp_pest_records" name="Pest Control" parent="menu_fp_sec_prerequisites" sequence="10"
+              groups="fp_safety.group_fp_safety_prp" action="fp_pest_record_action"/>
+    <menuitem id="menu_fp_water_tests" name="Water Tests" parent="menu_fp_sec_prerequisites" sequence="20"
+              groups="fp_safety.group_fp_safety_prp" action="fp_water_test_action"/>
+    <menuitem id="menu_fp_foreign_bodies" name="Foreign Bodies" parent="menu_fp_sec_prerequisites" sequence="30"
+              groups="fp_safety.group_fp_safety_prp" action="fp_foreign_body_action"/>
+    <menuitem id="menu_fp_hygiene_signoffs" name="Hygiene Sign-offs" parent="fp_base.menu_fp_sec_equipment" sequence="30"
+              groups="fp_safety.group_fp_safety_hygiene" action="fp_hygiene_signoff_action"/>
+    <menuitem id="menu_fp_detector_equipment" name="Equipment" parent="fp_base.menu_fp_sec_equipment" sequence="10"
+              groups="fp_safety.group_fp_safety_detector" action="fp_detector_equipment_action"/>
+    <record id="fp_base.menu_fp_equipment_calibration" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <menuitem id="menu_fp_detector_verifications" name="Detector Verifications" parent="fp_base.menu_fp_sec_equipment" sequence="50"
+              groups="fp_safety.group_fp_safety_detector" action="fp_detector_verification_action"/>
+
+    <!-- Visitor and Contractor Management -->
+    <menuitem id="menu_fp_sec_visitors" name="Visitors and Contractors" parent="fp_base.menu_fp_safety_control" sequence="19"
+              groups="fp_safety.group_fp_safety_visitor"/>
+    <menuitem id="menu_fp_visits" name="Visitor &amp; Contractor Visits" parent="menu_fp_sec_visitors" sequence="10"
+              groups="fp_safety.group_fp_safety_visitor" action="fp_visit_action"/>
+    <menuitem id="menu_fp_visit_incidents" name="Visitor Incidents" parent="menu_fp_sec_visitors" sequence="40"
+              groups="fp_safety.group_fp_safety_incident" action="fp_incident_action_visit"/>
+
+    <!-- Configuration > Quality and Safety -->
+    <menuitem id="menu_fp_pest_devices" name="Pest Control Devices" parent="fp_base.menu_fp_cfg_quality" sequence="80"
+              groups="fp_safety.group_fp_safety_prp" action="fp_pest_device_action"/>
+    <menuitem id="menu_fp_water_points" name="Water Sampling Points" parent="fp_base.menu_fp_cfg_quality" sequence="82"
+              groups="fp_safety.group_fp_safety_prp" action="fp_water_point_action"/>
+    <menuitem id="menu_fp_water_parameters" name="Water Parameters" parent="fp_base.menu_fp_cfg_quality" sequence="84"
+              groups="fp_safety.group_fp_safety_prp" action="fp_water_parameter_action"/>
+    <menuitem id="menu_fp_hazards" name="Hazards" parent="fp_base.menu_fp_cfg_quality" sequence="50"
+              groups="fp_safety.group_fp_safety_haccp"
+              action="fp_hazard_action"/>
+    <menuitem id="menu_fp_ccps" name="Critical Control Points" parent="fp_base.menu_fp_cfg_quality" sequence="60"
+              groups="fp_safety.group_fp_safety_haccp"
+              action="fp_ccp_action"/>
+    <menuitem id="menu_fp_sanitation_plans" name="Sanitation Plans" parent="fp_base.menu_fp_cfg_quality" sequence="70"
+              groups="fp_safety.group_fp_safety_sanitation"
+              action="fp_sanitation_plan_action"/>
+
+    <!-- Product claims -->
+    <menuitem id="menu_fp_product_claims" name="Product Claims" parent="fp_base.menu_fp_sec_compliance" sequence="6"
+              groups="fp_safety.group_fp_safety_claims" action="fp_product_claim_action"/>
+    <!-- Pre-work checklists and inspections -->
+    <menuitem id="menu_fp_sec_prework" name="Pre-work Checks" parent="fp_base.menu_fp_safety_control" sequence="18"
+              groups="fp_safety.group_fp_safety_prework"/>
+    <menuitem id="menu_fp_prework_mine" name="My Pre-work Check" parent="menu_fp_sec_prework" sequence="10"
+              action="fp_prework_check_action_mine"/>
+    <menuitem id="menu_fp_prework_today" name="Today's Clearance" parent="menu_fp_sec_prework" sequence="20"
+              action="fp_prework_check_action_today"/>
+    <menuitem id="menu_fp_prework_checks" name="All Pre-work Checks" parent="menu_fp_sec_prework" sequence="30"
+              action="fp_prework_check_action"/>
+    <menuitem id="menu_fp_prework_inspections" name="Inspections" parent="menu_fp_sec_prework" sequence="40"
+              action="fp_prework_inspection_action" groups="fp_safety.group_fp_prework_inspector"/>
+    <menuitem id="menu_fp_prework_actions" name="Employee Actions" parent="menu_fp_sec_prework" sequence="50"
+              action="fp_prework_action_action" groups="fp_safety.group_fp_prework_inspector"/>
+    <menuitem id="menu_fp_prework_checklists_setup" name="Checklists" parent="menu_fp_sec_prework" sequence="60"
+              action="fp_prework_checklist_action" groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+    <menuitem id="menu_fp_prework_checklists" name="Pre-work Checklists" parent="fp_base.menu_fp_cfg_quality" sequence="90"
+              action="fp_prework_checklist_action" groups="fp_safety.group_fp_safety_prework"/>
+    <menuitem id="menu_fp_work_shifts" name="Work Shifts" parent="fp_base.menu_fp_cfg_quality" sequence="95"
+              action="fp_base.fp_work_shift_action" groups="fp_safety.group_fp_safety_prework"/>
+
+    <!-- Environmental monitoring -->
+    <menuitem id="menu_fp_em" name="Environmental Monitoring" parent="fp_base.menu_fp_safety_control" sequence="18"
+              groups="fp_safety.group_fp_safety_em"/>
+    <menuitem id="menu_fp_em_samples" name="Samples" parent="menu_fp_em" sequence="10"
+              groups="fp_safety.group_fp_safety_em" action="action_fp_em_sample"/>
+    <menuitem id="menu_fp_em_sites" name="Sampling Points" parent="menu_fp_em" sequence="20"
+              groups="fp_safety.group_fp_safety_em" action="action_fp_em_site"/>
+    <menuitem id="menu_fp_em_organisms" name="Monitoring Organisms" parent="fp_base.menu_fp_cfg_quality" sequence="90"
+              groups="fp_safety.group_fp_safety_em" action="action_fp_em_organism"/>
+    <menuitem id="menu_fp_em_limits" name="Environmental Limits by Zone" parent="fp_base.menu_fp_cfg_quality" sequence="95"
+              groups="fp_safety.group_fp_safety_em" action="action_fp_em_limit"/>
+
+    <!-- Safety reports: their own heading, so they do not depend on the quality control menus -->
+    <menuitem id="menu_fp_safety_reporting" name="Safety Reports" parent="fp_base.menu_fp_reporting" sequence="35"
+              groups="fp_safety.group_fp_safety_em"/>
+    <menuitem id="menu_fp_em_trend" name="Environmental Trends" parent="menu_fp_safety_reporting" sequence="10"
+              groups="fp_safety.group_fp_safety_em" action="action_fp_em_trend"/>
+    <menuitem id="menu_fp_em_zone" name="Excursions by Zone" parent="menu_fp_safety_reporting" sequence="20"
+              groups="fp_safety.group_fp_safety_em" action="action_fp_em_zone"/>
+    <!-- Food safety incidents -->
+    <menuitem id="menu_fp_sec_incidents" name="Incidents" parent="fp_base.menu_fp_safety_control" sequence="12"
+              groups="fp_safety.group_fp_safety_incident"/>
+    <menuitem id="menu_fp_incident_report" name="Report an Incident" parent="menu_fp_sec_incidents" sequence="10"
+              action="fp_incident_action_report"/>
+    <menuitem id="menu_fp_incidents" name="Incidents" parent="menu_fp_sec_incidents" sequence="20"
+              action="fp_incident_action"/>
+    <menuitem id="menu_fp_incident_recalls" name="Withdrawals and Recalls" parent="menu_fp_sec_incidents" sequence="30"
+              action="fp_incident_action_recall" groups="fp_safety.group_fp_incident_manager,fp_base.group_fp_manager"/>
+    <menuitem id="menu_fp_incident_analysis" name="Incident Analysis" parent="fp_base.menu_fp_reporting" sequence="60"
+              action="fp_incident_action_analysis" groups="fp_safety.group_fp_incident_manager,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_rm_treatments" name="Raw Material Treatments" parent="menu_fp_sec_prerequisites" sequence="40"
+              groups="fp_safety.group_fp_safety_prp" action="fp_rm_treatment_action"/>
+    <menuitem id="menu_fp_rm_treatment_parameters" name="Treatment Parameters" parent="fp_base.menu_fp_cfg_quality" sequence="95"
+              groups="fp_safety.group_fp_safety_prp" action="fp_rm_treatment_parameter_action"/>
+    <menuitem id="menu_fp_heat_treatment_processes" name="Heat-Treatment Processes" parent="fp_base.menu_fp_cfg_quality" sequence="90"
+              groups="fp_safety.group_fp_safety_heat_treatment"
+              action="fp_heat_treatment_process_action"/>
+    <menuitem id="menu_fp_heat_treatment_readings" name="Heat-Treatment Readings" parent="fp_base.menu_fp_reporting" sequence="40"
+              groups="fp_safety.group_fp_safety_heat_treatment"
+              action="fp_heat_treatment_reading_action"/>
+</odoo>

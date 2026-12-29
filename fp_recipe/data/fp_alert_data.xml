@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="alert_ingredient_allergen_changed" model="fp.alert.event">
+        <field name="name">Ingredient allergen profile changed</field>
+        <field name="code">ingredient_allergen_changed</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_ingredient_allergen_changed_qa" model="fp.alert.rule">
+        <field name="event_id" eval="ref('alert_ingredient_allergen_changed')"/>
+        <field name="group_id" eval="ref('fp_base.group_fp_qa_manager')"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_shelf_life_test_due" model="fp.alert.event">
+        <field name="name">Shelf-life test due</field>
+        <field name="code">shelf_life_test_due</field>
+    </record>
+    <record id="alert_shelf_life_test_due_rnd" model="fp.alert.rule">
+        <field name="event_id" eval="ref('alert_shelf_life_test_due')"/>
+        <field name="group_id" eval="ref('fp_recipe.group_fp_rnd_user')"/>
+        <field name="channel">both</field>
+    </record>
+</odoo>

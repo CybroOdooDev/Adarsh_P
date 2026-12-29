@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_farmer_collection_slip" model="ir.actions.report">
+        <field name="name">Collection Slip</field>
+        <field name="model">fp.farmer.collection</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_procurement.report_farmer_collection_slip</field>
+        <field name="print_report_name">'Collection Slip - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_fp_farmer_collection"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_collection_dispatch" model="ir.actions.report">
+        <field name="name">Dispatch Challan</field>
+        <field name="model">stock.picking</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_procurement.report_collection_dispatch</field>
+        <field name="print_report_name">'Dispatch Challan - %s' % (object.name)</field>
+        <field name="binding_model_id" eval="False"/>
+    </record>
+
+    <record id="action_report_farmer_settlement" model="ir.actions.report">
+        <field name="name">Farmer Statements</field>
+        <field name="model">fp.farmer.settlement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_procurement.report_farmer_settlement</field>
+        <field name="print_report_name">'Farmer Statements - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_fp_farmer_settlement"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Collection slip: the farmer's receipt for one delivery -->
+    <template id="report_farmer_collection_slip">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Collection Slip <span t-field="o.name"/></h2>
+                        <div class="row mt-3 mb-3">
+                            <div class="col-6">
+                                <strong>Farmer:</strong> <span t-field="o.farmer_id.name"/>
+                                (<span t-field="o.farmer_code"/>)<br/>
+                                <strong>Centre:</strong> <span t-field="o.centre_id.display_name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Date:</strong> <span t-field="o.collection_date"/><br/>
+                                <t t-if="o.shift_id"><strong>Shift:</strong> <span t-field="o.shift_id.name"/><br/></t>
+                                <strong>Status:</strong> <span t-field="o.state"/>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr><th>Product</th><th class="text-end">Quantity</th><th class="text-end">Rate</th><th class="text-end">Amount</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span t-field="o.product_id.display_name"/></td>
+                                    <td class="text-end"><span t-field="o.quantity"/> <span t-field="o.uom_id.name"/></td>
+                                    <td class="text-end"><span t-field="o.rate"/></td>
+                                    <td class="text-end"><span t-field="o.amount"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-if="o.reject_reason" class="text-danger"><strong>Rejected:</strong> <span t-field="o.reject_reason"/></p>
+                        <div class="row mt-5 pt-4">
+                            <div class="col-6 text-center">______________________<br/>Farmer</div>
+                            <div class="col-6 text-center">______________________<br/>Collection Clerk</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- Dispatch challan with receipt and shrinkage -->
+    <template id="report_collection_dispatch">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Dispatch Challan <span t-field="o.name"/></h2>
+                        <div class="row mt-3 mb-3">
+                            <div class="col-6">
+                                <strong>From centre:</strong> <span t-field="o.fp_centre_id.display_name"/><br/>
+                                <t t-if="o.fp_destination_type == 'centre'"><strong>To centre:</strong> <span t-field="o.fp_dest_centre_id.display_name"/><br/></t>
+                                <t t-else=""><strong>To plant:</strong> <span t-field="o.fp_dest_warehouse_id.name"/><br/></t>
+                                <strong>Product:</strong> <span t-field="o.fp_product_id.display_name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Dispatched on:</strong> <span t-field="o.fp_dispatch_date"/><br/>
+                                <strong>Vehicle:</strong> <span t-field="o.fp_vehicle_number"/><br/>
+                                <strong>Driver:</strong> <span t-field="o.fp_driver_name"/> <span t-field="o.fp_driver_mobile"/><br/>
+                                <strong>Seal:</strong> <span t-field="o.fp_seal_number"/>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr><th>Product</th><th>Lot</th><th class="text-end">Quantity</th></tr></thead>
+                            <tbody>
+                                <t t-set="lines" t-value="o.move_line_ids if o.state == 'done' else o.move_ids"/>
+                                <tr t-foreach="lines" t-as="line">
+                                    <td><span t-field="line.product_id.display_name"/></td>
+                                    <td><t t-if="'lot_id' in line._fields"><span t-field="line.lot_id.name"/></t></td>
+                                    <td class="text-end"><t t-out="line.quantity if o.state == 'done' else line.product_uom_qty"/> <span t-out="(line.product_uom_id if o.state == 'done' else line.product_uom).name"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm table-bordered w-50 ms-auto">
+                            <tr><td>Dispatched</td><td class="text-end"><span t-field="o.fp_dispatched_qty"/> <span t-field="o.fp_uom_id.name"/></td></tr>
+                            <t t-if="o.fp_load_state == 'received'">
+                                <tr><td>Received</td><td class="text-end"><span t-field="o.fp_received_qty"/></td></tr>
+                                <tr><td>Shrinkage</td><td class="text-end"><span t-field="o.fp_shrinkage_qty"/> (<span t-field="o.fp_shrinkage_percent"/> %)</td></tr>
+                                <tr><td>Tolerance</td><td class="text-end"><span t-field="o.fp_tolerance_percent"/> %</td></tr>
+                            </t>
+                        </table>
+                        <div class="row mt-5 pt-4">
+                            <div class="col-4 text-center">______________________<br/>Centre In-charge</div>
+                            <div class="col-4 text-center">______________________<br/>Driver</div>
+                            <div class="col-4 text-center">______________________<br/><t t-if="o.fp_destination_type == 'centre'">Receiving Centre</t><t t-else="">Plant Receiver</t></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- One statement page per farmer of the settlement -->
+    <template id="report_farmer_settlement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-foreach="o.line_ids" t-as="line">
+                    <t t-call="web.external_layout">
+                        <div class="page">
+                            <h2>Farmer Statement</h2>
+                            <div class="row mt-3 mb-3">
+                                <div class="col-6">
+                                    <strong>Farmer:</strong> <span t-field="line.farmer_id.name"/>
+                                    (<span t-field="line.farmer_code"/>)<br/>
+                                    <strong>Centre:</strong> <span t-field="line.centre_id.display_name"/><br/>
+                                    <strong>Bank account:</strong> <span t-field="line.bank_account_id.acc_number"/>
+                                </div>
+                                <div class="col-6">
+                                    <strong>Settlement:</strong> <span t-field="o.name"/><br/>
+                                    <strong>Period:</strong> <span t-field="o.date_from"/> to <span t-field="o.date_to"/><br/>
+                                    <strong>Bill:</strong> <span t-field="line.bill_id.name"/>
+                                </div>
+                            </div>
+                            <table class="table table-sm table-bordered">
+                                <thead><tr><th>Date</th><th>Shift</th><th>Product</th><th class="text-end">Quantity</th><th class="text-end">Rate</th><th class="text-end">Amount</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="o.collection_ids.filtered(lambda c: c.farmer_id == line.farmer_id).sorted(lambda c: (c.collection_date, c.shift_id.sequence))" t-as="c">
+                                        <td><span t-field="c.collection_date"/></td>
+                                        <td><span t-field="c.shift_id.name"/></td>
+                                        <td><span t-field="c.product_id.display_name"/></td>
+                                        <td class="text-end"><span t-field="c.quantity"/></td>
+                                        <td class="text-end"><span t-field="c.rate"/></td>
+                                        <td class="text-end"><span t-field="c.amount"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table class="table table-sm table-bordered w-50 ms-auto">
+                                <tr><td>Total quantity</td><td class="text-end"><span t-field="line.quantity"/></td></tr>
+                                <tr><td>Gross amount</td><td class="text-end"><span t-field="line.gross_amount"/></td></tr>
+                                <tr t-foreach="line.deduction_line_ids" t-as="d">
+                                    <td>Less: <span t-field="d.type_id.name"/> (<span t-field="d.deduction_id.name"/>)</td>
+                                    <td class="text-end">-<span t-field="d.amount"/></td>
+                                </tr>
+                                <tr class="fw-bold"><td>Net payable</td><td class="text-end"><span t-field="line.net_amount"/></td></tr>
+                            </table>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

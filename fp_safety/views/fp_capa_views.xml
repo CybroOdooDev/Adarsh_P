@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fp_capa_form_em" model="ir.ui.view">
+        <field name="name">fp.capa.form.em</field>
+        <field name="model">fp.capa</field>
+        <field name="inherit_id" ref="fp_base.view_fp_capa_form"/>
+        <field name="arch" type="xml">
+            <field name="oos_id" position="after">
+                <field name="em_sample_id" invisible="source != 'em' and not em_sample_id"/>
+            </field>
+        </field>
+    </record>
+
+    <!-- Opened from an environmental sample: no product or lot -->
+    <record id="view_fp_capa_form_em_sample" model="ir.ui.view">
+        <field name="name">fp.capa.form.em.sample</field>
+        <field name="model">fp.capa</field>
+        <field name="inherit_id" ref="fp_base.view_fp_capa_form"/>
+        <field name="mode">primary</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="replace"/>
+            <xpath expr="//field[@name='lot_id']" position="replace"/>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fp_shrinkage_form" model="ir.ui.view">
+        <field name="name">fp.shrinkage.form</field>
+        <field name="model">fp.shrinkage</field>
+        <field name="arch" type="xml">
+            <form string="Shrinkage">
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary"
+                            invisible="state != 'draft'"
+                            confirm="The quantity is taken out of stock. Continue?"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            invisible="state != 'to_approve'" groups="fp_base.group_fp_manager"
+                            confirm="The quantity is taken out of stock. Continue?"/>
+                    <button name="action_print" string="Print" type="object" invisible="state != 'done'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'to_approve')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning mb-2" role="alert" invisible="not needs_approval or state != 'draft'">
+                        This loss is above the approval limit: a Food Processing Manager must approve it before the stock
+                        is taken out.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Where">
+                            <field name="place" widget="radio" options="{'horizontal': true}" readonly="state != 'draft'"/>
+                            <field name="centre_id" invisible="place != 'centre'" required="place == 'centre'"
+                                   readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="warehouse_id" invisible="place != 'plant'" required="place == 'plant'"
+                                   readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="parent_location_id" invisible="1"/>
+                            <field name="location_id" readonly="state != 'draft'" options="{'no_create': True}"
+                                   groups="stock.group_stock_multi_locations"/>
+                            <field name="date" readonly="state == 'done'"/>
+                        </group>
+                        <group string="What">
+                            <field name="product_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="tracking" invisible="1"/>
+                            <field name="lot_id" invisible="tracking not in ('lot', 'serial')"
+                                   required="tracking in ('lot', 'serial')" readonly="state != 'draft'"
+                                   options="{'no_create': True}"/>
+                            <label for="quantity"/>
+                            <div class="o_row">
+                                <field name="quantity" readonly="state != 'draft'"/>
+                                <field name="uom_id" groups="uom.group_uom"/>
+                            </div>
+                            <field name="available_qty" invisible="state == 'done' or not product_id"/>
+                            <field name="qty_before" invisible="state != 'done'"/>
+                            <field name="shrinkage_pct" invisible="state != 'done'"/>
+                            <field name="value"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="needs_approval" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Why">
+                            <field name="cause" readonly="state == 'done'"/>
+                            <field name="reason_id" readonly="state == 'done'" options="{'no_create': True}"/>
+                            <field name="reason_category" invisible="not reason_id"/>
+                        </group>
+                        <group string="Who">
+                            <field name="reported_by_id" readonly="state == 'done'" options="{'no_create': True}"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="move_id" invisible="not move_id" readonly="1" groups="stock.group_stock_user"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="What happened? (attach photos in the chatter)"
+                           readonly="state == 'done'"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fp_shrinkage_list" model="ir.ui.view">
+        <field name="name">fp.shrinkage.list</field>
+        <field name="model">fp.shrinkage</field>
+        <field name="arch" type="xml">
+            <list string="Shrinkage" decoration-muted="state == 'cancel'" decoration-warning="state == 'to_approve'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="place"/>
+                <field name="centre_id" optional="show"/>
+                <field name="warehouse_id" optional="show"/>
+                <field name="location_id" optional="hide" groups="stock.group_stock_multi_locations"/>
+                <field name="product_id"/>
+                <field name="lot_id" optional="show" groups="stock.group_production_lot"/>
+                <field name="quantity" sum="Total"/>
+                <field name="uom_id" groups="uom.group_uom"/>
+                <field name="shrinkage_pct" optional="hide"/>
+                <field name="value" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="cause"/>
+                <field name="reason_id" optional="show"/>
+                <field name="reported_by_id" optional="hide" widget="many2one_avatar_user"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"
+                       decoration-warning="state == 'to_approve'" decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_shrinkage_pivot" model="ir.ui.view">
+        <field name="name">fp.shrinkage.pivot</field>
+        <field name="model">fp.shrinkage</field>
+        <field name="arch" type="xml">
+            <pivot string="Shrinkage Analysis" sample="1">
+                <field name="place" type="row"/>
+                <field name="cause" type="col"/>
+                <field name="quantity" type="measure"/>
+                <field name="value" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_fp_shrinkage_graph" model="ir.ui.view">
+        <field name="name">fp.shrinkage.graph</field>
+        <field name="model">fp.shrinkage</field>
+        <field name="arch" type="xml">
+            <graph string="Shrinkage" type="bar" sample="1">
+                <field name="cause"/>
+                <field name="value" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_fp_shrinkage_search" model="ir.ui.view">
+        <field name="name">fp.shrinkage.search</field>
+        <field name="model">fp.shrinkage</field>
+        <field name="arch" type="xml">
+            <search string="Shrinkage">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="centre_id"/>
+                <field name="warehouse_id"/>
+                <field name="reason_id"/>
+                <filter name="centre" string="At Centres" domain="[('place', '=', 'centre')]"/>
+                <filter name="plant" string="At Plant" domain="[('place', '=', 'plant')]"/>
+                <separator/>
+                <filter name="to_approve" string="To Approve" domain="[('state', '=', 'to_approve')]"/>
+                <filter name="done" string="Confirmed" domain="[('state', '=', 'done')]"/>
+                <filter name="not_cancelled" string="Not Cancelled" domain="[('state', '!=', 'cancel')]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_place" string="Where" context="{'group_by': 'place'}"/>
+                    <filter name="group_centre" string="Collection Centre" context="{'group_by': 'centre_id'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_cause" string="Cause" context="{'group_by': 'cause'}"/>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'reason_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fp_shrinkage" model="ir.actions.act_window">
+        <field name="name">Shrinkage</field>
+        <field name="res_model">fp.shrinkage</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_not_cancelled': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record a quantity lost in storage</p>
+            <p>Spoiled, damaged, dried out or eaten by pests: choose where it happened (a collection centre or the plant),
+                the product, the quantity lost and the reason, and confirm to take it out of stock.</p>
+        </field>
+    </record>
+
+    <record id="action_fp_shrinkage_analysis" model="ir.actions.act_window">
+        <field name="name">Storage Shrinkage Analysis</field>
+        <field name="res_model">fp.shrinkage</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="domain">[('state', '=', 'done')]</field>
+    </record>
+
+    <menuitem id="menu_fp_shrinkage" name="Shrinkage" parent="fp_base.menu_fp_inventory" sequence="55"
+              action="action_fp_shrinkage" groups="fp_base.group_fp_user"/>
+    <menuitem id="menu_fp_shrinkage_analysis" name="Storage Shrinkage Analysis" parent="fp_base.menu_fp_reporting"
+              sequence="45" action="action_fp_shrinkage_analysis" groups="fp_base.group_fp_user"/>
+</odoo>

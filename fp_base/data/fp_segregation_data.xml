@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Starting segregation matrix. The rules only warn, so installing or upgrading does not stop
+         stock that is already stored together today; switch a rule to Block once the locations
+         are laid out for it. -->
+    <record id="segregation_allergen_ambient" model="fp.storage.segregation.rule">
+        <field name="class_a_id" ref="storage_allergen_segregated"/>
+        <field name="class_b_id" ref="storage_ambient"/>
+        <field name="action">warn</field>
+        <field name="note">Allergen cross-contact.</field>
+    </record>
+    <record id="segregation_allergen_dry" model="fp.storage.segregation.rule">
+        <field name="class_a_id" ref="storage_allergen_segregated"/>
+        <field name="class_b_id" ref="storage_dry"/>
+        <field name="action">warn</field>
+        <field name="note">Allergen cross-contact.</field>
+    </record>
+    <record id="segregation_allergen_chilled" model="fp.storage.segregation.rule">
+        <field name="class_a_id" ref="storage_allergen_segregated"/>
+        <field name="class_b_id" ref="storage_chilled"/>
+        <field name="action">warn</field>
+        <field name="note">Allergen cross-contact.</field>
+    </record>
+    <record id="segregation_allergen_frozen" model="fp.storage.segregation.rule">
+        <field name="class_a_id" ref="storage_allergen_segregated"/>
+        <field name="class_b_id" ref="storage_frozen"/>
+        <field name="action">warn</field>
+        <field name="note">Allergen cross-contact.</field>
+    </record>
+    <record id="segregation_quarantine_ambient" model="fp.storage.segregation.rule">
+        <field name="class_a_id" ref="storage_quarantine"/>
+        <field name="class_b_id" ref="storage_ambient"/>
+        <field name="action">warn</field>
+        <field name="note">Quarantined stock must not be picked by mistake.</field>
+    </record>
+    <record id="segregation_quarantine_dry" model="fp.storage.segregation.rule">
+        <field name="class_a_id" ref="storage_quarantine"/>
+        <field name="class_b_id" ref="storage_dry"/>
+        <field name="action">warn</field>
+        <field name="note">Quarantined stock must not be picked by mistake.</field>
+    </record>
+    <record id="segregation_quarantine_chilled" model="fp.storage.segregation.rule">
+        <field name="class_a_id" ref="storage_quarantine"/>
+        <field name="class_b_id" ref="storage_chilled"/>
+        <field name="action">warn</field>
+        <field name="note">Quarantined stock must not be picked by mistake.</field>
+    </record>
+    <record id="segregation_quarantine_frozen" model="fp.storage.segregation.rule">
+        <field name="class_a_id" ref="storage_quarantine"/>
+        <field name="class_b_id" ref="storage_frozen"/>
+        <field name="action">warn</field>
+        <field name="note">Quarantined stock must not be picked by mistake.</field>
+    </record>
+    <record id="segregation_quarantine_allergen" model="fp.storage.segregation.rule">
+        <field name="class_a_id" ref="storage_quarantine"/>
+        <field name="class_b_id" ref="storage_allergen_segregated"/>
+        <field name="action">warn</field>
+        <field name="note">Quarantined stock must not be picked by mistake.</field>
+    </record>
+</odoo>

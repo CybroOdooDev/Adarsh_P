@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="waste_disposal_feed" model="fp.waste.disposal">
+        <field name="name">Animal feed</field>
+        <field name="code">FEED</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="waste_disposal_compost" model="fp.waste.disposal">
+        <field name="name">Compost / biogas</field>
+        <field name="code">COMPOST</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="waste_disposal_rendering" model="fp.waste.disposal">
+        <field name="name">Rendering</field>
+        <field name="code">RENDER</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="waste_disposal_landfill" model="fp.waste.disposal">
+        <field name="name">Landfill</field>
+        <field name="code">LANDFILL</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="waste_disposal_incineration" model="fp.waste.disposal">
+        <field name="name">Incineration</field>
+        <field name="code">INCIN</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="waste_disposal_recycle" model="fp.waste.disposal">
+        <field name="name">Recycling</field>
+        <field name="code">RECYCLE</field>
+        <field name="sequence">60</field>
+    </record>
+
+    <record id="waste_cat_trimmings" model="fp.waste.category">
+        <field name="name">Trimmings, peel and offcuts</field>
+        <field name="code">TRIM</field>
+        <field name="sequence">10</field>
+        <field name="default_disposal_id" ref="waste_disposal_feed"/>
+    </record>
+    <record id="waste_cat_spillage" model="fp.waste.category">
+        <field name="name">Spillage</field>
+        <field name="code">SPILL</field>
+        <field name="sequence">20</field>
+        <field name="default_disposal_id" ref="waste_disposal_compost"/>
+    </record>
+    <record id="waste_cat_rejects" model="fp.waste.category">
+        <field name="name">Rejects (out of specification)</field>
+        <field name="code">REJECT</field>
+        <field name="sequence">30</field>
+        <field name="quality_loss" eval="True"/>
+        <field name="default_disposal_id" ref="waste_disposal_compost"/>
+    </record>
+    <record id="waste_cat_contaminated" model="fp.waste.category">
+        <field name="name">Contaminated or spoiled</field>
+        <field name="code">SPOIL</field>
+        <field name="sequence">40</field>
+        <field name="quality_loss" eval="True"/>
+        <field name="default_disposal_id" ref="waste_disposal_incineration"/>
+    </record>
+    <record id="waste_cat_byproduct" model="fp.waste.category">
+        <field name="name">By-product</field>
+        <field name="code">BYPROD</field>
+        <field name="sequence">50</field>
+        <field name="default_disposal_id" ref="waste_disposal_feed"/>
+    </record>
+    <record id="waste_cat_packaging" model="fp.waste.category">
+        <field name="name">Packaging waste</field>
+        <field name="code">PACK</field>
+        <field name="sequence">60</field>
+        <field name="default_disposal_id" ref="waste_disposal_recycle"/>
+    </record>
+</odoo>

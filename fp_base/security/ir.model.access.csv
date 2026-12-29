@@ -1,0 +1,148 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fp_allergen_user,access_fp_allergen_user,model_fp_allergen,fp_base.group_fp_user,1,0,0,0
+access_fp_allergen_qa,access_fp_allergen_qa,model_fp_allergen,fp_base.group_fp_manager,1,1,1,1
+access_fp_allergen_admin,access_fp_allergen_admin,model_fp_allergen,base.group_system,1,1,1,1
+access_fp_allergen_set_user,access_fp_allergen_set_user,model_fp_allergen_set,fp_base.group_fp_user,1,0,0,0
+access_fp_allergen_set_qa,access_fp_allergen_set_qa,model_fp_allergen_set,fp_base.group_fp_manager,1,1,1,1
+access_fp_allergen_set_admin,access_fp_allergen_set_admin,model_fp_allergen_set,base.group_system,1,1,1,1
+access_fp_nutrient_user,access_fp_nutrient_user,model_fp_nutrient,fp_base.group_fp_user,1,0,0,0
+access_fp_nutrient_qa,access_fp_nutrient_qa,model_fp_nutrient,fp_base.group_fp_manager,1,1,1,1
+access_fp_nutrient_admin,access_fp_nutrient_admin,model_fp_nutrient,base.group_system,1,1,1,1
+access_fp_dietary_mark_user,access_fp_dietary_mark_user,model_fp_dietary_mark,fp_base.group_fp_user,1,0,0,0
+access_fp_dietary_mark_qa,access_fp_dietary_mark_qa,model_fp_dietary_mark,fp_base.group_fp_manager,1,1,1,1
+access_fp_dietary_mark_admin,access_fp_dietary_mark_admin,model_fp_dietary_mark,base.group_system,1,1,1,1
+access_fp_loss_reason_user,access_fp_loss_reason_user,model_fp_loss_reason,fp_base.group_fp_user,1,0,0,0
+access_fp_loss_reason_qa,access_fp_loss_reason_qa,model_fp_loss_reason,fp_base.group_fp_manager,1,1,1,1
+access_fp_loss_reason_admin,access_fp_loss_reason_admin,model_fp_loss_reason,base.group_system,1,1,1,1
+access_fp_storage_class_user,access_fp_storage_class_user,model_fp_storage_class,fp_base.group_fp_user,1,0,0,0
+access_fp_storage_class_qa,access_fp_storage_class_qa,model_fp_storage_class,fp_base.group_fp_manager,1,1,1,1
+access_fp_storage_class_admin,access_fp_storage_class_admin,model_fp_storage_class,base.group_system,1,1,1,1
+access_fp_hold_reason_user,access_fp_hold_reason_user,model_fp_hold_reason,fp_base.group_fp_user,1,0,0,0
+access_fp_hold_reason_qa,access_fp_hold_reason_qa,model_fp_hold_reason,fp_base.group_fp_manager,1,1,1,1
+access_fp_hold_reason_admin,access_fp_hold_reason_admin,model_fp_hold_reason,base.group_system,1,1,1,1
+access_fp_alert_event_user,access_fp_alert_event_user,model_fp_alert_event,fp_base.group_fp_user,1,0,0,0
+access_fp_alert_event_qa,access_fp_alert_event_qa,model_fp_alert_event,fp_base.group_fp_manager,1,1,1,1
+access_fp_alert_event_admin,access_fp_alert_event_admin,model_fp_alert_event,base.group_system,1,1,1,1
+access_fp_alert_rule_user,access_fp_alert_rule_user,model_fp_alert_rule,fp_base.group_fp_user,1,0,0,0
+access_fp_alert_rule_qa,access_fp_alert_rule_qa,model_fp_alert_rule,fp_base.group_fp_manager,1,1,1,1
+access_fp_alert_rule_admin,access_fp_alert_rule_admin,model_fp_alert_rule,base.group_system,1,1,1,1
+access_fp_regulatory_profile_user,access_fp_regulatory_profile_user,model_fp_regulatory_profile,fp_base.group_fp_user,1,0,0,0
+access_fp_regulatory_profile_qa,access_fp_regulatory_profile_qa,model_fp_regulatory_profile,fp_base.group_fp_manager,1,1,1,1
+access_fp_regulatory_profile_admin,access_fp_regulatory_profile_admin,model_fp_regulatory_profile,base.group_system,1,1,1,1
+access_fp_qc_parameter_user,access_fp_qc_parameter_user,model_fp_qc_parameter,fp_base.group_fp_user,1,0,0,0
+access_fp_qc_parameter_qa,access_fp_qc_parameter_qa,model_fp_qc_parameter,fp_base.group_fp_manager,1,1,1,1
+access_fp_qc_parameter_admin,access_fp_qc_parameter_admin,model_fp_qc_parameter,base.group_system,1,1,1,1
+access_fp_product_nutrient_user,access_fp_product_nutrient_user,model_fp_product_nutrient,fp_base.group_fp_user,1,0,0,0
+access_fp_product_nutrient_qa,access_fp_product_nutrient_qa,model_fp_product_nutrient,fp_base.group_fp_manager,1,1,1,1
+access_fp_product_nutrient_admin,access_fp_product_nutrient_admin,model_fp_product_nutrient,base.group_system,1,1,1,1
+access_fp_hold_user,access_fp_hold_user,model_fp_hold,fp_base.group_fp_user,1,0,0,0
+access_fp_hold_qa,access_fp_hold_qa,model_fp_hold,fp_base.group_fp_manager,1,1,1,0
+access_fp_hold_admin,access_fp_hold_admin,model_fp_hold,base.group_system,1,1,1,1
+access_fp_ncr_user,access_fp_ncr_user,model_fp_ncr,fp_base.group_fp_user,1,0,0,0
+access_fp_ncr_qa,access_fp_ncr_qa,model_fp_ncr,fp_base.group_fp_manager,1,1,1,0
+access_fp_ncr_admin,access_fp_ncr_admin,model_fp_ncr,base.group_system,1,1,1,1
+access_fp_audit_log_qa,access_fp_audit_log_qa,model_fp_audit_log,fp_base.group_fp_manager,1,0,0,0
+access_fp_audit_log_admin,access_fp_audit_log_admin,model_fp_audit_log,base.group_system,1,0,0,0
+access_fp_override_qa,access_fp_override_qa,model_fp_override,fp_base.group_fp_manager,1,0,0,0
+access_fp_override_admin,access_fp_override_admin,model_fp_override,base.group_system,1,0,0,0
+access_fp_cost_line_user,access_fp_cost_line_user,model_fp_cost_line,fp_base.group_fp_user,1,0,0,0
+access_fp_cost_line_admin,access_fp_cost_line_admin,model_fp_cost_line,base.group_system,1,1,1,1
+access_fp_reason_wizard_user,access_fp_reason_wizard_user,model_fp_reason_wizard,fp_base.group_fp_user,1,1,1,1
+access_fp_config_pack_user,access_fp_config_pack_user,model_fp_config_pack,fp_base.group_fp_user,1,1,1,1
+access_fp_kpi_user,access_fp_kpi_user,model_fp_kpi,fp_base.group_fp_user,1,0,0,0
+access_fp_kpi_qa,access_fp_kpi_qa,model_fp_kpi,fp_base.group_fp_manager,1,1,1,1
+access_fp_kpi_admin,access_fp_kpi_admin,model_fp_kpi,base.group_system,1,1,1,1
+access_fp_complaint_user,access_fp_complaint_user,model_fp_complaint,fp_base.group_fp_user,1,0,0,0
+access_fp_complaint_qa,access_fp_complaint_qa,model_fp_complaint,fp_base.group_fp_manager,1,1,1,0
+access_fp_complaint_admin,access_fp_complaint_admin,model_fp_complaint,base.group_system,1,1,1,1
+access_fp_calibration_user,access_fp_calibration_user,model_fp_calibration,fp_base.group_fp_user,1,0,0,0
+access_fp_calibration_manager,access_fp_calibration_manager,model_fp_calibration,fp_base.group_fp_manager,1,1,1,1
+access_fp_calibration_admin,access_fp_calibration_admin,model_fp_calibration,base.group_system,1,1,1,1
+access_fp_compliance_item_user,access_fp_compliance_item_user,model_fp_compliance_item,fp_base.group_fp_user,1,0,0,0
+access_fp_compliance_item_manager,access_fp_compliance_item_manager,model_fp_compliance_item,fp_base.group_fp_manager,1,1,1,1
+access_fp_compliance_item_admin,access_fp_compliance_item_admin,model_fp_compliance_item,base.group_system,1,1,1,1
+access_maintenance_equipment_fp_manager,access_maintenance_equipment_fp_manager,maintenance.model_maintenance_equipment,fp_base.group_fp_manager,1,1,1,0
+access_fp_capa_user,access_fp_capa_user,model_fp_capa,fp_base.group_fp_user,1,0,0,0
+access_fp_capa_manager,access_fp_capa_manager,model_fp_capa,fp_base.group_fp_manager,1,1,1,1
+access_fp_capa_admin,access_fp_capa_admin,model_fp_capa,base.group_system,1,1,1,1
+access_template_user,fp.quality.test.template user,model_fp_quality_test_template,fp_base.group_fp_user,1,0,0,0
+access_template_analyst,fp.quality.test.template analyst,model_fp_quality_test_template,fp_base.group_fp_qc,1,1,1,0
+access_template_manager,fp.quality.test.template manager,model_fp_quality_test_template,fp_base.group_fp_qa_manager,1,1,1,1
+access_template_line_user,fp.quality.test.line user,model_fp_quality_test_line,fp_base.group_fp_user,1,0,0,0
+access_template_line_analyst,fp.quality.test.line analyst,model_fp_quality_test_line,fp_base.group_fp_qc,1,1,1,1
+access_check_user,fp.quality.check user,model_fp_quality_check,fp_base.group_fp_user,1,0,0,0
+access_check_analyst,fp.quality.check analyst,model_fp_quality_check,fp_base.group_fp_qc,1,1,1,0
+access_check_manager,fp.quality.check manager,model_fp_quality_check,fp_base.group_fp_qa_manager,1,1,1,1
+access_check_line_user,fp.quality.check.line user,model_fp_quality_check_line,fp_base.group_fp_user,1,0,0,0
+access_check_line_analyst,fp.quality.check.line analyst,model_fp_quality_check_line,fp_base.group_fp_qc,1,1,1,1
+access_coa_user,fp.quality.coa user,model_fp_quality_coa,fp_base.group_fp_user,1,0,0,0
+access_coa_analyst,fp.quality.coa analyst,model_fp_quality_coa,fp_base.group_fp_qc,1,1,1,0
+access_coa_manager,fp.quality.coa manager,model_fp_quality_coa,fp_base.group_fp_qa_manager,1,1,1,1
+access_coa_line_user,fp.quality.coa.line user,model_fp_quality_coa_line,fp_base.group_fp_user,1,0,0,0
+access_coa_line_analyst,fp.quality.coa.line analyst,model_fp_quality_coa_line,fp_base.group_fp_qc,1,1,1,1
+access_oos_user,fp.quality.oos user,model_fp_quality_oos,fp_base.group_fp_user,1,0,0,0
+access_oos_analyst,fp.quality.oos analyst,model_fp_quality_oos,fp_base.group_fp_qc,1,1,1,0
+access_oos_manager,fp.quality.oos manager,model_fp_quality_oos,fp_base.group_fp_qa_manager,1,1,1,1
+access_spec_user,fp.quality.spec user,model_fp_quality_spec,fp_base.group_fp_user,1,0,0,0
+access_spec_analyst,fp.quality.spec analyst,model_fp_quality_spec,fp_base.group_fp_qc,1,1,1,0
+access_spec_manager,fp.quality.spec manager,model_fp_quality_spec,fp_base.group_fp_qa_manager,1,1,1,1
+access_spec_line_user,fp.quality.spec.line user,model_fp_quality_spec_line,fp_base.group_fp_user,1,0,0,0
+access_spec_line_analyst,fp.quality.spec.line analyst,model_fp_quality_spec_line,fp_base.group_fp_qc,1,1,1,1
+access_template_manager_sys,fp.quality.test.template manager admin,model_fp_quality_test_template,base.group_system,1,1,1,1
+access_check_manager_sys,fp.quality.check manager admin,model_fp_quality_check,base.group_system,1,1,1,1
+access_coa_manager_sys,fp.quality.coa manager admin,model_fp_quality_coa,base.group_system,1,1,1,1
+access_oos_manager_sys,fp.quality.oos manager admin,model_fp_quality_oos,base.group_system,1,1,1,1
+access_spec_manager_sys,fp.quality.spec manager admin,model_fp_quality_spec,base.group_system,1,1,1,1
+access_trigger_user,fp.quality.trigger user,model_fp_quality_trigger,fp_base.group_fp_user,1,0,0,0
+access_trigger_manager,fp.quality.trigger manager,model_fp_quality_trigger,fp_base.group_fp_qa_manager,1,1,1,1
+access_trigger_manager_sys,fp.quality.trigger manager admin,model_fp_quality_trigger,base.group_system,1,1,1,1
+access_fp_storage_segregation_rule_user,access_fp_storage_segregation_rule_user,model_fp_storage_segregation_rule,fp_base.group_fp_user,1,0,0,0
+access_fp_storage_segregation_rule_qa,access_fp_storage_segregation_rule_qa,model_fp_storage_segregation_rule,fp_base.group_fp_manager,1,1,1,1
+access_fp_storage_segregation_rule_admin,access_fp_storage_segregation_rule_admin,model_fp_storage_segregation_rule,base.group_system,1,1,1,1
+access_fp_production_area_user,access_fp_production_area_user,model_fp_production_area,fp_base.group_fp_user,1,0,0,0
+access_fp_production_area_manager,access_fp_production_area_manager,model_fp_production_area,fp_base.group_fp_manager,1,1,1,1
+access_fp_production_area_admin,access_fp_production_area_admin,model_fp_production_area,base.group_system,1,1,1,1
+access_fp_workcenter_user,mrp.workcenter food processing user,mrp.model_mrp_workcenter,fp_base.group_fp_user,1,0,0,0
+access_fp_workcenter_manager,mrp.workcenter food processing manager,mrp.model_mrp_workcenter,fp_base.group_fp_manager,1,1,1,1
+access_fp_workcenter_resource_user,resource.resource food processing user,resource.model_resource_resource,fp_base.group_fp_user,1,0,0,0
+access_fp_workcenter_resource_manager,resource.resource food processing manager,resource.model_resource_resource,fp_base.group_fp_manager,1,1,1,1
+access_fp_audit_template_user,access_fp_audit_template_user,model_fp_audit_template,fp_base.group_fp_user,1,0,0,0
+access_fp_audit_template_manager,access_fp_audit_template_manager,model_fp_audit_template,fp_base.group_fp_manager,1,1,1,1
+access_fp_audit_template_admin,access_fp_audit_template_admin,model_fp_audit_template,base.group_system,1,1,1,1
+access_fp_audit_template_line_user,access_fp_audit_template_line_user,model_fp_audit_template_line,fp_base.group_fp_user,1,0,0,0
+access_fp_audit_template_line_manager,access_fp_audit_template_line_manager,model_fp_audit_template_line,fp_base.group_fp_manager,1,1,1,1
+access_fp_audit_template_line_admin,access_fp_audit_template_line_admin,model_fp_audit_template_line,base.group_system,1,1,1,1
+access_fp_audit_programme_user,access_fp_audit_programme_user,model_fp_audit_programme,fp_base.group_fp_user,1,0,0,0
+access_fp_audit_programme_manager,access_fp_audit_programme_manager,model_fp_audit_programme,fp_base.group_fp_manager,1,1,1,1
+access_fp_audit_programme_admin,access_fp_audit_programme_admin,model_fp_audit_programme,base.group_system,1,1,1,1
+access_fp_audit_user,access_fp_audit_user,model_fp_audit,fp_base.group_fp_user,1,0,0,0
+access_fp_audit_auditor,access_fp_audit_auditor,model_fp_audit,fp_base.group_fp_auditor,1,1,1,0
+access_fp_audit_manager,access_fp_audit_manager,model_fp_audit,fp_base.group_fp_manager,1,1,1,0
+access_fp_audit_qa,access_fp_audit_qa,model_fp_audit,fp_base.group_fp_qa_manager,1,1,1,1
+access_fp_audit_admin,access_fp_audit_admin,model_fp_audit,base.group_system,1,1,1,1
+access_fp_audit_line_user,access_fp_audit_line_user,model_fp_audit_line,fp_base.group_fp_user,1,0,0,0
+access_fp_audit_line_auditor,access_fp_audit_line_auditor,model_fp_audit_line,fp_base.group_fp_auditor,1,1,1,1
+access_fp_audit_line_manager,access_fp_audit_line_manager,model_fp_audit_line,fp_base.group_fp_manager,1,1,1,1
+access_fp_audit_line_admin,access_fp_audit_line_admin,model_fp_audit_line,base.group_system,1,1,1,1
+access_fp_audit_finding_user,access_fp_audit_finding_user,model_fp_audit_finding,fp_base.group_fp_user,1,0,0,0
+access_fp_audit_finding_auditor,access_fp_audit_finding_auditor,model_fp_audit_finding,fp_base.group_fp_auditor,1,1,1,1
+access_fp_audit_finding_manager,access_fp_audit_finding_manager,model_fp_audit_finding,fp_base.group_fp_manager,1,1,1,1
+access_fp_audit_finding_admin,access_fp_audit_finding_admin,model_fp_audit_finding,base.group_system,1,1,1,1
+access_fp_work_shift_user,access_fp_work_shift_user,model_fp_work_shift,fp_base.group_fp_user,1,0,0,0
+access_fp_work_shift_manager,access_fp_work_shift_manager,model_fp_work_shift,fp_base.group_fp_manager,1,1,1,1
+access_fp_work_shift_admin,access_fp_work_shift_admin,model_fp_work_shift,base.group_system,1,1,1,1
+access_fp_closure_wizard_user,access_fp_closure_wizard_user,model_fp_closure_wizard,fp_base.group_fp_user,1,1,1,1
+access_fp_management_review_user,access_fp_management_review_user,model_fp_management_review,fp_base.group_fp_user,1,0,0,0
+access_fp_management_review_manager,access_fp_management_review_manager,model_fp_management_review,fp_base.group_fp_manager,1,1,1,1
+access_fp_management_review_admin,access_fp_management_review_admin,model_fp_management_review,base.group_system,1,1,1,1
+access_fp_management_review_input_user,access_fp_management_review_input_user,model_fp_management_review_input,fp_base.group_fp_user,1,0,0,0
+access_fp_management_review_input_manager,access_fp_management_review_input_manager,model_fp_management_review_input,fp_base.group_fp_manager,1,1,1,1
+access_fp_management_review_input_admin,access_fp_management_review_input_admin,model_fp_management_review_input,base.group_system,1,1,1,1
+access_fp_management_review_action_user,access_fp_management_review_action_user,model_fp_management_review_action,fp_base.group_fp_user,1,1,0,0
+access_fp_management_review_action_manager,access_fp_management_review_action_manager,model_fp_management_review_action,fp_base.group_fp_manager,1,1,1,1
+access_fp_management_review_action_admin,access_fp_management_review_action_admin,model_fp_management_review_action,base.group_system,1,1,1,1
+access_stock_lot_fp_qc,stock.lot QC analyst,stock.model_stock_lot,fp_base.group_fp_qc,1,0,0,0
+access_stock_picking_fp_qc,stock.picking QC analyst,stock.model_stock_picking,fp_base.group_fp_qc,1,0,0,0
+access_stock_move_fp_qc,stock.move QC analyst,stock.model_stock_move,fp_base.group_fp_qc,1,0,0,0
+access_stock_move_line_fp_qc,stock.move.line QC analyst,stock.model_stock_move_line,fp_base.group_fp_qc,1,0,0,0
+access_stock_lot_fp_manager,stock.lot Food Processing Manager,stock.model_stock_lot,fp_base.group_fp_manager,1,0,0,0

@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_audit_log_view_list" model="ir.ui.view">
+        <field name="name">fp.audit.log.list</field>
+        <field name="model">fp.audit.log</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="event_date"/>
+                <field name="user_id"/>
+                <field name="model_label"/>
+                <field name="record_name"/>
+                <field name="kind"/>
+                <field name="field_label"/>
+                <field name="old_value"/>
+                <field name="new_value"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_audit_log_view_form" model="ir.ui.view">
+        <field name="name">fp.audit.log.form</field>
+        <field name="model">fp.audit.log</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="event_date"/>
+                            <field name="user_id"/>
+                            <field name="kind"/>
+                        </group>
+                        <group>
+                            <field name="model_label"/>
+                            <field name="record_name"/>
+                            <field name="field_label"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="old_value"/>
+                        <field name="new_value"/>
+                        <field name="reason"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_audit_log_view_search" model="ir.ui.view">
+        <field name="name">fp.audit.log.search</field>
+        <field name="model">fp.audit.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="record_name"/>
+                <field name="model_label"/>
+                <field name="field_label"/>
+                <field name="user_id"/>
+                <filter name="transitions" string="State transitions" domain="[('kind', '=', 'transition')]"/>
+                <group>
+                    <filter name="group_model" string="Model" context="{'group_by': 'model_label'}"/>
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_audit_log_action" model="ir.actions.act_window">
+        <field name="name">Audit log</field>
+        <field name="res_model">fp.audit.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="fp_override_view_list" model="ir.ui.view">
+        <field name="name">fp.override.list</field>
+        <field name="model">fp.override</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0">
+                <field name="event_date"/>
+                <field name="user_id"/>
+                <field name="event"/>
+                <field name="record_name"/>
+                <field name="failures"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_override_action" model="ir.actions.act_window">
+        <field name="name">Overrides</field>
+        <field name="res_model">fp.override</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

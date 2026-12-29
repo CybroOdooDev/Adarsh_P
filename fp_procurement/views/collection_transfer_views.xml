@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Centre loads on the standard transfer form: route, transport and load figures, shown only on
+         Centre Dispatch and Centre Arrival transfers. -->
+    <record id="view_picking_form_fp_collection_transfer" model="ir.ui.view">
+        <field name="name">stock.picking.form.fp.collection.transfer</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <field name="fp_collection_role" invisible="1"/>
+                <button name="action_fp_print_challan" string="Print Challan" type="object"
+                        invisible="fp_collection_role != 'dispatch'"/>
+            </xpath>
+            <xpath expr="//div[hasclass('oe_button_box')]" position="inside">
+                <button name="action_fp_open_linked" type="object" class="oe_stat_button" icon="fa-truck"
+                        invisible="not fp_arrival_picking_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Arrival</span>
+                        <span class="o_stat_value"><field name="fp_load_state" readonly="1"/></span>
+                    </div>
+                </button>
+                <button name="action_fp_open_linked" type="object" class="oe_stat_button" icon="fa-truck"
+                        invisible="not fp_dispatch_picking_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Dispatch</span>
+                        <span class="o_stat_value"><field name="fp_dispatch_picking_id" readonly="1"/></span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='picking_type_id']" position="after">
+                <field name="fp_centre_id" invisible="fp_collection_role not in ('dispatch', 'arrival')"
+                       required="fp_collection_role == 'dispatch'"
+                       readonly="state in ('done', 'cancel') or fp_collection_role == 'arrival'"
+                       options="{'no_create': True}"/>
+                <field name="fp_destination_type" widget="radio" options="{'horizontal': true}"
+                       invisible="fp_collection_role not in ('dispatch', 'arrival')"
+                       readonly="state in ('done', 'cancel') or fp_collection_role == 'arrival'"/>
+                <field name="fp_dest_centre_id"
+                       invisible="fp_collection_role not in ('dispatch', 'arrival') or fp_destination_type != 'centre'"
+                       required="fp_collection_role == 'dispatch' and fp_destination_type == 'centre'"
+                       readonly="state in ('done', 'cancel') or fp_collection_role == 'arrival'"
+                       options="{'no_create': True}"/>
+                <field name="fp_dest_warehouse_id"
+                       invisible="fp_collection_role not in ('dispatch', 'arrival') or fp_destination_type != 'plant'"
+                       required="fp_collection_role == 'dispatch' and fp_destination_type == 'plant'"
+                       readonly="state in ('done', 'cancel') or fp_collection_role == 'arrival'"
+                       options="{'no_create': True}"/>
+                <field name="fp_final_location_id" invisible="fp_collection_role != 'dispatch'"/>
+                <field name="fp_gate_entry_enabled" invisible="1"/>
+                <field name="fp_gate_entry_id"
+                       invisible="fp_collection_role != 'arrival' or fp_destination_type != 'plant' or (not fp_gate_entry_enabled and not fp_gate_entry_id)"
+                       readonly="state in ('done', 'cancel')"/>
+                <field name="fp_arrival_picking_id" invisible="1"/>
+            </xpath>
+            <xpath expr="//page[@name='extra']" position="before">
+                <page string="Load" name="fp_load" invisible="fp_collection_role not in ('dispatch', 'arrival')">
+                    <group>
+                        <group string="Transport">
+                            <field name="fp_vehicle_number" readonly="state in ('done', 'cancel') and fp_collection_role == 'dispatch'"/>
+                            <field name="fp_driver_name" readonly="state in ('done', 'cancel') and fp_collection_role == 'dispatch'"/>
+                            <field name="fp_driver_mobile" widget="phone" readonly="state in ('done', 'cancel') and fp_collection_role == 'dispatch'"/>
+                            <field name="fp_seal_number" readonly="state in ('done', 'cancel') and fp_collection_role == 'dispatch'"/>
+                            <field name="fp_temperature" readonly="state in ('done', 'cancel')"/>
+                        </group>
+                        <group string="Shrinkage" invisible="fp_collection_role != 'dispatch'">
+                            <field name="fp_load_state"/>
+                            <field name="fp_product_id"/>
+                            <field name="fp_dispatched_qty"/>
+                            <field name="fp_received_qty" invisible="fp_load_state != 'received'"/>
+                            <field name="fp_shrinkage_qty" invisible="fp_load_state != 'received'"
+                                   decoration-danger="fp_over_tolerance"/>
+                            <field name="fp_shrinkage_percent" invisible="fp_load_state != 'received'"
+                                   decoration-danger="fp_over_tolerance"/>
+                            <field name="fp_tolerance_percent" readonly="state in ('done', 'cancel')"/>
+                            <field name="fp_over_tolerance" invisible="1"/>
+                            <field name="fp_ncr_id" invisible="not fp_ncr_id"/>
+                            <field name="fp_transit_days" invisible="fp_load_state not in ('dispatched', 'received')"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_list_fp_collection_transfer" model="ir.ui.view">
+        <field name="name">stock.picking.list.fp.collection.transfer</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="fp_centre_id" optional="hide"/>
+                <field name="fp_load_state" optional="hide" widget="badge"
+                       decoration-info="fp_load_state == 'dispatched'" decoration-success="fp_load_state == 'received'"/>
+                <field name="fp_shrinkage_percent" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_picking_search_fp_collection_transfer" model="ir.ui.view">
+        <field name="name">stock.picking.search.fp.collection.transfer</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_internal_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="fp_centre_id"/>
+                <field name="fp_dest_centre_id"/>
+            </xpath>
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter name="fp_centre_loads" string="Centre Loads" domain="[('fp_collection_role', '=', 'dispatch')]"/>
+                <filter name="fp_in_transit" string="Loads in Transit" domain="[('fp_load_state', '=', 'dispatched')]"/>
+                <filter name="fp_over_tolerance" string="Shrinkage over Tolerance"
+                        domain="[('fp_over_tolerance', '=', True)]"/>
+                <group>
+                    <filter name="fp_group_centre" string="From Centre" context="{'group_by': 'fp_centre_id'}"/>
+                    <filter name="fp_group_load_state" string="Load Status" context="{'group_by': 'fp_load_state'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Shrinkage analysis of the loads (Centre Dispatch transfers) -->
+    <record id="view_fp_collection_load_pivot" model="ir.ui.view">
+        <field name="name">stock.picking.pivot.fp.collection.load</field>
+        <field name="model">stock.picking</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <pivot string="Shrinkage Analysis" sample="1">
+                <field name="fp_centre_id" type="row"/>
+                <field name="fp_received_date" interval="month" type="col"/>
+                <field name="fp_dispatched_qty" type="measure"/>
+                <field name="fp_received_qty" type="measure"/>
+                <field name="fp_shrinkage_qty" type="measure"/>
+                <field name="fp_shrinkage_percent" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_fp_collection_load_graph" model="ir.ui.view">
+        <field name="name">stock.picking.graph.fp.collection.load</field>
+        <field name="model">stock.picking</field>
+        <field name="priority">100</field>
+        <field name="arch" type="xml">
+            <graph string="Shrinkage Analysis" type="bar" sample="1">
+                <field name="fp_centre_id"/>
+                <field name="fp_shrinkage_qty" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_fp_collection_dispatch" model="ir.actions.act_window">
+        <field name="name">Centre Loads</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('fp_collection_role', '=', 'dispatch')]</field>
+        <field name="context">{'default_fp_destination_type': 'plant', 'contact_display': 'partner_address'}</field>
+    </record>
+
+    <record id="action_fp_shrinkage_analysis" model="ir.actions.act_window">
+        <field name="name">Shrinkage Analysis</field>
+        <field name="res_model">stock.picking</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('view_fp_collection_load_pivot')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('view_fp_collection_load_graph')})]"/>
+        <field name="domain">[('fp_collection_role', '=', 'dispatch'), ('fp_load_state', '=', 'received')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No load received yet</p>
+            <p>Loads leave a centre with a Centre Dispatch transfer and are received with their Centre Arrival.
+               Sent minus received is the transit shrinkage.</p>
+        </field>
+    </record>
+</odoo>

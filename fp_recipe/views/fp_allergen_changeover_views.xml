@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_allergen_changeover_view_list" model="ir.ui.view">
+        <field name="name">fp.allergen.changeover.list</field>
+        <field name="model">fp.allergen.changeover</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="from_product_id" optional="show"/>
+                <field name="to_product_id" optional="show"/>
+                <field name="from_allergen_id" optional="show"/>
+                <field name="to_allergen_id" optional="show"/>
+                <field name="changeover_type"/>
+                <field name="cleaning_level" widget="badge"/>
+                <field name="cleaning_verification_required"/>
+                <field name="estimated_cleaning_minutes"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_allergen_changeover_view_form" model="ir.ui.view">
+        <field name="name">fp.allergen.changeover.form</field>
+        <field name="model">fp.allergen.changeover</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="changeover_type"/>
+                            <field name="from_product_id"/>
+                            <field name="to_product_id"/>
+                            <field name="from_allergen_id"/>
+                            <field name="to_allergen_id"/>
+                        </group>
+                        <group>
+                            <field name="cleaning_level"/>
+                            <field name="cleaning_verification_required"/>
+                            <field name="estimated_cleaning_minutes"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <field name="cleaning_instructions" placeholder="Cleaning and verification procedure..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_allergen_changeover_view_search" model="ir.ui.view">
+        <field name="name">fp.allergen.changeover.search</field>
+        <field name="model">fp.allergen.changeover</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="from_product_id"/>
+                <field name="to_product_id"/>
+                <filter name="verify_required" string="Verification Required" domain="[('cleaning_verification_required', '=', True)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_allergen_changeover_action" model="ir.actions.act_window">
+        <field name="name">Allergen Changeover Rules</field>
+        <field name="res_model">fp.allergen.changeover</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

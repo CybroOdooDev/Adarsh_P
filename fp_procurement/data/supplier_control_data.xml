@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Sequences -->
+        <record id="seq_supplier_scorecard" model="ir.sequence">
+            <field name="name">Supplier Scorecard</field>
+            <field name="code">supplier.scorecard</field>
+            <field name="prefix">SC/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_supplier_risk_assessment" model="ir.sequence">
+            <field name="name">Supplier Risk Assessment</field>
+            <field name="code">supplier.risk.assessment</field>
+            <field name="prefix">RA/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_supplier_audit" model="ir.sequence">
+            <field name="name">Supplier Audit</field>
+            <field name="code">supplier.audit</field>
+            <field name="prefix">SA/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_supplier_certificate" model="ir.sequence">
+            <field name="name">Supplier Certificate</field>
+            <field name="code">supplier.certificate</field>
+            <field name="prefix">SCT/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Scorecard criteria: the six calculated criteria, weights as before. Edit or archive them to change the card. -->
+        <record id="criterion_on_time_delivery" model="supplier.scorecard.criterion">
+            <field name="name">On-time delivery</field>
+            <field name="code">on_time_delivery</field>
+            <field name="provider_code">on_time_delivery</field>
+            <field name="weight">30.0</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="criterion_quality_acceptance" model="supplier.scorecard.criterion">
+            <field name="name">Quality acceptance</field>
+            <field name="code">quality_acceptance</field>
+            <field name="provider_code">quality_acceptance</field>
+            <field name="weight">35.0</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="criterion_weight_accuracy" model="supplier.scorecard.criterion">
+            <field name="name">Weighbridge accuracy</field>
+            <field name="code">weight_accuracy</field>
+            <field name="provider_code">weight_accuracy</field>
+            <field name="weight">15.0</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="criterion_vehicle_inspection" model="supplier.scorecard.criterion">
+            <field name="name">Vehicle inspection</field>
+            <field name="code">vehicle_inspection</field>
+            <field name="provider_code">vehicle_inspection</field>
+            <field name="weight">10.0</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="criterion_audit_result" model="supplier.scorecard.criterion">
+            <field name="name">Latest audit</field>
+            <field name="code">audit_result</field>
+            <field name="provider_code">audit_result</field>
+            <field name="weight">20.0</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="criterion_certificate_compliance" model="supplier.scorecard.criterion">
+            <field name="name">Certificate compliance</field>
+            <field name="code">certificate_compliance</field>
+            <field name="provider_code">certificate_compliance</field>
+            <field name="weight">10.0</field>
+            <field name="sequence">60</field>
+        </record>
+
+        <!-- Certificate types (mark the ones a supplier must hold as Mandatory) -->
+        <record id="cert_type_haccp" model="supplier.certificate.type">
+            <field name="name">HACCP Certificate</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="cert_type_iso22000" model="supplier.certificate.type">
+            <field name="name">ISO 22000 / FSSC 22000</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="cert_type_fssai" model="supplier.certificate.type">
+            <field name="name">Food Business Licence (FSSAI)</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="cert_type_gmp" model="supplier.certificate.type">
+            <field name="name">GMP Certificate</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="cert_type_halal" model="supplier.certificate.type">
+            <field name="name">Halal / Kosher / Organic</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="cert_type_pest" model="supplier.certificate.type">
+            <field name="name">Pest Control Contract</field>
+            <field name="sequence">60</field>
+        </record>
+
+        <!-- Default risk questionnaire -->
+        <record id="questionnaire_food_safety" model="supplier.questionnaire">
+            <field name="name">Supplier Food Safety Risk Questionnaire</field>
+            <field name="description">Please answer every question about your site. Your answers set how often we audit you.</field>
+        </record>
+        <record id="question_haccp" model="supplier.questionnaire.question">
+            <field name="questionnaire_id" ref="questionnaire_food_safety"/>
+            <field name="sequence">10</field>
+            <field name="name">Do you operate a documented and verified HACCP plan?</field>
+            <field name="risk_answer">no</field>
+            <field name="weight">5</field>
+            <field name="is_critical" eval="True"/>
+        </record>
+        <record id="question_certified" model="supplier.questionnaire.question">
+            <field name="questionnaire_id" ref="questionnaire_food_safety"/>
+            <field name="sequence">20</field>
+            <field name="name">Is your site certified to a GFSI-recognised standard?</field>
+            <field name="risk_answer">no</field>
+            <field name="weight">3</field>
+        </record>
+        <record id="question_traceability" model="supplier.questionnaire.question">
+            <field name="questionnaire_id" ref="questionnaire_food_safety"/>
+            <field name="sequence">30</field>
+            <field name="name">Can you trace every lot one step forward and one step back within 4 hours?</field>
+            <field name="risk_answer">no</field>
+            <field name="weight">4</field>
+        </record>
+        <record id="question_allergen" model="supplier.questionnaire.question">
+            <field name="questionnaire_id" ref="questionnaire_food_safety"/>
+            <field name="sequence">40</field>
+            <field name="name">Do you have an allergen management and cross-contact control programme?</field>
+            <field name="risk_answer">no</field>
+            <field name="weight">4</field>
+            <field name="is_critical" eval="True"/>
+        </record>
+        <record id="question_recall" model="supplier.questionnaire.question">
+            <field name="questionnaire_id" ref="questionnaire_food_safety"/>
+            <field name="sequence">50</field>
+            <field name="name">Do you test your recall procedure at least once a year?</field>
+            <field name="risk_answer">no</field>
+            <field name="weight">2</field>
+        </record>
+        <record id="question_pest" model="supplier.questionnaire.question">
+            <field name="questionnaire_id" ref="questionnaire_food_safety"/>
+            <field name="sequence">60</field>
+            <field name="name">Is pest control carried out by a licensed contractor with records?</field>
+            <field name="risk_answer">no</field>
+            <field name="weight">2</field>
+        </record>
+        <record id="question_subcontract" model="supplier.questionnaire.question">
+            <field name="questionnaire_id" ref="questionnaire_food_safety"/>
+            <field name="sequence">70</field>
+            <field name="name">Do you subcontract any production or storage to a third party?</field>
+            <field name="risk_answer">yes</field>
+            <field name="weight">2</field>
+        </record>
+        <record id="question_complaints" model="supplier.questionnaire.question">
+            <field name="questionnaire_id" ref="questionnaire_food_safety"/>
+            <field name="sequence">80</field>
+            <field name="name">Have you had a product recall or regulatory enforcement action in the last 3 years?</field>
+            <field name="risk_answer">yes</field>
+            <field name="weight">4</field>
+        </record>
+        <record id="question_comment" model="supplier.questionnaire.question">
+            <field name="questionnaire_id" ref="questionnaire_food_safety"/>
+            <field name="sequence">90</field>
+            <field name="name">Anything else we should know about your site or process?</field>
+            <field name="answer_type">text</field>
+        </record>
+
+        <!-- Alert events (recipients: Gate Managers) -->
+        <record id="alert_supplier_high_risk" model="fp.alert.event">
+            <field name="name">Supplier rated high risk</field>
+            <field name="code">supplier_high_risk</field>
+            <field name="critical">True</field>
+        </record>
+        <record id="alert_supplier_high_risk_rule" model="fp.alert.rule">
+            <field name="event_id" ref="alert_supplier_high_risk"/>
+            <field name="group_id" ref="group_gate_manager"/>
+            <field name="channel">both</field>
+        </record>
+        <record id="alert_supplier_low_score" model="fp.alert.event">
+            <field name="name">Supplier scorecard below minimum</field>
+            <field name="code">supplier_low_score</field>
+            <field name="critical">False</field>
+        </record>
+        <record id="alert_supplier_low_score_rule" model="fp.alert.rule">
+            <field name="event_id" ref="alert_supplier_low_score"/>
+            <field name="group_id" ref="group_gate_manager"/>
+            <field name="channel">both</field>
+        </record>
+        <record id="alert_supplier_audit_due" model="fp.alert.event">
+            <field name="name">Supplier audit scheduled</field>
+            <field name="code">supplier_audit_due</field>
+            <field name="critical">False</field>
+        </record>
+        <record id="alert_supplier_audit_due_rule" model="fp.alert.rule">
+            <field name="event_id" ref="alert_supplier_audit_due"/>
+            <field name="group_id" ref="group_gate_manager"/>
+            <field name="channel">both</field>
+        </record>
+        <record id="alert_supplier_audit_failed" model="fp.alert.event">
+            <field name="name">Supplier audit failed</field>
+            <field name="code">supplier_audit_failed</field>
+            <field name="critical">True</field>
+        </record>
+        <record id="alert_supplier_audit_failed_rule" model="fp.alert.rule">
+            <field name="event_id" ref="alert_supplier_audit_failed"/>
+            <field name="group_id" ref="group_gate_manager"/>
+            <field name="channel">both</field>
+        </record>
+        <record id="alert_supplier_portal_submission" model="fp.alert.event">
+            <field name="name">Supplier portal submission</field>
+            <field name="code">supplier_portal_submission</field>
+            <field name="critical">False</field>
+        </record>
+        <record id="alert_supplier_portal_submission_rule" model="fp.alert.rule">
+            <field name="event_id" ref="alert_supplier_portal_submission"/>
+            <field name="group_id" ref="group_gate_manager"/>
+            <field name="channel">both</field>
+        </record>
+
+        <!-- Schedulers -->
+        <record id="ir_cron_supplier_certificate_expiry" model="ir.cron">
+            <field name="name">Supplier Control: certificate expiry check</field>
+            <field name="model_id" ref="model_supplier_certificate"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_check_expiry()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+        <record id="ir_cron_vendor_approved_sync" model="ir.cron">
+            <field name="name">Supplier Control: approved vendors (expire approvals)</field>
+            <field name="model_id" ref="model_vendor_approval"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_sync_vendor_approved()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+        <record id="ir_cron_supplier_audit_schedule" model="ir.cron">
+            <field name="name">Supplier Control: schedule audits</field>
+            <field name="model_id" ref="model_supplier_audit"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_schedule_audits()</field>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+        </record>
+
+        <!-- Dashboard cards (fp_base registry) -->
+        <record id="kpi_supplier_cert_expired" model="fp.kpi">
+            <field name="name">Expired supplier certificates</field>
+            <field name="code">supplier_cert_expired</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">10</field>
+            <field name="res_model">supplier.certificate</field>
+                        <field name="domain">[('state', '=', 'expired'), ('review_state', '=', 'approved')]</field>
+            <field name="warn_above">1</field>
+            <field name="danger_above">1</field>
+            <field name="action_xmlid">fp_procurement.action_supplier_certificate</field>
+        </record>
+        <record id="kpi_supplier_cert_expiring" model="fp.kpi">
+            <field name="name">Supplier certificates expiring soon</field>
+            <field name="code">supplier_cert_expiring</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">20</field>
+            <field name="res_model">supplier.certificate</field>
+                        <field name="domain">[('state', '=', 'expiring'), ('review_state', '=', 'approved')]</field>
+            <field name="warn_above">1</field>
+            <field name="danger_above">10</field>
+            <field name="action_xmlid">fp_procurement.action_supplier_certificate</field>
+        </record>
+        <record id="kpi_supplier_audits_overdue" model="fp.kpi">
+            <field name="name">Overdue supplier audits</field>
+            <field name="code">supplier_audits_overdue</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">30</field>
+            <field name="res_model">supplier.audit</field>
+                        <field name="domain">[('state', 'in', ('planned', 'in_progress')), ('planned_date', '&lt;', context_today().strftime('%Y-%m-%d'))]</field>
+            <field name="warn_above">1</field>
+            <field name="danger_above">3</field>
+            <field name="action_xmlid">fp_procurement.action_supplier_audit</field>
+        </record>
+        <record id="kpi_supplier_high_risk" model="fp.kpi">
+            <field name="name">High-risk suppliers</field>
+            <field name="code">supplier_high_risk</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">40</field>
+            <field name="res_model">res.partner</field>
+                        <field name="domain">[('supplier_risk_level', '=', 'high')]</field>
+            <field name="warn_above">1</field>
+            <field name="danger_above">5</field>
+            <field name="action_xmlid">fp_procurement.action_supplier_portal_suppliers</field>
+        </record>
+        <record id="kpi_supplier_portal_pending" model="fp.kpi">
+            <field name="name">Portal certificates to review</field>
+            <field name="code">supplier_portal_pending</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">50</field>
+            <field name="res_model">supplier.certificate</field>
+                        <field name="domain">[('review_state', '=', 'pending')]</field>
+            <field name="warn_above">1</field>
+            <field name="danger_above">10</field>
+            <field name="action_xmlid">fp_procurement.action_supplier_certificate_pending</field>
+        </record>
+    </data>
+
+    <!-- On every install / upgrade: set the Approved Vendor flag from the current vendor approvals -->
+    <function model="vendor.approval" name="_cron_sync_vendor_approved"/>
+</odoo>

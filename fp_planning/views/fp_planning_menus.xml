@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Top-bar Planning menu inside Food Processing (beside Safety Control) -->
+    <menuitem id="menu_fp_planning_root"
+              name="Workforce and Planning"
+              parent="fp_base.menu_fp_root"
+              sequence="47"
+              groups="fp_base.group_fp_user"/>
+
+    <menuitem id="menu_fp_workforce_dashboard"
+              name="Dashboard"
+              parent="menu_fp_planning_root"
+              action="fp_workforce_dashboard_action"
+              sequence="1"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_production_schedule"
+              name="Master Production Schedule"
+              parent="menu_fp_planning_root"
+              action="fp_production_schedule_action"
+              sequence="5"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_planning_employees"
+              name="Plant Employees"
+              parent="menu_fp_planning_root"
+              action="fp_plant_employee_action"
+              sequence="10"
+              groups="fp_base.group_fp_user"/>
+
+    <menuitem id="menu_fp_planning_employee_types"
+              name="Employee Types"
+              parent="menu_fp_planning_root"
+              action="hr.hr_contract_type_action"
+              sequence="15"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_shift_roster"
+              name="Shift Planning"
+              parent="menu_fp_planning_root"
+              action="fp_shift_roster_action"
+              sequence="20"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_time_off"
+              name="Time Off"
+              parent="menu_fp_planning_root"
+              action="hr_holidays.hr_leave_action_action_approve_department"
+              sequence="25"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_line_assignment"
+              name="Crew to Line Assignments"
+              parent="menu_fp_planning_root"
+              action="fp_line_assignment_action"
+              sequence="30"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_labour_time"
+              name="Labour Time"
+              parent="menu_fp_planning_root"
+              action="fp_labour_time_action"
+              sequence="35"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_shift_handover"
+              name="Shift Handover"
+              parent="menu_fp_planning_root"
+              action="fp_shift_handover_action"
+              sequence="38"
+              groups="fp_planning.group_fp_planning_handover"/>
+
+    <menuitem id="menu_fp_my_shifts"
+              name="My Shifts"
+              parent="menu_fp_planning_root"
+              action="fp_my_shifts_action"
+              sequence="40"
+              groups="fp_base.group_fp_user"/>
+
+    <menuitem id="menu_fp_cert_matrix"
+              name="Skills and Certification Matrix"
+              parent="menu_fp_planning_root"
+              action="fp_cert_matrix_action"
+              sequence="45"
+              groups="fp_planning.group_fp_planning_certifications"/>
+
+    <menuitem id="menu_fp_training_root"
+              name="Training"
+              parent="menu_fp_planning_root"
+              sequence="70"
+              groups="fp_planning.group_fp_planning_training"/>
+
+    <menuitem id="menu_fp_training_sessions"
+              name="Training Sessions"
+              parent="menu_fp_training_root"
+              action="fp_training_session_action"
+              sequence="10"
+              groups="fp_planning.group_fp_planning_training"/>
+
+    <menuitem id="menu_fp_training_plans"
+              name="Training Plans"
+              parent="menu_fp_training_root"
+              action="fp_training_plan_action"
+              sequence="20"
+              groups="fp_planning.group_fp_planning_training"/>
+
+    <menuitem id="menu_fp_plant_roles"
+              name="Plant Roles"
+              parent="menu_fp_planning_root"
+              action="fp_plant_role_action"
+              sequence="50"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+
+    <menuitem id="menu_fp_workforce_shifts"
+              name="Work Shifts"
+              parent="menu_fp_planning_root"
+              action="fp_base.fp_work_shift_action"
+              sequence="60"
+              groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+</odoo>

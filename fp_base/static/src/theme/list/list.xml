@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="fp_base.ListRenderer" t-inherit="web.ListRenderer" t-inherit-mode="extension">
+        <xpath expr="//th[@t-else='']" position="inside">
+            <t t-if="column.fpActions">Actions</t>
+        </xpath>
+    </t>
+
+    <!-- initials of the lead, words for empty cells, and the actions of the row -->
+    <t t-name="fp_base.ListRenderer.RecordRow" t-inherit="web.ListRenderer.RecordRow" t-inherit-mode="extension">
+        <xpath expr="//t[@t-if=&quot;column.type === 'field'&quot;]/td/t[@t-if='!isInvisible']" position="after">
+            <t t-if="!isInvisible">
+                <t t-set="fpInitials" t-value="this.fpInitials(column, record)"/>
+                <span t-if="fpInitials" class="o_fp_lead_circle" aria-hidden="true" t-out="fpInitials"/>
+                <span t-if="this.fpIsUnassigned(column, record)" class="o_fp_empty">Unassigned</span>
+            </t>
+            <span t-if="this.fpNoDeadline(column, record, isInvisible)" class="o_fp_empty">No deadline</span>
+        </xpath>
+        <xpath expr="//t[@t-if=&quot;column.type === 'button_group'&quot;]/td/div" position="after">
+            <div t-if="column.fpActions" class="o_fp_row_actions">
+                <button t-if="this.fpActions.duplicate" type="button" class="btn" tabindex="-1"
+                        title="Duplicate" aria-label="Duplicate" t-on-click.stop="() => this.fpDuplicate(record)">
+                    <i class="fa fa-clone"/>
+                </button>
+                <button type="button" class="btn" tabindex="-1"
+                        title="More actions" aria-label="More actions" t-on-click.stop="(ev) => this.fpOpenRowMenu(ev, record)">
+                    <i class="oi oi-ellipsis-v"/>
+                </button>
+            </div>
+        </xpath>
+    </t>
+
+    <t t-name="fp_base.RowMenu">
+        <div class="p-1">
+            <button t-foreach="this.props.items" t-as="item" t-key="item.icon" type="button"
+                    class="dropdown-item d-flex align-items-center gap-2" t-att-class="{ 'text-danger': item.danger }"
+                    t-on-click="() => this.select(item)">
+                <i class="fa fa-fw" t-att-class="item.icon"/>
+                <span t-out="item.label"/>
+            </button>
+        </div>
+    </t>
+
+    <!-- beside the search: quick filters and the number of records -->
+    <t t-name="fp_base.ListView" t-inherit="web.ListView" t-inherit-mode="extension">
+        <xpath expr="//t[@t-set-slot='control-panel-selection-actions']" position="inside">
+            <t t-component="this.fpListTools" t-if="this.model.isReady and !this.env.inDialog and !this.env.isSmall"
+                         list="this.model.root" archInfo="this.archInfo" hasSelection="!!this.hasSelectedRecords"/>
+        </xpath>
+    </t>
+
+    <t t-name="fp_base.ListTools">
+        <div t-if="!this.props.hasSelection" class="o_fp_list_filters">
+            <button t-if="this.hasSearchMenu" type="button" class="btn o_fp_pill" t-on-pointerdown="this.onFiltersPointerDown" t-on-click="this.onFiltersClick">
+                <i class="fa fa-filter"/> Filters
+            </button>
+            <Dropdown t-foreach="this.quickFilters" t-as="filter" t-key="filter.name"
+                      beforeOpen="() => this.loadOptions(filter)" menuClass="'o_fp_quick_menu'">
+                <button type="button" class="btn o_fp_pill" t-att-class="{ 'o_fp_pill_on': this.activeItem(filter) }">
+                    <span t-out="filter.label"/> <i class="fa fa-angle-down"/>
+                </button>
+                <t t-set-slot="content">
+                    <DropdownItem t-if="this.activeItem(filter)" onSelected="() => this.clear(filter)">All</DropdownItem>
+                    <DropdownItem t-foreach="this.options[filter.name] || []" t-as="option" t-key="option.value"
+                                  class="{ selected: this.activeItem(filter)?.fpValue === option.value }"
+                                  onSelected="() => this.apply(filter, option)">
+                        <span t-out="option.label"/>
+                    </DropdownItem>
+                    <span t-if="!(this.options[filter.name] || []).length" class="dropdown-item-text text-muted">Nothing to choose from</span>
+                </t>
+            </Dropdown>
+        </div>
+        <div class="o_fp_list_total" t-out="this.total"/>
+    </t>
+
+</templates>

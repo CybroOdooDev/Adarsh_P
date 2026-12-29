@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_fp_haccp_plan" model="ir.sequence">
+        <field name="name">HACCP Plan</field>
+        <field name="code">fp.haccp.plan</field>
+        <field name="prefix">HACCP/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_ccp_log" model="ir.sequence">
+        <field name="name">CCP Reading</field>
+        <field name="code">fp.ccp.log</field>
+        <field name="prefix">CCPL/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_sanitation_log" model="ir.sequence">
+        <field name="name">Cleaning Record</field>
+        <field name="code">fp.sanitation.log</field>
+        <field name="prefix">SAN/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_pest_record" model="ir.sequence">
+        <field name="name">Pest Control Record</field>
+        <field name="code">fp.pest.record</field>
+        <field name="prefix">PEST/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_water_test" model="ir.sequence">
+        <field name="name">Water Test</field>
+        <field name="code">fp.water.test</field>
+        <field name="prefix">WAT/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_foreign_body" model="ir.sequence">
+        <field name="name">Foreign Body Record</field>
+        <field name="code">fp.foreign.body</field>
+        <field name="prefix">FB/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_hygiene_signoff" model="ir.sequence">
+        <field name="name">Hygiene Sign-off</field>
+        <field name="code">fp.hygiene.signoff</field>
+        <field name="prefix">HYG/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_em_sample" model="ir.sequence">
+        <field name="name">Environmental Monitoring Sample</field>
+        <field name="code">fp.em.sample</field>
+        <field name="prefix">EM/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_em_site" model="ir.sequence">
+        <field name="name">Environmental Monitoring Sampling Point</field>
+        <field name="code">fp.em.site</field>
+        <field name="prefix">SP/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_rm_treatment" model="ir.sequence">
+        <field name="name">Raw Material Treatment</field>
+        <field name="code">fp.rm.treatment</field>
+        <field name="prefix">RMT/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_detector_verification" model="ir.sequence">
+        <field name="name">Line Detector Verification</field>
+        <field name="code">fp.detector.verification</field>
+        <field name="prefix">DET/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_heat_treatment_record" model="ir.sequence">
+        <field name="name">Heat-Treatment Record</field>
+        <field name="code">fp.heat.treatment.record</field>
+        <field name="prefix">HTR/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_fp_visit" model="ir.sequence">
+        <field name="name">Visitor and Contractor Visit</field>
+        <field name="code">fp.visit</field>
+        <field name="prefix">VIS/</field>
+        <field name="padding">6</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

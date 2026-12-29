@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Role for Recipe and Formulation under the shared Food Processing category. -->
+
+    <record id="privilege_fp_rnd" model="res.groups.privilege">
+        <field name="name">Recipe &amp; R&amp;D</field>
+        <field name="sequence">20</field>
+        <field name="category_id" ref="fp_base.module_category_food_processing"/>
+    </record>
+    <record id="group_fp_rnd_user" model="res.groups">
+        <field name="name">User</field>
+        <field name="sequence">5</field>
+        <field name="privilege_id" ref="privilege_fp_rnd"/>
+        <field name="implied_ids" eval="[(4, ref('fp_base.group_fp_user'))]"/>
+    </record>
+    <record id="group_fp_rnd_manager" model="res.groups">
+        <field name="name">R&amp;D Manager</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_fp_rnd"/>
+        <field name="implied_ids" eval="[(4, ref('group_fp_rnd_user'))]"/>
+    </record>
+
+    <!-- Food Processing Manager (and therefore base.group_system) holds R&D Manager. -->
+    <record id="fp_base.group_fp_manager" model="res.groups">
+        <field name="implied_ids" eval="[
+            (4, ref('group_fp_rnd_manager')),
+        ]"/>
+    </record>
+
+    <!-- Optional feature switch groups (off by default, controllable via Food Processing Settings) -->
+    <record id="group_fp_recipe" model="res.groups">
+        <field name="name">Food Processing: Recipes and formulation</field>
+    </record>
+    <record id="group_fp_recipe_substitute" model="res.groups">
+        <field name="name">Food Processing: Ingredient substitutes</field>
+    </record>
+    <record id="group_fp_recipe_allergen" model="res.groups">
+        <field name="name">Food Processing: Allergen roll-up</field>
+    </record>
+    <record id="group_fp_recipe_shelf_life" model="res.groups">
+        <field name="name">Food Processing: Shelf-life studies</field>
+    </record>
+    <!-- Only the specifications and QC templates of Quality Control. The full feature (QC checks, OOS, ...) has its
+         own switch, shown by the modules that make QC checks. -->
+    <record id="group_fp_recipe_quality" model="res.groups">
+        <field name="name">Food Processing: Specifications and QC templates</field>
+    </record>
+
+    <function model="fp.recipe.version" name="_sync_alert_and_kpi_groups"/>
+</odoo>

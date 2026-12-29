@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Questionnaire templates -->
+    <record id="view_supplier_questionnaire_list" model="ir.ui.view">
+        <field name="name">supplier.questionnaire.list</field>
+        <field name="model">supplier.questionnaire</field>
+        <field name="arch" type="xml">
+            <list string="Questionnaires">
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_supplier_questionnaire_form" model="ir.ui.view">
+        <field name="name">supplier.questionnaire.form</field>
+        <field name="model">supplier.questionnaire</field>
+        <field name="arch" type="xml">
+            <form string="Questionnaire">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="description"/>
+                        <field name="active" invisible="1"/>
+                    </group>
+                    <field name="question_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="answer_type"/>
+                            <field name="risk_answer" invisible="answer_type != 'yes_no'" required="answer_type == 'yes_no'"/>
+                            <field name="weight" invisible="answer_type != 'yes_no'"/>
+                            <field name="is_critical" invisible="answer_type != 'yes_no'"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_supplier_questionnaire" model="ir.actions.act_window">
+        <field name="name">Risk Questionnaires</field>
+        <field name="res_model">supplier.questionnaire</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Assessments -->
+    <record id="view_supplier_risk_assessment_list" model="ir.ui.view">
+        <field name="name">supplier.risk.assessment.list</field>
+        <field name="model">supplier.risk.assessment</field>
+        <field name="arch" type="xml">
+            <list string="Risk Assessments" decoration-danger="risk_level == 'high' and state == 'done'" decoration-warning="risk_level == 'medium' and state == 'done'" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="questionnaire_id"/>
+                <field name="assessment_date"/>
+                <field name="risk_score"/>
+                <field name="risk_level" widget="badge" decoration-success="risk_level == 'low'" decoration-warning="risk_level == 'medium'" decoration-danger="risk_level == 'high'"/>
+                <field name="next_review_date"/>
+                <field name="state" widget="badge" decoration-info="state in ('draft', 'sent')" decoration-warning="state == 'submitted'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_supplier_risk_assessment_form" model="ir.ui.view">
+        <field name="name">supplier.risk.assessment.form</field>
+        <field name="model">supplier.risk.assessment</field>
+        <field name="arch" type="xml">
+            <form string="Risk Assessment">
+                <header>
+                    <button name="action_send_to_portal" string="Send to Supplier" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_submit" string="Mark as Answered" type="object" invisible="state not in ('draft', 'sent')"/>
+                    <button name="action_confirm" string="Rate Supplier" type="object" class="btn-primary" groups="fp_procurement.group_gate_manager" invisible="state not in ('draft', 'sent', 'submitted')"/>
+                    <button name="action_load_questions" string="Reload Questions" type="object" invisible="state != 'draft'" confirm="Existing answers will be lost. Continue?"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" groups="fp_procurement.group_gate_manager" invisible="state not in ('done', 'cancelled', 'sent', 'submitted')"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('done', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,sent,submitted,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="questionnaire_id" readonly="state != 'draft'"/>
+                            <field name="assessment_date"/>
+                            <field name="assessor_id"/>
+                        </group>
+                        <group>
+                            <field name="risk_score"/>
+                            <field name="critical_hit"/>
+                            <field name="computed_level"/>
+                            <field name="override_level" groups="fp_procurement.group_gate_manager" readonly="state == 'done'"/>
+                            <field name="override_reason" groups="fp_procurement.group_gate_manager" invisible="not override_level" required="override_level" readonly="state == 'done'"/>
+                            <field name="risk_level" decoration-success="risk_level == 'low'" decoration-warning="risk_level == 'medium'" decoration-danger="risk_level == 'high'"/>
+                            <field name="next_review_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Answers" name="answers">
+                            <field name="answer_ids" readonly="state in ('done', 'cancelled')">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="sequence" column_invisible="1"/>
+                                    <field name="answer_type" column_invisible="1"/>
+                                    <field name="question_id" readonly="1"/>
+                                    <field name="answer" invisible="answer_type != 'yes_no'"/>
+                                    <field name="text_answer"/>
+                                    <field name="risk_points" optional="show"/>
+                                    <field name="max_points" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Assessor notes..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_supplier_risk_assessment_search" model="ir.ui.view">
+        <field name="name">supplier.risk.assessment.search</field>
+        <field name="model">supplier.risk.assessment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter name="to_answer" string="Waiting for Supplier" domain="[('state', '=', 'sent')]"/>
+                <filter name="answered" string="Answered, to Rate" domain="[('state', '=', 'submitted')]"/>
+                <filter name="high" string="High Risk" domain="[('state', '=', 'done'), ('risk_level', '=', 'high')]"/>
+                <filter name="review_due" string="Review Due" domain="[('state', '=', 'done'), ('next_review_date', '&lt;=', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_partner" string="Supplier" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_level" string="Risk Level" context="{'group_by': 'risk_level'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_supplier_risk_assessment" model="ir.actions.act_window">
+        <field name="name">Supplier Risk Assessments</field>
+        <field name="res_model">supplier.risk.assessment</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first supplier risk assessment</p>
+            <p>Pick a supplier and a questionnaire. Send it to the supplier portal or fill it in yourself, then rate the supplier.</p>
+        </field>
+    </record>
+
+    <record id="action_supplier_risk_answered" model="ir.actions.act_window">
+        <field name="name">Answered Questionnaires</field>
+        <field name="res_model">supplier.risk.assessment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'submitted')]</field>
+    </record>
+</odoo>

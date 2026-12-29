@@ -1,0 +1,241 @@
+// Sidebar of the backend: a cocoa rail with the home button and the apps. It
+// is fixed on the left; the page makes room for it with a padding on the body,
+// so nothing of web has to be moved. The menus of the app are in the navbar.
+// While the pointer is on it, it widens, shows the names and pushes the page over.
+
+$fp-rail-width: 64px;
+$fp-rail-open: 236px;                 // while hovered
+$fp-rail-time: .18s;
+$fp-rail-delay: .12s;
+$fp-rail-bg: #2A130D;                 // a step darker than the islands of the navbar
+$fp-side-text: #E6CDBC;
+$fp-side-text-strong: #FFF3E8;
+$fp-side-hover: rgba($fp-tangerine-light, .12);
+
+@mixin fp-side-focus {
+    outline: 2px solid $fp-tangerine;
+    outline-offset: -2px;
+}
+
+@mixin fp-rail-opened {
+    width: $fp-rail-open;
+
+    .o_fp_side_name {
+        opacity: 1;
+        transition-delay: .12s;
+    }
+}
+
+// ---------------------------------------------------------------- room on the page
+body.o_fp_sidebar_on {
+    padding-left: $fp-rail-width;
+    border-left: 0 solid transparent;
+    transition: border-left-width $fp-rail-time ease;   // in step with the width of the rail
+
+    // The page moves along with the open rail and gets narrower. A border on top
+    // of the padding: the body is 100% wide, and nothing slides when it loads.
+    &:has(.o_fp_sidebar:hover) {
+        border-left-width: $fp-rail-open - $fp-rail-width;
+        transition-delay: $fp-rail-delay;
+    }
+    &:has(.o_fp_sidebar :focus-visible) {
+        border-left-width: $fp-rail-open - $fp-rail-width;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+
+    // the home menu takes the whole screen
+    &.o_fp_home_open {
+        border-left-width: 0;
+        padding-left: 0;
+        transition: none;
+
+        .o_fp_sidebar {
+            display: none;
+        }
+    }
+}
+
+// "Press esc to exit full screen" of website: as wide as the window but placed
+// after the rail, it made every page scroll sideways.
+body.o_fp_sidebar_on .o_fullscreen_indication {
+    left: 0;
+}
+
+// ---------------------------------------------------------------- rail
+.o_fp_sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: $zindex-fixed;           // over the sticky bars of the page (the status bar of a form), under dialogs and menus
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    width: $fp-rail-width;
+    padding: 10px 0 12px;
+    overflow: hidden;                 // the names, while it is narrow
+    background: $fp-rail-bg;
+    color: $fp-side-text;
+    user-select: none;
+    transition: width $fp-rail-time ease;
+
+    &:hover {
+        @include fp-rail-opened;
+        transition-delay: $fp-rail-delay;   // not when the pointer only passes by
+    }
+    &:has(:focus-visible) {
+        @include fp-rail-opened;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        transition: none;
+    }
+}
+
+.o_fp_side_name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .15s ease;
+}
+
+.o_fp_side_btn {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    width: calc(100% - 24px);         // 40px, a square, while the rail is narrow
+    height: 40px;
+    margin-left: 12px;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    border-radius: 12px;
+    color: $fp-side-text;
+    background: transparent;
+    font-size: 1.2em;
+    transition: background-color .15s, color .15s;
+
+    &:hover {
+        color: $fp-side-text-strong;
+        background: $fp-side-hover;
+    }
+    &:focus-visible {
+        @include fp-side-focus;
+    }
+}
+
+.o_fp_side_home {
+    color: $fp-ink;
+    background: $fp-tangerine;
+
+    > .oi {
+        flex: 0 0 40px;
+        text-align: center;
+    }
+    .o_fp_side_name {
+        font-weight: 700;
+    }
+    &:hover {
+        color: $fp-ink;
+        background: $fp-tangerine-light;
+    }
+}
+
+.o_fp_side_apps {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+    min-height: 0;
+    padding: 4px 0;
+    overflow-y: auto;
+    scrollbar-width: none;            // the rail is too narrow for a bar
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
+.o_fp_side_app {
+    position: relative;
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 14px;
+    height: 46px;
+    padding: 0 14px 0 13px;           // the icon in the middle of the narrow rail
+    color: $fp-side-text;
+
+    &:hover {
+        color: $fp-side-text-strong;
+        background: $fp-side-hover;
+    }
+    &.o_fp_active {
+        color: $fp-side-text-strong;
+
+        .o_fp_side_name {
+            font-weight: 700;
+        }
+    }
+
+    // marker of the app on screen
+    &::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 9px;
+        bottom: 9px;
+        width: 4px;
+        border-radius: 0 4px 4px 0;
+        background: $fp-tangerine;
+        transform: scaleY(0);
+        transition: transform .15s;
+    }
+    &.o_fp_active::before {
+        transform: scaleY(1);
+    }
+    &:focus-visible {
+        outline: 0;
+
+        .o_fp_side_app_icon {
+            @include fp-side-focus;
+            outline-offset: 2px;
+        }
+    }
+}
+
+.o_fp_side_app_icon {
+    display: grid;
+    flex: 0 0 38px;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    padding: 4px;
+    border-radius: 11px;
+    background: #FFF8F1;
+    object-fit: contain;
+    opacity: .78;
+    transition: opacity .15s, transform .15s, box-shadow .15s;
+
+    .o_fp_side_app:hover & {
+        opacity: 1;
+        transform: translateY(-1px);
+    }
+    .o_fp_side_app.o_fp_active & {
+        opacity: 1;
+        box-shadow: 0 0 0 2px $fp-rail-bg, 0 0 0 4px rgba($fp-tangerine, .85);
+    }
+}
+
+.o_fp_side_app_icon_font {
+    font-size: 18px;
+}

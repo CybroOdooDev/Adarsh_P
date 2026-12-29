@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Equipment form extension for Line Detection Verification -->
+    <record id="maintenance_equipment_view_form_fp_detector" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.fp.detector</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_fp_view_detector_verifications" type="object"
+                        class="oe_stat_button" icon="fa-shield"
+                        groups="fp_safety.group_fp_safety_detector"
+                        invisible="not fp_is_detector">
+                    <field name="fp_detector_verification_count" widget="statinfo" string="Verifications"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Line Detection Verification" name="fp_detector"
+                      groups="fp_safety.group_fp_safety_detector">
+                    <group>
+                        <group>
+                            <field name="fp_is_detector"/>
+                            <field name="fp_detector_type" invisible="not fp_is_detector" required="fp_is_detector"/>
+                            <field name="fp_line_id" invisible="not fp_is_detector" required="fp_is_detector"/>
+                            <field name="fp_verification_frequency" invisible="not fp_is_detector" required="fp_is_detector"/>
+                            <field name="fp_detector_responsible_id" invisible="not fp_is_detector" required="fp_is_detector"/>
+                        </group>
+                        <group invisible="not fp_is_detector">
+                            <field name="fp_detector_state" widget="badge"
+                                   decoration-success="fp_detector_state == 'verified'"
+                                   decoration-warning="fp_detector_state == 'due_soon'"
+                                   decoration-danger="fp_detector_state in ('overdue', 'failed', 'never')"/>
+                            <field name="fp_last_verification_date"/>
+                            <field name="fp_next_verification_date"/>
+                        </group>
+                    </group>
+                    <button name="action_fp_new_detector_verification" type="object"
+                            string="Verify Detector" class="btn-primary"
+                            invisible="not fp_is_detector or not id"/>
+                    <separator string="Approved Test Samples" invisible="not fp_is_detector"/>
+                    <field name="fp_detector_sample_ids" invisible="not fp_is_detector">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="name"/>
+                            <field name="contaminant_type"/>
+                            <field name="specification"/>
+                            <field name="test_position"/>
+                            <field name="expected_result"/>
+                            <field name="mandatory"/>
+                            <field name="active"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Equipment List & Action -->
+    <record id="fp_detector_equipment_view_list" model="ir.ui.view">
+        <field name="name">maintenance.equipment.detector.list</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="category_id" optional="show"/>
+                <field name="fp_plant_id"/>
+                <field name="fp_line_id" optional="show"/>
+                <field name="fp_calibration_state" widget="badge"
+                       decoration-success="fp_calibration_state == 'valid'"
+                       decoration-warning="fp_calibration_state == 'due_soon'"
+                       decoration-danger="fp_calibration_state in ('overdue', 'failed', 'never')"/>
+                <field name="fp_next_calibration_date" optional="show"/>
+                <field name="fp_detector_state" widget="badge"
+                       decoration-success="fp_detector_state == 'verified'"
+                       decoration-warning="fp_detector_state == 'due_soon'"
+                       decoration-danger="fp_detector_state in ('overdue', 'failed', 'never')"/>
+                <field name="fp_next_verification_date" optional="show"/>
+                <field name="fp_is_detector" optional="hide"/>
+                <field name="fp_detector_type" optional="hide"/>
+                <field name="fp_last_calibration_date" optional="hide"/>
+                <field name="fp_last_verification_date" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_detector_equipment_action" model="ir.actions.act_window">
+        <field name="name">Equipment</field>
+        <field name="res_model">maintenance.equipment</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="fp_detector_equipment_view_list"/>
+    </record>
+
+    <!-- Line Detector Verification Views -->
+    <record id="fp_detector_verification_view_list" model="ir.ui.view">
+        <field name="name">fp.detector.verification.list</field>
+        <field name="model">fp.detector.verification</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'failed'" decoration-success="state == 'verified'"
+                  decoration-info="state == 'done'">
+                <field name="name"/>
+                <field name="verification_date"/>
+                <field name="equipment_id"/>
+                <field name="detector_type" optional="show"/>
+                <field name="plant_id" optional="show"/>
+                <field name="line_id"/>
+                <field name="stage"/>
+                <field name="product_tmpl_id" optional="show"/>
+                <field name="lot_id" optional="show"/>
+                <field name="operator_id"/>
+                <field name="result" widget="badge"
+                       decoration-success="result == 'pass'"
+                       decoration-danger="result == 'fail'"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'verified'"
+                       decoration-info="state == 'done'"
+                       decoration-danger="state == 'failed'"/>
+                <field name="ncr_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_detector_verification_view_form" model="ir.ui.view">
+        <field name="name">fp.detector.verification.form</field>
+        <field name="model">fp.detector.verification</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit Verification"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_verify" type="object" string="Verify &amp; Release"
+                            class="btn-primary" invisible="state != 'done'"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <button name="action_hold_affected_lots" type="object" string="Hold Affected Lots"
+                            class="btn-warning" invisible="state != 'failed' or not affected_lot_ids"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done,verified"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_equipment" type="object" class="oe_stat_button"
+                                icon="fa-wrench" invisible="not equipment_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Equipment</span>
+                            </div>
+                        </button>
+                        <button name="action_view_hold" type="object" class="oe_stat_button"
+                                icon="fa-ban" invisible="not hold_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Hold</span>
+                            </div>
+                        </button>
+                        <button name="action_view_ncr" type="object" class="oe_stat_button"
+                                icon="fa-exclamation-triangle" invisible="not ncr_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">NCR</span>
+                            </div>
+                        </button>
+                        <button name="action_view_capa" type="object" class="oe_stat_button"
+                                icon="fa-clipboard" invisible="not capa_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">CAPA</span>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Pass" bg_color="text-bg-success"
+                            invisible="not all_results_filled or result != 'pass'"/>
+                    <widget name="web_ribbon" title="Fail" bg_color="text-bg-danger"
+                            invisible="not all_results_filled or result != 'fail'"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="equipment_id" readonly="state != 'draft'"/>
+                            <field name="detector_type"/>
+                            <field name="plant_id"/>
+                            <field name="line_id" readonly="state != 'draft'" required="1"/>
+                            <field name="stage" readonly="state != 'draft'"/>
+                            <field name="verification_date" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="product_tmpl_id" readonly="state != 'draft'"
+                                   required="stage != 'startup'"/>
+                            <field name="lot_id" readonly="state != 'draft'"
+                                   required="stage != 'startup'"/>
+                            <field name="operator_id" readonly="state != 'draft'"/>
+                            <field name="failsafe_required" invisible="1"/>
+                            <field name="result" invisible="1"/>
+                            <field name="all_results_filled" invisible="1"/>
+                            <field name="failsafe_result" readonly="1"
+                                   decoration-danger="failsafe_result == 'fail'"/>
+                            <field name="submitted_by" invisible="not submitted_by"/>
+                            <field name="submitted_date" invisible="not submitted_date"/>
+                            <field name="verified_by" invisible="not verified_by"/>
+                            <field name="verified_date" invisible="not verified_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Test Sample Results" name="samples">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="sample_id" column_invisible="1"/>
+                                    <field name="name"/>
+                                    <field name="contaminant_type"/>
+                                    <field name="specification"/>
+                                    <field name="test_position" required="1"/>
+                                    <field name="expected_result"/>
+                                    <field name="actual_result" widget="detector_actual_result" required="1"/>
+                                    <field name="passed"/>
+                                    <field name="note" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Failure &amp; Traceability" name="failure"
+                              invisible="state != 'failed' and not ncr_id and not hold_id">
+                            <group>
+                                <group>
+                                    <field name="previous_pass_id"/>
+                                    <field name="hold_id"/>
+                                </group>
+                                <group>
+                                    <field name="ncr_id"/>
+                                    <field name="capa_id"/>
+                                </group>
+                            </group>
+                            <separator string="Potentially Affected Lots (Since Last Passed Verification)"/>
+                            <field name="affected_lot_ids" readonly="1"/>
+                        </page>
+                        <page string="Remarks &amp; Evidence" name="evidence">
+                            <group>
+                                <field name="remarks"/>
+                                <field name="evidence_attachment_ids" widget="many2many_binary"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_detector_verification_view_search" model="ir.ui.view">
+        <field name="name">fp.detector.verification.search</field>
+        <field name="model">fp.detector.verification</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="line_id"/>
+                <field name="product_tmpl_id"/>
+                <field name="lot_id"/>
+                <filter name="to_verify" string="To Verify" domain="[('state', '=', 'done')]"/>
+                <filter name="verified" string="Verified" domain="[('state', '=', 'verified')]"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <separator/>
+                <filter name="startup" string="Start-up" domain="[('stage', '=', 'startup')]"/>
+                <filter name="retest" string="Post-failure Retest" domain="[('stage', '=', 'retest')]"/>
+                <group>
+                    <filter name="group_equipment" string="Equipment" context="{'group_by': 'equipment_id'}"/>
+                    <filter name="group_line" string="Production Line" context="{'group_by': 'line_id'}"/>
+                    <filter name="group_stage" string="Stage" context="{'group_by': 'stage'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_detector_verification_action" model="ir.actions.act_window">
+        <field name="name">Detector Verifications</field>
+        <field name="res_model">fp.detector.verification</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="fp_detector_verification_view_search"/>
+    </record>
+</odoo>
+

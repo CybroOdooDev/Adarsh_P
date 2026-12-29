@@ -1,0 +1,556 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_allergen_view_list" model="ir.ui.view">
+        <field name="name">fp.allergen.list</field>
+        <field name="model">fp.allergen</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="set_ids" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_allergen_view_form" model="ir.ui.view">
+        <field name="name">fp.allergen.form</field>
+        <field name="model">fp.allergen</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="set_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_allergen_view_search" model="ir.ui.view">
+        <field name="name">fp.allergen.search</field>
+        <field name="model">fp.allergen</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name or code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_allergen_action" model="ir.actions.act_window">
+        <field name="name">Allergens</field>
+        <field name="res_model">fp.allergen</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first entry</p>
+        </field>
+    </record>
+
+    <record id="fp_allergen_set_view_list" model="ir.ui.view">
+        <field name="name">fp.allergen_set.list</field>
+        <field name="model">fp.allergen.set</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_allergen_set_view_form" model="ir.ui.view">
+        <field name="name">fp.allergen_set.form</field>
+        <field name="model">fp.allergen.set</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="allergen_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_allergen_set_view_search" model="ir.ui.view">
+        <field name="name">fp.allergen_set.search</field>
+        <field name="model">fp.allergen.set</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name or code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_allergen_set_action" model="ir.actions.act_window">
+        <field name="name">Allergen sets</field>
+        <field name="res_model">fp.allergen.set</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first entry</p>
+        </field>
+    </record>
+
+    <record id="fp_nutrient_view_list" model="ir.ui.view">
+        <field name="name">fp.nutrient.list</field>
+        <field name="model">fp.nutrient</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="unit" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_nutrient_view_form" model="ir.ui.view">
+        <field name="name">fp.nutrient.form</field>
+        <field name="model">fp.nutrient</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="unit" />
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_nutrient_view_search" model="ir.ui.view">
+        <field name="name">fp.nutrient.search</field>
+        <field name="model">fp.nutrient</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name or code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_nutrient_action" model="ir.actions.act_window">
+        <field name="name">Nutrients</field>
+        <field name="res_model">fp.nutrient</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first entry</p>
+        </field>
+    </record>
+
+    <record id="fp_qc_parameter_view_list" model="ir.ui.view">
+        <field name="name">fp.qc_parameter.list</field>
+        <field name="model">fp.qc.parameter</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="quantity_kind" optional="show"/>
+                <field name="uom_name" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_qc_parameter_view_form" model="ir.ui.view">
+        <field name="name">fp.qc_parameter.form</field>
+        <field name="model">fp.qc.parameter</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="quantity_kind" />
+                            <field name="uom_name" />
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_qc_parameter_view_search" model="ir.ui.view">
+        <field name="name">fp.qc_parameter.search</field>
+        <field name="model">fp.qc.parameter</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name or code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_qc_parameter_action" model="ir.actions.act_window">
+        <field name="name">QC parameters</field>
+        <field name="res_model">fp.qc.parameter</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first entry</p>
+        </field>
+    </record>
+
+    <record id="fp_loss_reason_view_list" model="ir.ui.view">
+        <field name="name">fp.loss_reason.list</field>
+        <field name="model">fp.loss.reason</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_loss_reason_view_form" model="ir.ui.view">
+        <field name="name">fp.loss_reason.form</field>
+        <field name="model">fp.loss.reason</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="category" />
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_loss_reason_view_search" model="ir.ui.view">
+        <field name="name">fp.loss_reason.search</field>
+        <field name="model">fp.loss.reason</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name or code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_loss_reason_action" model="ir.actions.act_window">
+        <field name="name">Loss reasons</field>
+        <field name="res_model">fp.loss.reason</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first entry</p>
+        </field>
+    </record>
+
+    <!-- Manufacturing operations (with their parameters to record) -->
+    <record id="fp_stage_template_action" model="ir.actions.act_window">
+        <field name="name">Manufacturing Operations</field>
+        <field name="res_model">mrp.routing.workcenter</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="view_id" ref="mrp.mrp_routing_workcenter_tree_view"/>
+        <field name="search_view_id" ref="mrp.mrp_routing_workcenter_filter"/>
+        <field name="domain">['|', ('bom_id', '=', False), ('bom_id.active', '=', True)]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first operation</p>
+            <p>Operations are the stages of a bill of materials. A recipe stage can be based on one: it takes its
+               name, production line, duration and parameters to record.</p>
+        </field>
+    </record>
+
+    <record id="fp_storage_class_view_list" model="ir.ui.view">
+        <field name="name">fp.storage_class.list</field>
+        <field name="model">fp.storage.class</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="min_temperature" optional="show"/>
+                <field name="max_temperature" optional="show"/>
+                <field name="segregated" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_storage_class_view_form" model="ir.ui.view">
+        <field name="name">fp.storage_class.form</field>
+        <field name="model">fp.storage.class</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="min_temperature" />
+                            <field name="max_temperature" />
+                            <field name="segregated" />
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Locations" name="locations">
+                            <field name="location_ids" nolabel="1">
+                                <list>
+                                    <field name="complete_name"/>
+                                    <field name="warehouse_id"/>
+                                    <field name="fp_is_blocked"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Segregation" name="segregation">
+                            <field name="segregation_rule_ids" nolabel="1">
+                                <list>
+                                    <field name="class_a_id"/>
+                                    <field name="class_b_id"/>
+                                    <field name="scope"/>
+                                    <field name="action"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                            <div class="text-muted">
+                                Edit the rules in Configuration &gt; Warehouse Management &gt; Segregation Rules.
+                            </div>
+                        </page>
+                        <page string="Description" name="description">
+                            <field name="description" nolabel="1" placeholder="Description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_storage_segregation_rule_view_list" model="ir.ui.view">
+        <field name="name">fp.storage.segregation.rule.list</field>
+        <field name="model">fp.storage.segregation.rule</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="class_a_id" options="{'no_create': True}"/>
+                <field name="class_b_id" options="{'no_create': True}"/>
+                <field name="scope"/>
+                <field name="action" decoration-danger="action == 'block'" decoration-warning="action == 'warn'"/>
+                <field name="note"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_storage_segregation_rule_view_search" model="ir.ui.view">
+        <field name="name">fp.storage.segregation.rule.search</field>
+        <field name="model">fp.storage.segregation.rule</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="class_a_id" string="Storage class"
+                       filter_domain="['|', ('class_a_id', 'ilike', self), ('class_b_id', 'ilike', self)]"/>
+                <filter name="block" string="Block" domain="[('action', '=', 'block')]"/>
+                <filter name="warn" string="Warn" domain="[('action', '=', 'warn')]"/>
+                <separator/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="groupby_scope" string="Scope" context="{'group_by': 'scope'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_storage_segregation_rule_action" model="ir.actions.act_window">
+        <field name="name">Segregation rules</field>
+        <field name="res_model">fp.storage.segregation.rule</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add the first segregation rule</p>
+            <p>Each rule names two storage classes that must not be stored together, for example
+               allergen-segregated and ambient. Moves that would break a rule are blocked or flagged
+               when they are done.</p>
+        </field>
+    </record>
+
+    <record id="fp_storage_class_view_search" model="ir.ui.view">
+        <field name="name">fp.storage_class.search</field>
+        <field name="model">fp.storage.class</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name or code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_storage_class_action" model="ir.actions.act_window">
+        <field name="name">Storage classes</field>
+        <field name="res_model">fp.storage.class</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first entry</p>
+        </field>
+    </record>
+
+    <record id="fp_dietary_mark_view_list" model="ir.ui.view">
+        <field name="name">fp.dietary_mark.list</field>
+        <field name="model">fp.dietary.mark</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="mark_type" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_dietary_mark_view_form" model="ir.ui.view">
+        <field name="name">fp.dietary_mark.form</field>
+        <field name="model">fp.dietary.mark</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="mark_type" />
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_dietary_mark_view_search" model="ir.ui.view">
+        <field name="name">fp.dietary_mark.search</field>
+        <field name="model">fp.dietary.mark</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name or code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_dietary_mark_action" model="ir.actions.act_window">
+        <field name="name">Dietary and certification marks</field>
+        <field name="res_model">fp.dietary.mark</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first entry</p>
+        </field>
+    </record>
+
+    <record id="fp_hold_reason_view_list" model="ir.ui.view">
+        <field name="name">fp.hold_reason.list</field>
+        <field name="model">fp.hold.reason</field>
+        <field name="arch" type="xml">
+            <list create="0">
+                <field name="sequence" widget="handle" readonly="1"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="creates_ncr" optional="show"/>
+                <field name="creates_capa" optional="show"/>
+                <field name="release_rule" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_hold_reason_view_form" model="ir.ui.view">
+        <field name="name">fp.hold_reason.form</field>
+        <field name="model">fp.hold.reason</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name" readonly="1"/>
+                            <field name="code" readonly="1"/>
+                            <field name="sequence" readonly="1"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="creates_ncr"/>
+                            <field name="creates_capa" readonly="not creates_ncr"/>
+                            <field name="release_rule" readonly="1"/>
+                        </group>
+                    </group>
+                    <field name="description" placeholder="Description" readonly="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_hold_reason_view_search" model="ir.ui.view">
+        <field name="name">fp.hold_reason.search</field>
+        <field name="model">fp.hold.reason</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name or code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_hold_reason_action" model="ir.actions.act_window">
+        <field name="name">Hold reasons</field>
+        <field name="res_model">fp.hold.reason</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first entry</p>
+        </field>
+    </record>
+
+</odoo>

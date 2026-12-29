@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Payment runs -->
+    <record id="view_fp_farmer_payment_run_list" model="ir.ui.view">
+        <field name="name">fp.farmer.payment.run.list</field>
+        <field name="model">fp.farmer.payment.run</field>
+        <field name="arch" type="xml">
+            <list string="Farmer Payment Runs" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="payment_date"/>
+                <field name="settlement_ids" widget="many2many_tags" optional="show"/>
+                <field name="centre_ids" widget="many2many_tags" optional="hide"/>
+                <field name="line_count"/>
+                <field name="hold_count" optional="show"/>
+                <field name="amount_bank" sum="Total" optional="show"/>
+                <field name="amount_cash" sum="Total" optional="show"/>
+                <field name="amount_mobile" sum="Total" optional="show"/>
+                <field name="amount_total" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'" decoration-warning="state == 'approved'"
+                       decoration-success="state == 'paid'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_farmer_payment_run_form" model="ir.ui.view">
+        <field name="name">fp.farmer.payment.run.form</field>
+        <field name="model">fp.farmer.payment.run</field>
+        <field name="arch" type="xml">
+            <form string="Farmer Payment Run">
+                <header>
+                    <button name="action_load_bills" string="Load Bills" type="object"
+                            class="btn-primary" invisible="state != 'draft' or line_count"/>
+                    <button name="action_load_bills" string="Reload Bills" type="object" invisible="state != 'draft' or not line_count"
+                            confirm="The lines are rebuilt from the unpaid bills; holds and edited amounts are lost. Continue?"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            invisible="state != 'draft' or not line_count"/>
+                    <button name="action_export_files" string="Export Payout Files" type="object"
+                            invisible="state not in ('approved', 'paid') or not (amount_bank or amount_mobile)"/>
+                    <button name="action_register_payments" string="Register Payments" type="object" class="btn-primary"
+                            invisible="state != 'approved'"
+                            confirm="One payment is registered and posted per farmer bill. Continue?"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state not in ('approved', 'cancelled')"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state == 'cancelled'"
+                            confirm="Registered payments of this run are cancelled and the bills become unpaid again. Continue?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_bills" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="not line_count">
+                            <field name="line_count" widget="statinfo" string="Bills"/>
+                        </button>
+                        <button name="action_view_payments" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="not payment_count">
+                            <field name="payment_count" widget="statinfo" string="Payments"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Selection">
+                            <field name="payment_date" readonly="state != 'draft'"/>
+                            <field name="settlement_ids" widget="many2many_tags" placeholder="All unpaid farmer bills"
+                                   readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="centre_ids" widget="many2many_tags" placeholder="All centres"
+                                   readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="bank_journal_id" readonly="state != 'draft'"/>
+                            <field name="cash_journal_id" readonly="state != 'draft'"/>
+                            <field name="mobile_journal_id" readonly="state != 'draft'" placeholder="Bank journal"/>
+                        </group>
+                        <group string="Totals">
+                            <field name="amount_bank"/>
+                            <field name="amount_cash"/>
+                            <field name="amount_mobile"/>
+                            <field name="amount_total" class="fw-bold"/>
+                            <field name="amount_on_hold" invisible="not hold_count"/>
+                            <field name="hold_count" invisible="not hold_count"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                            <field name="approved_date" invisible="not approved_by_id"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Payout Files" name="payout_files" invisible="not bank_file and not mobile_file">
+                        <group>
+                            <field name="bank_file" string="Bank Transfer File" filename="bank_file_name" readonly="1"
+                                   invisible="not bank_file"/>
+                            <field name="bank_file_name" invisible="1"/>
+                            <field name="mobile_file" string="Mobile Money File" filename="mobile_file_name" readonly="1"
+                                   invisible="not mobile_file"/>
+                            <field name="mobile_file_name" invisible="1"/>
+                        </group>
+                        <div class="text-muted small">
+                            Upload these files in your online banking / mobile money portal. They do not mark anything
+                            as paid: click <strong>Register Payments</strong> once the money has gone out.
+                        </div>
+                    </group>
+                    <notebook>
+                        <page string="Payments" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" create="false"
+                                      decoration-muted="on_hold" decoration-danger="issue and not on_hold">
+                                    <field name="farmer_code"/>
+                                    <field name="farmer_id"/>
+                                    <field name="centre_id" optional="show"/>
+                                    <field name="bill_id" readonly="1"/>
+                                    <field name="settlement_id" optional="hide"/>
+                                    <field name="amount_residual" sum="Total"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="payment_mode"/>
+                                    <field name="bank_account_id" invisible="payment_mode != 'bank'"
+                                           options="{'no_create': True}"/>
+                                    <field name="mobile_wallet" invisible="payment_mode != 'mobile'"/>
+                                    <field name="on_hold" widget="boolean_toggle"/>
+                                    <field name="hold_reason" required="on_hold" invisible="not on_hold"/>
+                                    <field name="issue" class="text-danger"/>
+                                    <field name="payment_id" optional="show"/>
+                                    <field name="bill_payment_state" widget="badge" optional="show"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fp_farmer_payment_run_search" model="ir.ui.view">
+        <field name="name">fp.farmer.payment.run.search</field>
+        <field name="model">fp.farmer.payment.run</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="settlement_ids"/>
+                <field name="centre_ids"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="approved" string="To Pay" domain="[('state', '=', 'approved')]"/>
+                <filter name="paid" string="Paid" domain="[('state', '=', 'paid')]"/>
+                <filter name="payment_date" string="Payment Date" date="payment_date"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fp_farmer_payment_run" model="ir.actions.act_window">
+        <field name="name">Payment Runs</field>
+        <field name="res_model">fp.farmer.payment.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Pay your farmers</p>
+            <p>Load the posted farmer bills, hold the ones you do not want to pay yet, approve, export the bank or
+                mobile money file and register all payments in one click.</p>
+        </field>
+    </record>
+
+    <!-- Payment run lines: per farmer history and analysis -->
+    <record id="view_fp_farmer_payment_run_line_list" model="ir.ui.view">
+        <field name="name">fp.farmer.payment.run.line.list</field>
+        <field name="model">fp.farmer.payment.run.line</field>
+        <field name="arch" type="xml">
+            <list string="Farmer Payments" create="false" edit="false" decoration-muted="on_hold">
+                <field name="run_id"/>
+                <field name="farmer_code"/>
+                <field name="farmer_id"/>
+                <field name="centre_id" optional="show"/>
+                <field name="bill_id"/>
+                <field name="payment_mode"/>
+                <field name="amount" sum="Total"/>
+                <field name="on_hold" optional="show"/>
+                <field name="hold_reason" optional="show"/>
+                <field name="payment_id"/>
+                <field name="run_state" widget="badge"/>
+                <field name="currency_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_farmer_payment_run_line_pivot" model="ir.ui.view">
+        <field name="name">fp.farmer.payment.run.line.pivot</field>
+        <field name="model">fp.farmer.payment.run.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Farmer Payments">
+                <field name="centre_id" type="row"/>
+                <field name="payment_mode" type="col"/>
+                <field name="amount" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_fp_farmer_payment_run_line_search" model="ir.ui.view">
+        <field name="name">fp.farmer.payment.run.line.search</field>
+        <field name="model">fp.farmer.payment.run.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="farmer_id"/>
+                <field name="centre_id"/>
+                <field name="run_id"/>
+                <filter name="paid" string="Paid" domain="[('payment_id', '!=', False), ('run_state', '=', 'paid')]"/>
+                <filter name="held" string="On Hold" domain="[('on_hold', '=', True)]"/>
+                <group>
+                    <filter name="group_farmer" string="Farmer" context="{'group_by': 'farmer_id'}"/>
+                    <filter name="group_centre" string="Centre" context="{'group_by': 'centre_id'}"/>
+                    <filter name="group_mode" string="Payment Mode" context="{'group_by': 'payment_mode'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fp_farmer_payment_analysis" model="ir.actions.act_window">
+        <field name="name">Farmer Payment Analysis</field>
+        <field name="res_model">fp.farmer.payment.run.line</field>
+        <field name="view_mode">pivot,list</field>
+        <field name="context">{'search_default_paid': 1}</field>
+    </record>
+
+    <!-- Unpaid farmer bills and farmer payments in Accounting -->
+    <record id="action_fp_farmer_bills_unpaid" model="ir.actions.act_window">
+        <field name="name">Unpaid Farmer Bills</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type', '=', 'in_invoice'), ('state', '=', 'posted'), ('partner_id.is_farmer', '=', True), ('payment_state', 'in', ('not_paid', 'partial'))]</field>
+        <field name="context">{'create': False}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('account.view_in_invoice_bill_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('account.view_move_form')})]"/>
+        <field name="search_view_id" ref="account.view_account_invoice_filter"/>
+    </record>
+
+    <record id="action_fp_farmer_payments" model="ir.actions.act_window">
+        <field name="name">Farmer Payments</field>
+        <field name="res_model">account.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('payment_type', '=', 'outbound'), ('partner_id.is_farmer', '=', True)]</field>
+        <field name="context">{'create': False, 'default_payment_type': 'outbound', 'default_partner_type': 'supplier'}</field>
+    </record>
+</odoo>

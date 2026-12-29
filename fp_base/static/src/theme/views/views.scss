@@ -1,0 +1,910 @@
+// ============================================================================
+// Food Processing ERP backend theme: every page of the web client.
+// Modern, calm surfaces: warm paper background, white rounded cards with a
+// thin border, flat colours without gradients or shadows, cocoa for primary actions, tangerine for focus and selection.
+// Colours come from theme/primary_variables.scss; this file shapes things.
+// ============================================================================
+
+$fp-radius: 12px;
+$fp-radius-sm: 8px;
+$fp-focus-ring: 0 0 0 3px rgba($fp-tangerine, .28);
+$fp-page-bg: #F6F1ED;
+
+// ---------------------------------------------------------------- base
+.o_web_client {
+    background-color: $fp-page-bg;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+
+    ::selection {
+        background: rgba($fp-tangerine, .3);
+    }
+    * {
+        scrollbar-width: thin;
+        scrollbar-color: rgba($fp-cocoa, .28) transparent;
+    }
+}
+
+// ---------------------------------------------------------------- button colours
+// $fp-brick, $fp-cocoa-soft and $fp-cream are in primary_variables.scss
+
+@mixin fp-btn-fill($base, $pressed, $text, $border: $base) {
+    border-color: $border;
+    background: $base;
+    color: $text;
+    box-shadow: none;
+
+    &:hover, &:focus, &:focus-visible {
+        border-color: if($border == $base, $pressed, $border);
+        background: $pressed;
+        color: $text;
+    }
+    &:active, &.active, &.show {
+        border-color: if($border == $base, $pressed, $border);
+        background: $pressed;
+        color: $text;
+    }
+    &:disabled, &.disabled {
+        border-color: $border;
+        background: $base;
+        color: $text;
+    }
+}
+
+@mixin fp-btn-outline($color, $hover-text, $hover-bg: $color, $border: $color) {
+    border-color: $border;
+    background-color: transparent;
+    color: $color;
+
+    &:hover, &:focus-visible, &:active, &.active, &.show {
+        border-color: $border;
+        background-color: $hover-bg;
+        color: $hover-text;
+    }
+    &:disabled, &.disabled {
+        border-color: $border;
+        background-color: transparent;
+        color: $color;
+    }
+}
+
+// During a save web disables all buttons (disabled="1"). Fade them only when it
+// takes a while, so that a quick save does not make the page flash.
+.o_web_client, .modal, .o-overlay-container, .o_popover {
+    .btn[disabled="1"], .o_arrow_button[disabled="1"] {
+        transition: opacity .2s ease .4s, color .2s ease .4s, background-color .2s ease .4s, border-color .2s ease .4s !important;
+    }
+}
+
+// ---------------------------------------------------------------- buttons
+.o_web_client, .modal, .o-overlay-container, .o_popover {
+    .btn {
+        border-radius: $fp-radius-sm;
+        font-weight: 600;
+        transition: background-color .15s, border-color .15s, box-shadow .15s, color .15s;
+
+        &:focus-visible {
+            box-shadow: $fp-focus-ring;
+        }
+    }
+    .btn-primary:where(:not(.btn-link, .btn-secondary)) {
+        border-color: $fp-cocoa;
+        background: $fp-cocoa;
+        box-shadow: none;
+
+        &:hover, &:focus {
+            border-color: $fp-cocoa-dark;
+            background: $fp-cocoa-dark;
+            color: #FFF;
+        }
+        // Odoo turns the text dark here, for its own pale "selected" background
+        &:active, &.active, &.show {
+            border-color: $fp-cocoa-dark;
+            background: $fp-cocoa-dark;
+            color: #FFF;
+        }
+    }
+    .btn-secondary:where(:not(.btn-link)) {
+        border-color: $o-gray-300;
+        background-color: #FFF;
+        color: $o-gray-800;
+        box-shadow: none;
+
+        &:hover {
+            border-color: $o-gray-400;
+            background-color: $o-gray-100;
+            color: $fp-ink;
+        }
+        &:active, &.active, &.show {
+            border-color: rgba($fp-tangerine-deep, .55);
+            background-color: mix($fp-tangerine, #FFF, 12%);
+            color: $fp-ink;
+        }
+    }
+    // "btn-link btn-dark" is how Odoo writes a text link in a colour (activities,
+    // mass edit...): the fills above and below leave .btn-link alone.
+    .btn-link {
+        font-weight: 500;
+
+        // the colour of these two is a near white: too pale for a text
+        &.btn-secondary, &.btn-light {
+            &:hover, &:focus, &:active, &.active, &.show {
+                color: $fp-tangerine-ink !important;
+            }
+        }
+    }
+    .btn-check:checked + .btn-primary {
+        border-color: $fp-cocoa-dark;
+        background: $fp-cocoa-dark;
+        color: #FFF;
+    }
+
+    // Coloured buttons in the palette of the theme instead of green, red, yellow
+    // and blue: tangerine to confirm, brick to reject, pale tangerine for a
+    // caution, light cocoa for the rest.
+    .btn-success:where(:not(.btn-link)) {
+        @include fp-btn-fill($fp-tangerine-deep, darken($fp-tangerine-deep, 8%), $fp-ink);
+    }
+    .btn-danger:where(:not(.btn-link)) {
+        @include fp-btn-fill($fp-brick, darken($fp-brick, 9%), #FFF);
+    }
+    .btn-warning:where(:not(.btn-link)) {
+        @include fp-btn-fill($fp-tangerine-light, mix($fp-tangerine, $fp-tangerine-light, 45%), $fp-tangerine-ink, rgba($fp-tangerine-deep, .55));
+    }
+    .btn-info:where(:not(.btn-link)) {
+        @include fp-btn-fill($fp-cocoa-soft, darken($fp-cocoa-soft, 8%), #FFF);
+    }
+    .btn-dark:where(:not(.btn-link)) {
+        @include fp-btn-fill($fp-cocoa-dark, darken($fp-cocoa-dark, 5%), #FFF);
+    }
+    .btn-outline-primary {
+        @include fp-btn-outline($fp-cocoa, #FFF);
+    }
+    .btn-outline-success {
+        @include fp-btn-outline($fp-tangerine-ink, $fp-ink, $fp-tangerine);
+    }
+    .btn-outline-danger {
+        @include fp-btn-outline($fp-brick, #FFF);
+    }
+    .btn-outline-warning {
+        @include fp-btn-outline($fp-tangerine-ink, $fp-tangerine-ink, $fp-tangerine-light, rgba($fp-tangerine-deep, .55));
+    }
+    .btn-outline-info {
+        @include fp-btn-outline($fp-cocoa-soft, #FFF);
+    }
+    .btn-outline-secondary:not(.oe_stat_button) {
+        border-color: mix($fp-cocoa, #FFF, 38%);
+        color: $fp-cocoa-dark;
+
+        &:hover, &:focus-visible {
+            border-color: $fp-cocoa;
+            background-color: mix($fp-tangerine, #FFF, 12%);
+            color: $fp-ink;
+        }
+        &:active, &.active, &.show {
+            border-color: $fp-cocoa;
+            background-color: mix($fp-tangerine, #FFF, 22%);
+            color: $fp-ink;
+        }
+    }
+}
+
+// time spent in the current stage, on the cocoa arrow of the status bar
+.o_web_client, .modal {
+    .o_statusbar_status .o_arrow_button_current .text-action {
+        color: $fp-tangerine-light !important;
+    }
+}
+
+// hint of the message box ("Log an internal note..."): Odoo's is nearly white
+.o_web_client .o-mail-Composer {
+    .o-mail-Composer-input::placeholder,
+    .o-we-hint::after {
+        color: $fp-muted !important;
+        opacity: .85 !important;
+    }
+}
+
+// ---------------------------------------------------------------- smart buttons
+// Separate cream chips with a cocoa outline, so that they read as buttons on
+// the beige bar and on the white sheet alike.
+.o_web_client, .modal {
+    .o-form-buttonbox:not(.o_dropdown_more) {
+        > * + * {
+            margin-left: 6px;
+        }
+        .oe_stat_button,
+        .oe_stat_button > button,
+        .o_button_more {
+            border-radius: 10px !important;
+        }
+    }
+    .o-form-buttonbox .oe_stat_button,
+    .o-form-buttonbox .o_button_more {
+        --o-stat-button-color: #{$fp-tangerine-ink};
+        border: 1px solid mix($fp-cocoa, #FFF, 45%);
+        background-color: $fp-cream;
+        color: $fp-ink;
+        box-shadow: none;
+        transition: background-color .15s, border-color .15s, box-shadow .15s;
+
+        .o_button_icon {
+            color: $fp-tangerine-ink;
+        }
+        .o_stat_value {
+            color: $fp-cocoa;
+            font-weight: 700;
+        }
+        .o_stat_text {
+            color: $fp-ink;
+        }
+        &:hover, &:focus-visible {
+            border-color: $fp-cocoa;
+            background-color: mix($fp-tangerine, #FFF, 20%);
+            color: $fp-ink;
+        }
+        &:active, &.show {
+            border-color: $fp-cocoa;
+            background-color: mix($fp-tangerine, #FFF, 32%);
+        }
+        &:disabled, &.disabled {
+            border-color: mix($fp-cocoa, #FFF, 28%);
+            background-color: mix($fp-cream, $fp-beige, 55%);
+        }
+    }
+}
+
+// "More": Odoo wraps the button in a second .oe_stat_button. Only the button
+// itself is a chip, else an empty and wider one shows behind it.
+.o_web_client, .modal {
+    .o-form-buttonbox:not(.o_dropdown_more, .o-form-buttonbox-small) > div.oe_stat_button:has(> .o_button_more) {
+        flex: 0 0 auto;
+        min-width: 0;
+        border: 0;
+        background: none;
+        box-shadow: none;
+
+        > .o_button_more {
+            height: 100%;
+            padding-inline: 14px;
+        }
+    }
+
+    // its menu: flat rows on a cream panel instead of chips on a white one
+    .o-form-buttonbox.o_dropdown_more {
+        min-width: 210px;
+        padding: 6px;
+        border: 1px solid mix($fp-cocoa, #FFF, 25%);
+        border-radius: 14px;
+        background-color: $fp-cream;
+        box-shadow: none;
+
+        .o-dropdown-item {
+            border-radius: 9px;
+            background: none;
+
+            + .o-dropdown-item {
+                margin-top: 2px;
+            }
+        }
+        .oe_stat_button {
+            min-height: 42px;
+            padding: 6px 12px;
+            border: 0;
+            border-radius: 9px;
+            background: none;
+            box-shadow: none;
+
+            .o_button_icon {
+                margin-left: 0;
+            }
+        }
+        .o-dropdown-item:hover .oe_stat_button,
+        .o-dropdown-item.focus .oe_stat_button,
+        .oe_stat_button:focus-visible {
+            background-color: mix($fp-tangerine, #FFF, 22%);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- inputs
+// Fields keep the plain Odoo look (no box); only the check boxes are coloured.
+.o_web_client, .modal {
+    // round check boxes (boolean fields, list selectors, filters); switches keep their pill
+    .form-check:not(.form-switch) .form-check-input[type="checkbox"],
+    .form-check-input[type="checkbox"]:not([role="switch"]) {
+        border-radius: 50%;
+    }
+    .form-switch .form-check-input[type="checkbox"] {
+        border-radius: 2em;
+    }
+    .form-check-input:checked {
+        border-color: $fp-cocoa;
+        background-color: $fp-cocoa;
+    }
+    .form-check-input:focus {
+        border-color: $fp-tangerine-deep;
+        box-shadow: $fp-focus-ring;
+    }
+}
+
+// ---------------------------------------------------------------- control panel
+.o_action_manager .o_control_panel {
+    padding-bottom: 10px;
+    border-bottom: 1px solid $fp-strip-line;
+    background: $fp-strip;
+
+    // no white patches on the beige strip
+    .breadcrumb,
+    .btn-light,
+    .o_breadcrumb .btn,
+    .o_cp_action_menus .btn {
+        --btn-bg: transparent; // round buttons paint it on ::before
+        border-color: transparent;
+        background-color: transparent;
+        box-shadow: none;
+    }
+    .btn-light, .o_breadcrumb .btn, .o_cp_action_menus .btn {
+        &:hover, &.show {
+            background-color: rgba(#FFF, .6);
+        }
+    }
+
+    .o_breadcrumb {
+        .breadcrumb-item a {
+            color: $o-gray-700;
+            font-weight: 500;
+
+            &:hover {
+                color: $fp-tangerine-ink;
+            }
+        }
+        .active, .o_last_breadcrumb_item {
+            color: $fp-ink;
+            font-weight: 700;
+        }
+    }
+    .o_last_breadcrumb_item.active,
+    .o_last_breadcrumb_item span {
+        font-size: 1.15rem;
+        letter-spacing: -.005em;
+    }
+
+    // search: a white pill around the box and its toggler, tangerine ring when focused
+    .o_cp_searchview {
+        border: 1px solid darken($fp-strip-line, 6%);
+        border-radius: 999px;
+        background-color: #FFF;
+        transition: box-shadow .15s, border-color .15s;
+
+        &:focus-within {
+            border-color: $fp-tangerine-deep;
+            box-shadow: $fp-focus-ring;
+        }
+        flex-wrap: nowrap;
+
+        .o_searchview_dropdown_toggler {
+            border: none !important;
+            border-radius: 0 999px 999px 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+    }
+    .o_searchview {
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        padding-inline: .9rem .4rem;
+
+        .o_searchview_facet {
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        // The labels in the palette: the filters on cocoa, the groups and the
+        // favourites on a tangerine tint, so that their icon reads.
+        .o_searchview_facet_label {
+            background-color: $fp-cocoa !important;
+            color: #FFF !important;
+
+            .o_facet_overlay {
+                background-color: $fp-cocoa-dark !important;
+                color: #FFF !important;
+            }
+        }
+        .o_searchview_facet_label.o_facet_favorite {
+            background-color: $fp-tangerine-light !important;
+            color: $fp-tangerine-ink !important;
+        }
+        .o_searchview_facet_label.o_facet_groupby {
+            background-color: mix($fp-tangerine-light, #FFF, 55%) !important;
+            color: $fp-cocoa !important;
+        }
+        .o_searchview_facet_label.o_facet_favorite .o_facet_overlay,
+        .o_searchview_facet_label.o_facet_groupby .o_facet_overlay {
+            background-color: $fp-tangerine-deep !important;
+            color: $fp-ink !important;
+        }
+    }
+
+    // view switcher: segmented control
+    .o_cp_switch_buttons {
+        padding: 3px;
+        border: 1px solid $o-gray-300;
+        border-radius: 10px;
+        background-color: $o-gray-100;
+        gap: 2px;
+
+        .btn {
+            border: 0;
+            border-radius: 7px !important;
+            background: transparent;
+            box-shadow: none;
+            color: $o-gray-600;
+
+            &:hover {
+                color: $fp-ink;
+                background-color: rgba(#FFF, .8);
+            }
+            &.active {
+                background-color: #FFF;
+                color: $fp-tangerine-ink;
+                box-shadow: none;
+            }
+        }
+    }
+    .o_pager .btn {
+        border-color: transparent;
+        background: transparent;
+
+        &:hover {
+            background-color: $o-gray-200;
+        }
+    }
+}
+
+// ---------------------------------------------------------------- dropdowns, popovers, dialogs
+.o-dropdown--menu.dropdown-menu, .dropdown-menu {
+    padding: 6px;
+    border: 1px solid $fp-strip-line;
+    border-radius: $fp-radius;
+    box-shadow: none;
+
+    .dropdown-item, .o-dropdown-item {
+        border-radius: 6px;
+
+        &:hover, &.focus, &:focus {
+            background-color: mix($fp-tangerine, #FFF, 10%);
+        }
+        &.active, &.selected {
+            background-color: mix($fp-tangerine, #FFF, 18%);
+            color: $fp-ink;
+        }
+    }
+    .dropdown-header {
+        color: $o-gray-600;
+        font-size: .72rem;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+}
+
+.o_popover.popover {
+    border-color: $fp-strip-line;
+    border-radius: $fp-radius;
+    box-shadow: none;
+}
+
+.modal-content {
+    border: 0;
+    border-radius: 16px;
+    box-shadow: none;
+    overflow: hidden;
+
+    .modal-header {
+        border-bottom-color: $o-gray-200;
+        background: $fp-strip;
+
+        .modal-title {
+            color: $fp-ink;
+            font-weight: 700;
+        }
+    }
+    .modal-footer {
+        border-top-color: $fp-surface-line;
+        background-color: $fp-surface-head;
+    }
+}
+.modal-backdrop.show {
+    background-color: $fp-cocoa-dark;
+    opacity: .45;
+}
+
+// ---------------------------------------------------------------- list view
+.o_list_renderer {
+    .o_list_table {
+        --ListRenderer-thead-bg-color: #{$fp-surface-head};
+        --ListRenderer-thead-border-end-color: transparent;
+
+        thead th {
+            color: $o-gray-600;
+            font-size: .74rem;
+            font-weight: 700;
+            letter-spacing: .05em;
+            text-transform: uppercase;
+            border-bottom: 1px solid $o-gray-300 !important;
+        }
+        tbody > tr.o_data_row {
+            transition: background-color .12s;
+
+            > td {
+                border-color: $fp-surface-line;
+            }
+            &:hover > td {
+                background-color: mix($fp-tangerine, #FFF, 6%);
+            }
+            &.o_data_row_selected > td,
+            &.table-info > td {
+                background-color: mix($fp-tangerine, #FFF, 13%);
+            }
+        }
+        .o_group_header {
+            background-color: mix($fp-surface-head, $fp-surface, 60%);
+
+            th, td {
+                color: $fp-ink;
+                font-weight: 600;
+            }
+            &:hover th, &:hover td {
+                background-color: $fp-surface-head;
+            }
+        }
+        tfoot {
+            color: $fp-ink;
+            background-color: $fp-surface-head;
+        }
+    }
+}
+
+// the views of the main area sit on a cream card; lists have one per row (theme/list)
+.o_action_manager > .o_action:not(.o_form_view):not(.o_kanban_view):not(.o_fp_dashboard) {
+    > .o_content > .o_pivot,
+    > .o_content > .o_graph_renderer,
+    > .o_content > .o_calendar_renderer,
+    > .o_content > .o_activity_view {
+        margin: 14px 16px 16px;
+        border: 1px solid rgba($o-gray-300, .8);
+        border-radius: $fp-radius;
+        background-color: $fp-surface;
+        box-shadow: none;
+        overflow: hidden;
+    }
+}
+// summary panels above a list or the cards, and the lunch page: clear of the
+// strip with the page title
+.o_action_manager {
+    .o_purchase_dashboard,
+    .o_website_sale_dashboard,
+    .o_lunch_content:has(> .o_list_renderer) {
+        padding-top: 12px !important;
+    }
+    .o_lunch_banner {
+        margin-top: 12px;
+    }
+}
+// their boxes: a slightly deeper colour when pointed at, no underlined text
+.o_purchase_dashboard .purchase-dashboard-card,
+.o_website_sale_dashboard .btn {
+    transition: filter .15s;
+
+    &:hover, &:focus {
+        text-decoration: none;
+    }
+    &:not(.o_no_hover):hover {
+        filter: brightness(.95) saturate(1.15);
+    }
+}
+// x2many lists inside forms keep the plain look
+.o_form_view .o_list_renderer {
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+}
+
+// ---------------------------------------------------------------- badges and tags
+.o_web_client, .modal {
+    .badge {
+        border-radius: 999px;
+        font-weight: 600;
+        letter-spacing: .01em;
+    }
+    .o_tag {
+        border-radius: 999px;
+    }
+}
+
+// ---------------------------------------------------------------- form view
+.o_form_view {
+    .o_form_sheet_bg {
+        background-color: transparent;
+    }
+    .o_form_sheet_bg > .o_form_sheet,
+    .o_form_sheet {
+        border: 1px solid rgba($o-gray-300, .8);
+        border-radius: 14px;
+        box-shadow: none;
+    }
+    .o_form_statusbar {
+        padding-top: 8px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid $fp-surface-line;
+        background-color: $fp-surface-head;
+    }
+    .oe_title h1, .oe_title .o_field_widget.o_field_char > input {
+        color: $fp-ink;
+        font-weight: 700;
+        letter-spacing: -.01em;
+    }
+    .o_horizontal_separator, .o_form_label.o_horizontal_separator {
+        color: $fp-tangerine-ink;
+        font-size: .78rem;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        border-bottom-color: $o-gray-300;
+    }
+    .o_form_label {
+        color: $o-gray-800;
+    }
+}
+
+// status bar: connected pill chips, the current step in cocoa
+.o_statusbar_status {
+    .o_arrow_button {
+        font-weight: 600;
+    }
+    .o_arrow_button.o_arrow_button_current {
+        color: #FFF !important;
+        background-color: $fp-cocoa !important;
+
+        &::after, &::before {
+            border-left-color: $fp-cocoa !important;
+        }
+    }
+}
+
+// notebook: underline tabs
+.o_notebook .o_notebook_headers {
+    .nav-tabs {
+        border-bottom: 1px solid $o-gray-300;
+        gap: 4px;
+    }
+    .nav-link {
+        border: 0 !important;
+        border-bottom: 2px solid transparent !important;
+        border-radius: 0;
+        background: transparent !important;
+        color: $o-gray-600;
+        font-weight: 600;
+
+        &:hover {
+            color: $fp-ink;
+            border-bottom-color: $o-gray-400 !important;
+        }
+        &.active {
+            color: $fp-ink;
+            border-bottom-color: $fp-tangerine-deep !important;
+        }
+    }
+}
+
+// tabs of a form: pills, the open one filled
+.o_form_view .o_notebook.horizontal > .o_notebook_headers {
+    .nav-tabs {
+        gap: 4px;
+        padding-top: 4px;
+        padding-bottom: 12px;
+        border-bottom: 0;
+    }
+    .nav-item {
+        margin: 0;
+    }
+    .nav-link {
+        padding: 7px 17px;
+        border: 0 !important;
+        border-radius: 999px;
+        transition: background-color .15s, color .15s;
+
+        &:hover {
+            background-color: $fp-soft !important;
+        }
+        &.active, &.active:hover {
+            background-color: $fp-cocoa !important;
+            color: #FFF;
+        }
+        &.o_page_invalid {
+            background-color: mix($o-danger, #FFF, 12%) !important;
+        }
+        &.o_page_invalid.active {
+            background-color: $o-danger !important;
+            color: #FFF !important;
+        }
+    }
+}
+
+// chatter: a cream card next to (or under) the white one of the form
+$fp-chatter-bg: $fp-surface;
+.o-mail-Form-chatter.o-aside {
+    padding: 14px 12px 12px 4px;
+}
+.o_action_manager .o-mail-Chatter {
+    padding-inline: 4px;
+    border: 1px solid mix($fp-strip-line, #FFF, 60%);
+    border-radius: 14px;
+    background-color: $fp-chatter-bg;
+    box-shadow: none;
+
+    // it hides the messages that scroll under it
+    .o-mail-Chatter-top {
+        border-radius: 14px 14px 0 0;
+        background: $fp-chatter-bg;
+    }
+}
+.o-mail-Chatter {
+
+    .o-mail-Chatter-topbar {
+        background-color: transparent;
+    }
+    .o-mail-Message.o-selfAuthored .o-mail-Message-bubble,
+    .o-mail-Message-bubble {
+        border-radius: $fp-radius;
+    }
+}
+
+// ---------------------------------------------------------------- kanban
+.o_kanban_renderer {
+    .o_kanban_record:not(.o_kanban_ghost):not(.o_kanban_quick_create) {
+        border: 1px solid rgba($o-gray-300, .9);
+        border-radius: $fp-radius;
+        box-shadow: none;
+        transition: transform .2s, border-color .2s;
+
+        &:hover, &:focus-within {
+            border-color: rgba($fp-tangerine-deep, .45);
+            box-shadow: none;
+            transform: translateY(-2px);
+        }
+    }
+    &.o_kanban_grouped .o_kanban_group {
+        border-radius: $fp-radius;
+    }
+    .o_kanban_header_title .o_column_title {
+        color: $fp-ink;
+        font-weight: 700;
+    }
+}
+
+// ---------------------------------------------------------------- settings
+.o_settings_container .o_setting_box,
+.o_setting_container .o_setting_box {
+    border-radius: $fp-radius-sm;
+}
+.o_base_settings_view .o_setting_container .settings_tab {
+    background: #3A1D15;
+
+    .tab.selected {
+        background-color: rgba($fp-tangerine, .18);
+        box-shadow: inset 3px 0 0 $fp-tangerine;
+    }
+}
+
+// ---------------------------------------------------------------- what is left of the web greys and blues
+// a sheet in a dialog has no room for a frame of its own
+.modal .o_form_view .o_form_sheet {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+.o_kanban_renderer .o_kanban_record:not(.o_kanban_ghost) {
+    background-color: $fp-surface;
+}
+// the menu of a card: no patch behind its dots until it is pointed at
+.o_kanban_renderer .o_kanban_record .o_dropdown_kanban .btn:not(:hover, .show) {
+    --btn-bg: transparent;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+.o_web_client .o_row_handle {
+    color: $o-gray-500;
+}
+.o_pivot table {
+    --table-bg: #{$fp-surface};
+
+    thead th {
+        background-color: $fp-surface-head !important;
+    }
+    .o_pivot_cell_value {
+        background-color: $fp-surface !important;
+    }
+}
+// calendar: weekends, off hours and the head of the days
+.o_calendar_renderer .fc {
+    --fc-non-business-color: #{rgba($fp-tangerine-light, .18)};
+
+    .fc-col-header-cell {
+        background-color: $fp-surface-head;
+    }
+}
+.o_setting_container .settings .app_settings_block h2,
+.o_setting_container .app_settings_header {
+    background-color: $fp-surface-head !important;
+}
+// side filters and lists: the chosen line
+.o_search_panel .list-group-item.active,
+.o_search_panel .active > .list-group-item-action {
+    background-color: mix($fp-tangerine-light, $fp-surface, 70%);
+    color: $fp-ink;
+}
+// messages of others and the call to turn on the notifications: were blue
+.o_web_client .o-mail-Message-bubble.o-blue, .o_web_client .o-mail-Message-bubbleTail.o-blue {
+    --o-bubble-bg: #{mix($fp-tangerine-light, #FFF, 34%)};
+    --o-bubble-border-color: #{$fp-strip-line};
+}
+.o_web_client .o-mail-NotificationItem[class*="bg-info"] {
+    background-color: mix($fp-tangerine-light, #FFF, 45%) !important;
+}
+
+// ---------------------------------------------------------------- notifications
+.o_notification {
+    border-radius: $fp-radius !important;
+    box-shadow: none !important;
+    overflow: hidden;
+}
+
+// ---------------------------------------------------------------- selection counter ("3 selected")
+.o_control_panel .o_selection_box {
+    .list-group-item {
+        border-color: rgba($fp-tangerine-deep, .35);
+        background-color: mix($fp-tangerine, #FFF, 12%);
+        color: $fp-ink;
+
+        &:first-child {
+            border-top-left-radius: 999px;
+            border-bottom-left-radius: 999px;
+        }
+        &:last-child {
+            border-top-right-radius: 999px;
+            border-bottom-right-radius: 999px;
+        }
+    }
+    .o_select_domain, .o_unselect_all {
+        color: $fp-tangerine-ink;
+    }
+}
+
+// ---------------------------------------------------------------- shadows and gradients of web and mail
+.o_web_client, .modal, .o-overlay-container {
+    .shadow, .shadow-sm, .shadow-lg,
+    .o_dragged, .ribbon span,
+    .o-mail-ChatWindow, .o-mail-ChatHub-bubble, .o-mail-ChatHub button {
+        box-shadow: none !important;
+        text-shadow: none;
+    }
+    .o-mail-ChatWindow {
+        border: 1px solid $fp-strip-line !important;
+    }
+    .bg-gradient {
+        background-image: none !important;
+    }
+    .o_activity_view thead th {
+        background: $fp-surface-head;
+    }
+    .fc .fc-timegrid-divider::after,
+    .fc .fc-timegrid-divider::before {
+        background-image: none !important;
+    }
+    .o_calendar_view .fc-col-header, .o_calendar_view .fc-scrollgrid-section-header > * {
+        box-shadow: none;
+    }
+}

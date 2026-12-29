@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_fp_prework_check" model="ir.sequence">
+            <field name="name">Pre-work Check</field>
+            <field name="code">fp.prework.check</field>
+            <field name="prefix">PWC/%(year)s/</field>
+            <field name="padding">6</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_fp_prework_inspection" model="ir.sequence">
+            <field name="name">Pre-work Inspection</field>
+            <field name="code">fp.prework.inspection</field>
+            <field name="prefix">PWI/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_fp_prework_action" model="ir.sequence">
+            <field name="name">Employee Action</field>
+            <field name="code">fp.prework.action</field>
+            <field name="prefix">EMA/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- A standard personal hygiene checklist to start from -->
+        <record id="prework_checklist_hygiene" model="fp.prework.checklist">
+            <field name="name">Personal hygiene before work</field>
+            <field name="note">Confirm each item before entering the production area. Tell your supervisor about anything you cannot confirm.</field>
+            <field name="item_ids" eval="[
+                (0, 0, {'sequence': 10, 'name': 'Hands washed and sanitised', 'critical': True}),
+                (0, 0, {'sequence': 20, 'name': 'Clean uniform, hairnet and beard net worn', 'critical': True}),
+                (0, 0, {'sequence': 30, 'name': 'No jewellery, watches or loose items', 'critical': True}),
+                (0, 0, {'sequence': 40, 'name': 'Nails short and clean, no nail polish', 'critical': False}),
+                (0, 0, {'sequence': 50, 'name': 'Cuts and wounds covered with a blue detectable plaster', 'critical': True}),
+                (0, 0, {'sequence': 60, 'name': 'No vomiting, diarrhoea, fever or infection in the last 48 hours', 'critical': True,
+                        'description': 'Health declaration: report any symptom to your supervisor.'}),
+                (0, 0, {'sequence': 70, 'name': 'Safety shoes clean and boot wash used', 'critical': False}),
+                (0, 0, {'sequence': 80, 'name': 'No food, drink, chewing gum or tobacco taken into the area', 'critical': False}),
+            ]"/>
+        </record>
+
+        <record id="alert_prework_not_cleared" model="fp.alert.event">
+            <field name="name">Worker not cleared for work</field>
+            <field name="code">prework_not_cleared</field>
+            <field name="critical">True</field>
+        </record>
+        <record id="alert_prework_not_cleared_group_food_safety" model="fp.alert.rule">
+            <field name="event_id" ref="alert_prework_not_cleared"/>
+            <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+            <field name="channel">both</field>
+        </record>
+        <record id="alert_prework_missed" model="fp.alert.event">
+            <field name="name">Pre-work check missed</field>
+            <field name="code">prework_missed</field>
+            <field name="critical">False</field>
+        </record>
+        <record id="alert_prework_missed_group_food_safety" model="fp.alert.rule">
+            <field name="event_id" ref="alert_prework_missed"/>
+            <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+            <field name="channel">activity</field>
+        </record>
+    </data>
+
+    <record id="ir_cron_prework_missed" model="ir.cron">
+        <field name="name">Food Safety: flag missed pre-work checks</field>
+        <field name="model_id" ref="model_fp_prework_check"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_flag_missed()</field>
+        <field name="interval_number">15</field>
+        <field name="interval_type">minutes</field>
+        <field name="active" eval="True"/>
+    </record>
+</odoo>

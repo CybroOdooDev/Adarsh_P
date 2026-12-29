@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Farmer and collection-centre management roles. Each implies Food Processing User,
+         so the holder sees the Food Processing app. -->
+    <record id="privilege_farmer_collection" model="res.groups.privilege">
+        <field name="name">Farmer Collection</field>
+        <field name="description">Farmers, collection centres, shift collections, centre loads and farmer settlements.</field>
+        <field name="sequence">55</field>
+        <field name="category_id" ref="fp_base.module_category_food_processing"/>
+    </record>
+
+    <record id="group_collection_clerk" model="res.groups">
+        <field name="name">Collection Clerk</field>
+        <field name="privilege_id" ref="privilege_farmer_collection"/>
+        <field name="comment">Records and confirms farmer collections at the centres they are a clerk of.</field>
+        <field name="implied_ids" eval="[(4, ref('fp_base.group_fp_user'))]"/>
+    </record>
+
+    <record id="group_collection_supervisor" model="res.groups">
+        <field name="name">Collection Supervisor</field>
+        <field name="privilege_id" ref="privilege_farmer_collection"/>
+        <field name="comment">All centres: farmers, centre loads (dispatch and arrival transfers in Inventory) and shrinkage, deductions, centre stock.</field>
+        <field name="implied_ids" eval="[(4, ref('group_collection_clerk')), (4, ref('stock.group_stock_user'))]"/>
+    </record>
+
+    <!-- Feature switch (Settings > Food Processing > Shift-based collection): implied by internal users when on -->
+    <record id="group_fp_collection_shift" model="res.groups">
+        <field name="name">Shift-based Collection</field>
+        <field name="comment">Shifts on collections, shift sheets and shift-wise product prices.</field>
+    </record>
+
+    <record id="group_collection_manager" model="res.groups">
+        <field name="name">Collection Manager</field>
+        <field name="privilege_id" ref="privilege_farmer_collection"/>
+        <field name="comment">Centres, collection prices, configuration and farmer settlements (vendor bills).</field>
+        <field name="implied_ids" eval="[(4, ref('group_collection_supervisor')), (4, ref('account.group_account_invoice'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+    </record>
+</odoo>

@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Dashboard cards owned by fp_base. Other modules add theirs as data in the same registry. -->
+    <record id="kpi_lots_on_hold" model="fp.kpi">
+        <field name="name">Lots on hold</field>
+        <field name="code">lots_on_hold</field>
+        <field name="kind">tile</field>
+        <field name="section">stock</field>
+        <field name="sequence">10</field>
+        <field name="res_model">stock.lot</field>
+        <field name="domain">[('fp_status', '=', 'on_hold'), ('product_qty', '&gt;', 0)]</field>
+        <field name="warn_above">1</field>
+        <field name="danger_above">10</field>
+        <field name="action_xmlid">stock.action_production_lot_form</field>
+    </record>
+    <record id="kpi_lots_quarantine" model="fp.kpi">
+        <field name="name">Lots in quarantine</field>
+        <field name="code">lots_quarantine</field>
+        <field name="kind">tile</field>
+        <field name="section">stock</field>
+        <field name="sequence">20</field>
+        <field name="res_model">stock.lot</field>
+        <field name="domain">[('fp_status', '=', 'quarantine'), ('product_qty', '&gt;', 0)]</field>
+        <field name="warn_above">10</field>
+        <field name="danger_above">30</field>
+        <field name="action_xmlid">stock.action_production_lot_form</field>
+    </record>
+    <record id="kpi_near_expiry" model="fp.kpi">
+        <field name="name">Lots expiring in 30 days</field>
+        <field name="code">near_expiry</field>
+        <field name="kind">tile</field>
+        <field name="section">stock</field>
+        <field name="sequence">30</field>
+        <field name="res_model">stock.lot</field>
+        <field name="domain">[('expiration_date', '!=', False), ('expiration_date', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d 23:59:59')), ('fp_status', '!=', 'rejected'), ('product_qty', '&gt;', 0)]</field>
+        <field name="warn_above">1</field>
+        <field name="danger_above">20</field>
+        <field name="action_xmlid">fp_base.fp_lot_expiry_action</field>
+    </record>
+    <record id="kpi_expired_in_stock" model="fp.kpi">
+        <field name="name">Expired lots still in stock</field>
+        <field name="code">expired_in_stock</field>
+        <field name="kind">tile</field>
+        <field name="section">stock</field>
+        <field name="sequence">40</field>
+        <field name="res_model">stock.lot</field>
+        <field name="domain">[('expiration_date', '!=', False), ('expiration_date', '&lt;', context_today().strftime('%Y-%m-%d 00:00:00')), ('fp_status', '!=', 'rejected'), ('product_qty', '&gt;', 0)]</field>
+        <field name="warn_above">1</field>
+        <field name="danger_above">1</field>
+        <field name="action_xmlid">fp_base.fp_lot_expiry_action</field>
+    </record>
+    <record id="kpi_lots_by_status" model="fp.kpi">
+        <field name="name">Lots in stock by status</field>
+        <field name="code">lots_by_status</field>
+        <field name="kind">chart</field>
+        <field name="section">stock</field>
+        <field name="sequence">50</field>
+        <field name="res_model">stock.lot</field>
+        <field name="domain">[('product_qty', '&gt;', 0)]</field>
+        <field name="group_by">fp_status</field>
+        <field name="chart_type">doughnut</field>
+    </record>
+    <record id="kpi_expiry_by_week" model="fp.kpi">
+        <field name="name">Lots expiring by week</field>
+        <field name="code">expiry_by_week</field>
+        <field name="kind">chart</field>
+        <field name="section">stock</field>
+        <field name="sequence">60</field>
+        <field name="res_model">stock.lot</field>
+        <field name="domain">[('expiration_date', '!=', False), ('expiration_date', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00')), ('expiration_date', '&lt;=', (context_today() + relativedelta(days=84)).strftime('%Y-%m-%d 23:59:59')), ('fp_status', '!=', 'rejected'), ('product_qty', '&gt;', 0)]</field>
+        <field name="group_by">expiration_date:week</field>
+        <field name="chart_type">bar</field>
+    </record>
+    <record id="kpi_open_ncr" model="fp.kpi">
+        <field name="name">Open NCRs</field>
+        <field name="code">open_ncr</field>
+        <field name="kind">tile</field>
+        <field name="section">quality</field>
+        <field name="sequence">10</field>
+        <field name="res_model">fp.ncr</field>
+        <field name="domain">[('state', '!=', 'closed')]</field>
+        <field name="warn_above">5</field>
+        <field name="danger_above">15</field>
+        <field name="action_xmlid">fp_base.fp_ncr_action</field>
+    </record>
+    <record id="kpi_critical_ncr" model="fp.kpi">
+        <field name="name">Critical NCRs open</field>
+        <field name="code">critical_ncr</field>
+        <field name="kind">tile</field>
+        <field name="section">quality</field>
+        <field name="sequence">20</field>
+        <field name="res_model">fp.ncr</field>
+        <field name="domain">[('severity', '=', 'critical'), ('state', '!=', 'closed')]</field>
+        <field name="warn_above">1</field>
+        <field name="danger_above">1</field>
+        <field name="action_xmlid">fp_base.fp_ncr_action</field>
+    </record>
+    <record id="kpi_ncr_raised" model="fp.kpi">
+        <field name="name">NCRs raised in period</field>
+        <field name="code">ncr_raised</field>
+        <field name="kind">tile</field>
+        <field name="section">quality</field>
+        <field name="sequence">30</field>
+        <field name="res_model">fp.ncr</field>
+        <field name="domain">[]</field>
+        <field name="date_field">create_date</field>
+        <field name="action_xmlid">fp_base.fp_ncr_action</field>
+    </record>
+    <record id="kpi_ncr_closed" model="fp.kpi">
+        <field name="name">NCRs closed in period</field>
+        <field name="code">ncr_closed</field>
+        <field name="kind">tile</field>
+        <field name="section">quality</field>
+        <field name="sequence">40</field>
+        <field name="res_model">fp.ncr</field>
+        <field name="domain">[('state', '=', 'closed')]</field>
+        <field name="date_field">closed_date</field>
+        <field name="action_xmlid">fp_base.fp_ncr_action</field>
+    </record>
+    <record id="kpi_ncr_by_severity" model="fp.kpi">
+        <field name="name">Open NCRs by severity</field>
+        <field name="code">ncr_by_severity</field>
+        <field name="kind">chart</field>
+        <field name="section">quality</field>
+        <field name="sequence">50</field>
+        <field name="res_model">fp.ncr</field>
+        <field name="domain">[('state', '!=', 'closed')]</field>
+        <field name="group_by">severity</field>
+        <field name="chart_type">doughnut</field>
+    </record>
+    <record id="kpi_ncr_trend" model="fp.kpi">
+        <field name="name">NCRs raised per week</field>
+        <field name="code">ncr_trend</field>
+        <field name="kind">chart</field>
+        <field name="section">quality</field>
+        <field name="sequence">60</field>
+        <field name="res_model">fp.ncr</field>
+        <field name="domain">[]</field>
+        <field name="group_by">create_date:week</field>
+        <field name="chart_type">line</field>
+        <field name="date_field">create_date</field>
+    </record>
+    <record id="kpi_ncr_by_source" model="fp.kpi">
+        <field name="name">NCRs by source</field>
+        <field name="code">ncr_by_source</field>
+        <field name="kind">chart</field>
+        <field name="section">quality</field>
+        <field name="sequence">70</field>
+        <field name="res_model">fp.ncr</field>
+        <field name="domain">[]</field>
+        <field name="group_by">source</field>
+        <field name="chart_type">bar</field>
+        <field name="date_field">create_date</field>
+    </record>
+    <record id="kpi_open_holds" model="fp.kpi">
+        <field name="name">Open holds</field>
+        <field name="code">open_holds</field>
+        <field name="kind">tile</field>
+        <field name="section">safety</field>
+        <field name="sequence">10</field>
+        <field name="res_model">fp.hold</field>
+        <field name="domain">[('state', '=', 'open')]</field>
+        <field name="warn_above">1</field>
+        <field name="danger_above">10</field>
+        <field name="action_xmlid">fp_base.fp_hold_action</field>
+    </record>
+    <record id="kpi_holds_raised" model="fp.kpi">
+        <field name="name">Holds raised in period</field>
+        <field name="code">holds_raised</field>
+        <field name="kind">tile</field>
+        <field name="section">safety</field>
+        <field name="sequence">20</field>
+        <field name="res_model">fp.hold</field>
+        <field name="domain">[]</field>
+        <field name="date_field">create_date</field>
+        <field name="action_xmlid">fp_base.fp_hold_action</field>
+    </record>
+    <record id="kpi_holds_released" model="fp.kpi">
+        <field name="name">Holds closed in period</field>
+        <field name="code">holds_released</field>
+        <field name="kind">tile</field>
+        <field name="section">safety</field>
+        <field name="sequence">30</field>
+        <field name="res_model">fp.hold</field>
+        <field name="domain">[('state', '=', 'closed')]</field>
+        <field name="date_field">closed_date</field>
+        <field name="action_xmlid">fp_base.fp_hold_action</field>
+    </record>
+    <record id="kpi_holds_by_reason" model="fp.kpi">
+        <field name="name">Open holds by reason</field>
+        <field name="code">holds_by_reason</field>
+        <field name="kind">chart</field>
+        <field name="section">safety</field>
+        <field name="sequence">40</field>
+        <field name="res_model">fp.hold</field>
+        <field name="domain">[('state', '=', 'open')]</field>
+        <field name="group_by">reason_id</field>
+        <field name="chart_type">bar</field>
+    </record>
+    <record id="kpi_holds_by_source" model="fp.kpi">
+        <field name="name">Holds by raising module</field>
+        <field name="code">holds_by_source</field>
+        <field name="kind">chart</field>
+        <field name="section">safety</field>
+        <field name="sequence">50</field>
+        <field name="res_model">fp.hold</field>
+        <field name="domain">[]</field>
+        <field name="group_by">source_module</field>
+        <field name="chart_type">doughnut</field>
+        <field name="date_field">create_date</field>
+    </record>
+    <record id="kpi_holds_trend" model="fp.kpi">
+        <field name="name">Holds raised per week</field>
+        <field name="code">holds_trend</field>
+        <field name="kind">chart</field>
+        <field name="section">safety</field>
+        <field name="sequence">60</field>
+        <field name="res_model">fp.hold</field>
+        <field name="domain">[]</field>
+        <field name="group_by">create_date:week</field>
+        <field name="chart_type">line</field>
+        <field name="date_field">create_date</field>
+    </record>
+    <record id="kpi_qc_failed" model="fp.kpi">
+        <field name="name">Failed QC checks (7 days)</field>
+        <field name="code">qc_failed_week</field>
+        <field name="sequence">110</field>
+        <field name="res_model">fp.quality.check</field>
+        <field name="domain">[('state', '=', 'fail'), ('date_done', '>=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d'))]</field>
+        <field name="action_xmlid">fp_base.action_fp_quality_check</field>
+        <field name="group_id" ref="fp_base.group_fp_qc"/>
+    </record>
+    <record id="kpi_qc_todo" model="fp.kpi">
+        <field name="name">QC checks to do</field>
+        <field name="code">qc_todo</field>
+        <field name="sequence">111</field>
+        <field name="res_model">fp.quality.check</field>
+        <field name="domain">[('state', 'in', ('draft', 'in_progress'))]</field>
+        <field name="action_xmlid">fp_base.action_fp_quality_check</field>
+        <field name="group_id" ref="fp_base.group_fp_qc"/>
+    </record>
+    <record id="kpi_open_oos" model="fp.kpi">
+        <field name="name">Open OOS investigations</field>
+        <field name="code">open_oos</field>
+        <field name="sequence">112</field>
+        <field name="res_model">fp.quality.oos</field>
+        <field name="domain">[('state', '!=', 'closed')]</field>
+        <field name="action_xmlid">fp_base.action_fp_quality_oos</field>
+        <field name="group_id" ref="fp_base.group_fp_qc"/>
+    </record>
+</odoo>

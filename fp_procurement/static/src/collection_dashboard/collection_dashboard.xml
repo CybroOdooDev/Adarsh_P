@@ -1,0 +1,449 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="fp_procurement.CollectionDashboard">
+        <div class="o_action o_fcd overflow-auto">
+            <t t-set="d" t-value="this.state.data"/>
+            <div class="o_fcd_page" t-att-class="this.state.loading ? 'o_fcd_loading' : ''">
+
+                <!-- ============================================ header -->
+                <header class="o_fcd_header">
+                    <div class="o_fcd_heading">
+                        <h1>Farmers and Collection</h1>
+                        <p t-out="this.subtitle"/>
+                    </div>
+                    <div class="o_fcd_header_tools">
+                        <button type="button" class="o_fcd_round_dark" aria-label="Loads needing attention"
+                                title="Loads needing attention" t-on-click="() => this.open(d and d.alerts.action)">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                            <span t-if="d and d.alerts.count" class="o_fcd_dot_badge" t-out="d.alerts.count"/>
+                        </button>
+                        <button type="button" class="o_fcd_round_dark" aria-label="Search loads" title="Search loads"
+                                t-on-click="() => this.focusSearch()">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                        </button>
+                        <button type="button" class="o_fcd_round_dark" aria-label="Reset filters" title="Reset filters"
+                                t-on-click="() => this.resetFilters()">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+                            <span t-if="this.activeFilterCount" class="o_fcd_dot_badge o_fcd_dot_badge_accent" t-out="this.activeFilterCount"/>
+                        </button>
+                        <button t-if="d and d.can_create_sheet" type="button" class="o_fcd_primary"
+                                t-on-click="() => this.newShiftSheet()">
+                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                            New shift sheet
+                        </button>
+                    </div>
+                </header>
+
+                <t t-if="d">
+                <!-- ============================================ filters -->
+                <div class="o_fcd_filters">
+                    <label class="o_fcd_chip" t-att-class="this.state.centreId ? 'o_fcd_chip_on' : ''">
+                        <span class="visually-hidden">Centre</span>
+                        <select aria-label="Centre" t-on-change="(ev) => this.setCentre(ev.target.value)">
+                            <option value="" t-att-selected="!this.state.centreId">All centres</option>
+                            <t t-foreach="d.centres" t-as="centre" t-key="centre.id">
+                                <option t-att-value="centre.id" t-att-selected="centre.id === this.state.centreId" t-out="centre.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <label class="o_fcd_chip" t-att-class="this.state.productId ? 'o_fcd_chip_on' : ''">
+                        <span class="visually-hidden">Product</span>
+                        <select aria-label="Product" t-on-change="(ev) => this.setProduct(ev.target.value)">
+                            <option value="" t-att-selected="!this.state.productId">All products</option>
+                            <t t-foreach="d.products" t-as="product" t-key="product.id">
+                                <option t-att-value="product.id" t-att-selected="product.id === this.state.productId" t-out="product.name"/>
+                            </t>
+                        </select>
+                    </label>
+                    <label class="o_fcd_chip" t-att-class="this.state.period !== 'custom' ? 'o_fcd_chip_on' : ''">
+                        <span class="visually-hidden">Period</span>
+                        <select aria-label="Period" t-on-change="(ev) => this.setPeriod(ev.target.value)">
+                            <t t-foreach="d.periods" t-as="period" t-key="period.key">
+                                <option t-att-value="period.key" t-att-selected="period.key === this.state.period" t-out="period.label"/>
+                            </t>
+                            <option value="custom" t-att-selected="this.state.period === 'custom'">Custom dates</option>
+                        </select>
+                    </label>
+                    <div class="o_fcd_dates">
+                        <button type="button" class="o_fcd_chip" aria-label="Choose dates"
+                                t-att-class="this.state.period === 'custom' ? 'o_fcd_chip_on' : ''"
+                                t-on-click="() => this.toggleDates()" t-out="this.dateChip"/>
+                        <div t-if="this.state.datesOpen" class="o_fcd_dates_pop">
+                            <label>From <input type="date" aria-label="From" t-att-value="this.state.dateFrom"
+                                               t-on-change="(ev) => this.setDate('dateFrom', ev.target.value)"/></label>
+                            <label>To <input type="date" aria-label="To" t-att-value="this.state.dateTo"
+                                             t-on-change="(ev) => this.setDate('dateTo', ev.target.value)"/></label>
+                        </div>
+                    </div>
+                    <div class="o_fcd_search">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#705B55" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="search" t-ref="searchRef" placeholder="Search load, centre, vehicle" aria-label="Search loads"
+                               t-att-value="this.state.search" t-on-input="(ev) => this.setSearch(ev.target.value)"/>
+                    </div>
+                </div>
+
+                <!-- ============================================ KPI row -->
+                <div class="o_fcd_kpis">
+                    <section class="o_fcd_card o_fcd_kpi" data-key="collected" t-on-click="() => this.open(d.hero.collected.action)">
+                        <h2>Collected</h2>
+                        <div class="o_fcd_kpi_body">
+                            <div class="o_fcd_kpi_main">
+                                <span class="o_fcd_icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span>
+                                <div>
+                                    <div class="o_fcd_value" t-out="this.formatQty(d.hero.collected.value, d.hero.collected.unit)"/>
+                                    <div class="o_fcd_sub" t-out="d.hero.collected.sub"/>
+                                </div>
+                            </div>
+                            <div class="o_fcd_daybars">
+                                <t t-foreach="d.hero.amount.bars" t-as="bar" t-key="bar_index">
+                                    <div class="o_fcd_daybar" t-att-title="bar.label + ': ' + this.formatQty(bar.qty, d.hero.collected.unit)">
+                                        <div class="o_fcd_daybar_fill" t-att-class="this.isTop(bar, d.hero.amount.bars, 'qty') ? 'o_fcd_on' : ''"
+                                             t-att-style="this.barStyle(bar, d.hero.amount.bars, 'qty', 6, 48)"/>
+                                        <span t-out="this.barLabel(bar)"/>
+                                    </div>
+                                </t>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="o_fcd_card o_fcd_kpi" data-key="amount" t-on-click="() => this.open(d.hero.amount.action)">
+                        <h2>Purchase value</h2>
+                        <div class="o_fcd_kpi_body">
+                            <div class="o_fcd_kpi_main">
+                                <span class="o_fcd_icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+                                <div>
+                                    <div class="o_fcd_value" t-out="this.formatMoney(d.hero.amount.value)"/>
+                                    <div class="o_fcd_sub" t-att-class="this.trendClass(d.hero.amount.trend)" t-out="this.trendText(d.hero.amount.trend)"/>
+                                </div>
+                            </div>
+                            <div class="o_fcd_pills">
+                                <t t-foreach="d.hero.amount.bars" t-as="bar" t-key="bar_index">
+                                    <div class="o_fcd_pill" t-att-class="this.isTop(bar, d.hero.amount.bars, 'value') ? 'o_fcd_on' : ''"
+                                         t-att-title="bar.label + ': ' + this.formatMoney(bar.value)"
+                                         t-att-style="this.barStyle(bar, d.hero.amount.bars, 'value', 16, 60)"/>
+                                </t>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="o_fcd_card o_fcd_kpi" data-key="rate" t-on-click="() => this.open(d.hero.rate.action)">
+                        <h2>Average rate</h2>
+                        <div class="o_fcd_kpi_body">
+                            <div class="o_fcd_kpi_main">
+                                <span class="o_fcd_icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                                <div>
+                                    <div class="o_fcd_value">
+                                        <t t-out="this.formatMoney(d.hero.rate.value)"/><small t-if="d.hero.rate.unit"> /<t t-out="d.hero.rate.unit"/></small>
+                                    </div>
+                                    <div class="o_fcd_sub" t-att-class="this.trendClass(d.hero.rate.trend)" t-out="this.trendText(d.hero.rate.trend)"/>
+                                </div>
+                            </div>
+                            <svg role="img" aria-label="Average rate per day" class="o_fcd_rate" width="110" height="56" viewBox="0 0 110 56">
+                                <path d="M5 46H105" stroke="#EADCCD" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>
+                                <path t-if="this.ratePath(d.hero.rate.points)" t-att-d="this.ratePath(d.hero.rate.points)"
+                                      stroke="#C25A10" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                                <t t-foreach="this.ratePoints(d.hero.rate.points)" t-as="pt" t-key="pt_index">
+                                    <t t-if="pt.last">
+                                        <path t-att-d="'M' + pt.x + ' 46V' + (pt.y + 2)" stroke="#C25A10" stroke-width="2" stroke-dasharray="2 3"/>
+                                        <circle t-att-cx="pt.x" t-att-cy="pt.y" r="6" fill="#C25A10"><title t-out="pt.label + ': ' + this.formatMoney(pt.value)"/></circle>
+                                    </t>
+                                    <circle t-elif="pt.has" t-att-cx="pt.x" t-att-cy="pt.y" r="3" fill="#C25A10"><title t-out="pt.label + ': ' + this.formatMoney(pt.value)"/></circle>
+                                    <circle t-else="" t-att-cx="pt.x" cy="46" r="3" fill="#D8C6B8"><title t-out="pt.label"/></circle>
+                                </t>
+                            </svg>
+                        </div>
+                    </section>
+                    <section class="o_fcd_card o_fcd_kpi" data-key="payout" t-on-click="() => this.open(d.hero.payout.action)">
+                        <t t-set="badge" t-value="this.payoutBadge(d.hero.payout)"/>
+                        <div class="o_fcd_kpi_head">
+                            <h2 t-out="d.hero.payout.title"/>
+                            <span t-if="badge" class="o_fcd_badge" t-att-class="badge.cls" t-out="badge.text"/>
+                        </div>
+                        <div class="o_fcd_kpi_main">
+                            <span class="o_fcd_icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span>
+                            <div>
+                                <div class="o_fcd_value" t-out="this.formatPayout(d.hero.payout)"/>
+                                <div class="o_fcd_sub" t-out="this.payoutSub(d.hero.payout)"/>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- ============================================ main grid -->
+                <t t-set="load" t-value="this.selectedLoad"/>
+                <div class="o_fcd_grid">
+                    <!-- column 1 -->
+                    <div class="o_fcd_col o_fcd_col1">
+                        <section class="o_fcd_card o_fcd_details">
+                            <div>
+                                <h2 class="o_fcd_h">Load details</h2>
+                                <p class="o_fcd_muted" t-if="load"><t t-out="load.product"/> · <t t-out="load.state_label"/></p>
+                                <p class="o_fcd_muted" t-else="">Select a load to see its details.</p>
+                            </div>
+                            <t t-if="load">
+                                <div class="o_fcd_minis">
+                                    <div class="o_fcd_mini"><b t-out="this.formatQty(load.dispatched, load.unit)"/><span>Dispatched</span></div>
+                                    <div class="o_fcd_mini"><b t-out="load.stage === 3 ? this.formatQty(load.received, load.unit) : '—'"/><span>Received</span></div>
+                                    <div class="o_fcd_mini" t-att-class="load.over_tolerance ? 'o_fcd_mini_alert' : ''">
+                                        <b><t t-out="this.formatNumber(load.shrinkage_pct, 2)"/> %</b><span>Shrinkage</span>
+                                    </div>
+                                </div>
+                                <div class="o_fcd_label" t-if="load.to_kind === 'plant'">Receiving plant</div>
+                                <div class="o_fcd_label" t-else="">Receiving centre</div>
+                                <div class="o_fcd_person">
+                                    <span class="o_fcd_avatar" t-out="this.initials(load.to_name)"/>
+                                    <div class="o_fcd_person_text">
+                                        <div t-out="load.to_name or '-'"/>
+                                        <small><t t-out="load.to_code"/><t t-if="load.to_code and load.to_type"> · </t><t t-out="load.to_type"/></small>
+                                    </div>
+                                    <a t-if="load.phone" class="o_fcd_round_accent" t-att-href="'tel:' + load.phone"
+                                       t-att-aria-label="'Call ' + load.to_name" t-att-title="load.phone">
+                                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+                                    </a>
+                                    <span t-else="" class="o_fcd_round_accent o_fcd_disabled" title="No phone number on record" aria-label="No phone number on record">
+                                        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>
+                                    </span>
+                                </div>
+                            </t>
+                        </section>
+
+                        <section class="o_fcd_card o_fcd_transit" t-if="this.transit">
+                            <t t-set="q" t-value="this.transit"/>
+                            <div class="o_fcd_transit_head">
+                                <h2 class="o_fcd_h">Transit performance</h2>
+                                <div class="o_fcd_seg">
+                                    <t t-foreach="this.rangeTabs" t-as="tab" t-key="tab.key">
+                                        <button type="button" t-att-aria-pressed="tab.key === this.state.range ? 'true' : 'false'"
+                                                t-att-class="tab.key === this.state.range ? 'o_fcd_seg_on' : ''"
+                                                t-on-click="() => this.setRange(tab.key)" t-out="tab.label"/>
+                                    </t>
+                                </div>
+                            </div>
+                            <div class="o_fcd_gauge">
+                                <svg role="img" t-att-aria-label="'Gauge: ' + q.received_pct + '% of the dispatched volume received'"
+                                     width="100%" viewBox="-16 -6 332 170">
+                                    <path t-att-d="this.gaugeTicks" stroke="#D9BFAF" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+                                    <path d="M40 150A110 110 0 0 1 260 150" stroke="#EADCCD" stroke-width="24" stroke-linecap="round" fill="none"/>
+                                    <path t-if="q.received_pct" d="M40 150A110 110 0 0 1 260 150" stroke="#C25A10" stroke-width="24" stroke-linecap="round" fill="none"
+                                          t-att-stroke-dasharray="(Math.min(q.received_pct, 100) / 100 * this.outerArc).toFixed(1) + ' 999'"/>
+                                    <g class="o_fcd_gauge_labels" text-anchor="middle">
+                                        <text x="0" y="160">0</text><text x="44" y="46">25</text><text x="150" y="4">50</text><text x="256" y="46">75</text><text x="302" y="160">100</text>
+                                    </g>
+                                </svg>
+                                <div class="o_fcd_gauge_values">
+                                    <div><b><t t-out="q.received_pct"/>%</b><span><i class="o_fcd_swatch o_fcd_swatch_accent"/>Received</span></div>
+                                    <div><b><t t-out="this.formatNumber(q.shrinkage_pct, 2)"/>%</b><span><i class="o_fcd_swatch"/>Shrinkage</span></div>
+                                </div>
+                            </div>
+                            <div class="o_fcd_qbars">
+                                <t t-foreach="this.transitBars(q, load ? load.unit : d.hero.collected.unit)" t-as="bar" t-key="bar.key">
+                                    <button type="button" class="o_fcd_qbar" t-att-data-key="bar.key" t-on-click="() => this.open(bar.action)">
+                                        <div class="o_fcd_qbar_fill" t-att-class="bar.cls" t-att-style="this.barFill(bar)">
+                                            <span t-out="bar.label"/><i/>
+                                        </div>
+                                        <span class="o_fcd_qbar_value" t-att-class="bar.pct >= 90 ? 'o_fcd_light' : ''" t-out="bar.value"/>
+                                    </button>
+                                </t>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- column 2 -->
+                    <div class="o_fcd_col o_fcd_col2">
+                        <section class="o_fcd_card o_fcd_loads">
+                            <div class="o_fcd_loads_head">
+                                <h2 class="o_fcd_h">Loads</h2>
+                                <div class="o_fcd_tabs" role="tablist">
+                                    <t t-foreach="this.tabs" t-as="tab" t-key="tab.key">
+                                        <button type="button" role="tab" t-att-aria-selected="tab.key === this.state.tab ? 'true' : 'false'"
+                                                t-att-class="tab.key === this.state.tab ? 'o_fcd_tab_on' : ''"
+                                                t-on-click="() => this.setTab(tab.key)">
+                                            <t t-out="tab.label"/> <span t-out="tab.count"/>
+                                        </button>
+                                    </t>
+                                </div>
+                            </div>
+                            <div t-if="this.filteredLoads.length > 1" class="o_fcd_picker">
+                                <t t-foreach="this.filteredLoads" t-as="row" t-key="row.id">
+                                    <button type="button" class="o_fcd_pick" t-att-data-id="row.id"
+                                            t-att-class="(load and load.id === row.id ? 'o_fcd_pick_on ' : '') + (row.late ? 'o_fcd_pick_late' : '')"
+                                            t-on-click="() => this.selectLoad(row)">
+                                        <i t-att-class="'o_fcd_pick_dot o_fcd_state_' + row.state"/>
+                                        <t t-out="row.name"/>
+                                    </button>
+                                </t>
+                            </div>
+                            <t t-if="load">
+                                <div class="o_fcd_load_row">
+                                    <div class="o_fcd_route_card" t-att-data-id="load.id">
+                                        <div class="o_fcd_route_codes"><span t-out="load.from_short"/><span t-out="load.to_short"/></div>
+                                        <div class="o_fcd_truck_wrap">
+                                            <div class="o_fcd_truck">
+                                                <svg aria-hidden="true" width="150" height="44" viewBox="0 0 150 44" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path class="o_fcd_trk_spd" d="M8 10H22"/>
+                                                    <path class="o_fcd_trk_spd o_fcd_trk_spd2" d="M2 19H18"/>
+                                                    <g class="o_fcd_trk_bob">
+                                                        <rect x="26" y="2" width="74" height="27" rx="3"/>
+                                                        <path d="M38 7v17M50 7v17M62 7v17M74 7v17M86 7v17" stroke-width="1.6" stroke-opacity=".8"/>
+                                                        <path d="M100 10h14l10 10v9H100z"/>
+                                                        <path d="M105 13v6h10"/>
+                                                        <path d="M26 33h98"/>
+                                                    </g>
+                                                    <g class="o_fcd_trk_whl"><circle cx="40" cy="37" r="5" fill="#C25A10"/><path d="M40 34.5v2" stroke-width="1.6"/></g>
+                                                    <g class="o_fcd_trk_whl"><circle cx="55" cy="37" r="5" fill="#C25A10"/><path d="M55 34.5v2" stroke-width="1.6"/></g>
+                                                    <g class="o_fcd_trk_whl"><circle cx="111" cy="37" r="5" fill="#C25A10"/><path d="M111 34.5v2" stroke-width="1.6"/></g>
+                                                </svg>
+                                            </div>
+                                            <div class="o_fcd_trk_lane"/>
+                                        </div>
+                                        <div class="o_fcd_route_nums">
+                                            <div><span>Loaded</span><b t-out="this.formatQty(load.loaded, load.unit)"/></div>
+                                            <div class="text-end">
+                                                <span t-if="load.stage === 3">Received</span>
+                                                <span t-else="">Dispatched</span>
+                                                <b t-out="load.stage === 3 ? this.formatQty(load.received, load.unit) : (load.stage === 2 ? this.formatQty(load.dispatched, load.unit) : '—')"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="o_fcd_steps">
+                                        <div class="o_fcd_steps_name">#<t t-out="load.name"/></div>
+                                        <t t-foreach="load.steps" t-as="step" t-key="step.key">
+                                            <div class="o_fcd_step">
+                                                <i t-att-class="'o_fcd_dot ' + this.stepClass(step, load)"/>
+                                                <span t-out="step.label"/>
+                                                <b t-out="this.stepValue(step, load)"/>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </div>
+                                <div class="o_fcd_status">
+                                    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26">
+                                        <circle cx="13" cy="13" r="10" fill="none" stroke="#EADCCD" stroke-width="4"/>
+                                        <circle cx="13" cy="13" r="10" fill="none" stroke="#C25A10" stroke-width="4" stroke-linecap="round"
+                                                transform="rotate(-90 13 13)" t-att-stroke-dasharray="this.ringDash(load)"/>
+                                    </svg>
+                                    <span class="o_fcd_status_title" t-out="this.statusTitle(load)"/>
+                                    <span class="o_fcd_status_sub" t-att-class="load.late ? 'o_fcd_late' : ''" t-out="this.statusSub(load)"/>
+                                    <button t-if="d.can_open_loads" type="button" class="o_fcd_round_light" aria-label="Print challan" title="Print challan"
+                                            t-on-click="() => this.printLoad(load)">
+                                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F1710" stroke-width="2" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M6 14h12v7H6z"/></svg>
+                                    </button>
+                                    <button t-if="d.can_open_loads" type="button" class="o_fcd_dark_btn" t-on-click="() => this.openLoad(load)" t-out="this.actionLabel(load)"/>
+                                </div>
+                            </t>
+                            <div t-else="" class="o_fcd_empty">No loads in this status for the selected dates.</div>
+                        </section>
+
+                        <section class="o_fcd_card o_fcd_payments">
+                            <div class="o_fcd_payments_head">
+                                <div>
+                                    <h2 class="o_fcd_h" t-out="this.paymentsTitle(d.hero.payout)"/>
+                                    <p t-out="this.paymentsSub(d)"/>
+                                </div>
+                                <button t-if="d.hero.payout.button" type="button" class="o_fcd_white_btn" t-on-click="() => this.open(d.hero.payout.button_action)"
+                                        t-out="d.hero.payout.button"/>
+                            </div>
+                            <t t-set="po" t-value="d.hero.payout"/>
+                            <div class="o_fcd_modes">
+                                <t t-foreach="po.parts" t-as="part" t-key="part.key">
+                                    <button type="button" class="o_fcd_mode" t-att-data-key="part.key" t-on-click="() => this.open(part.action)">
+                                        <span t-out="part.name"/>
+                                        <b t-out="this.formatPart(po, part)"/>
+                                        <small t-if="po.kind === 'payout'" t-out="this.partSub(part)"/>
+                                    </button>
+                                </t>
+                                <div t-if="!po.parts.length" class="o_fcd_mode o_fcd_mode_empty"><span>Nothing waiting</span></div>
+                            </div>
+                            <div t-if="po.kind === 'payout'" class="o_fcd_recent">
+                                <div class="o_fcd_recent_head">
+                                    <span>Last payment</span>
+                                    <button type="button" class="o_fcd_link_light" t-on-click="() => this.open(po.all_payments_action)">All payments</button>
+                                </div>
+                                <t t-set="pay" t-value="po.last"/>
+                                <button t-if="pay" type="button" class="o_fcd_recent_row o_fcd_last" t-att-data-id="pay.id" t-on-click="() => this.open(pay.action)">
+                                    <span class="o_fcd_recent_avatar" t-out="this.initials(pay.farmer)"/>
+                                    <span class="o_fcd_recent_main">
+                                        <b t-out="pay.farmer"/>
+                                        <small><t t-out="pay.bills or pay.reference"/> · <t t-out="pay.mode_name"/></small>
+                                    </span>
+                                    <span class="o_fcd_recent_amount">
+                                        <b t-out="this.formatMoney(pay.amount)"/>
+                                        <small t-out="this.formatDate(pay.date)"/>
+                                    </span>
+                                </button>
+                                <div t-if="!po.last" class="o_fcd_recent_empty">No farmer bills paid yet.</div>
+                                <button t-if="po.draft_count" type="button" class="o_fcd_recent_note" t-on-click="() => this.open(po.draft_action)">
+                                    <t t-out="this.draftNote(po)"/>
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+
+                    <!-- column 3: top farmers -->
+                    <t t-set="tf" t-value="d.top_farmers"/>
+                    <section class="o_fcd_card o_fcd_col3 o_fcd_farmers" data-key="farmers">
+                        <div class="o_fcd_card_head">
+                            <div>
+                                <h2 class="o_fcd_h">Top farmers</h2>
+                                <p class="o_fcd_muted">By quantity · <t t-out="d.range_label"/></p>
+                            </div>
+                        </div>
+                        <t t-if="tf.farmers.length">
+                            <t t-set="lead" t-value="tf.farmers[0]"/>
+                            <button type="button" class="o_fcd_leader" t-on-click="() => this.open(lead.action)">
+                                <div class="o_fcd_leader_top">
+                                    <span class="o_fcd_leader_avatar" t-out="this.initials(lead.name)"/>
+                                    <div class="o_fcd_leader_name">
+                                        <div t-out="lead.name"/>
+                                        <small><t t-out="lead.code"/><t t-if="lead.code and (lead.village or lead.centre)"> · </t><t t-out="lead.village or lead.centre"/></small>
+                                    </div>
+                                    <span class="o_fcd_leader_rank">#1</span>
+                                </div>
+                                <div class="o_fcd_leader_qty" t-out="this.formatQty(lead.qty, tf.unit)"/>
+                                <div class="o_fcd_track o_fcd_leader_track">
+                                    <div class="o_fcd_track_fill" t-att-style="'width: ' + lead.share + '%'"/>
+                                </div>
+                                <div class="o_fcd_leader_share"><t t-out="this.formatNumber(lead.share, 1)"/>% of all collected</div>
+                                <div class="o_fcd_leader_nums">
+                                    <div><span>Deliveries</span><b t-out="lead.deliveries"/></div>
+                                    <div><span>Value</span><b t-out="this.formatMoney(lead.amount)"/></div>
+                                    <div><span>Avg rate</span><b t-out="this.formatMoney(lead.rate)"/></div>
+                                </div>
+                            </button>
+                            <div class="o_fcd_rank_list">
+                                <t t-foreach="tf.farmers.slice(1)" t-as="farmer" t-key="farmer.id">
+                                    <button type="button" class="o_fcd_rank" t-att-data-id="farmer.id" t-on-click="() => this.open(farmer.action)">
+                                        <span class="o_fcd_rank_no" t-out="farmer_index + 2"/>
+                                        <span class="o_fcd_avatar o_fcd_avatar_sm" t-out="this.initials(farmer.name)"/>
+                                        <div class="o_fcd_rank_text">
+                                            <div class="o_fcd_rank_line">
+                                                <span class="o_fcd_rank_name" t-out="farmer.name"/>
+                                                <b t-out="this.formatQty(farmer.qty, tf.unit)"/>
+                                            </div>
+                                            <div class="o_fcd_rank_bar"><i t-att-style="this.rankWidth(farmer, lead)"/></div>
+                                            <small><t t-out="farmer.centre or farmer.code"/> · <t t-out="farmer.deliveries"/> deliveries · <t t-out="this.formatMoney(farmer.amount)"/></small>
+                                        </div>
+                                    </button>
+                                </t>
+                            </div>
+                        </t>
+                        <div t-else="" class="o_fcd_empty">No deliveries in this period.</div>
+                        <div class="o_fcd_participation">
+                            <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44">
+                                <circle cx="22" cy="22" r="18" fill="none" stroke="#EADCCD" stroke-width="5"/>
+                                <circle cx="22" cy="22" r="18" fill="none" stroke="#C25A10" stroke-width="5" stroke-linecap="round"
+                                        transform="rotate(-90 22 22)" t-att-stroke-dasharray="this.participationDash(tf)"/>
+                            </svg>
+                            <div class="o_fcd_participation_text">
+                                <b><t t-out="tf.delivered"/> of <t t-out="tf.active"/> farmers</b>
+                                <span>delivered in this period (<t t-out="tf.delivered_pct"/>%)</span>
+                            </div>
+                            <button type="button" class="o_fcd_dark_btn" t-on-click="() => this.open(tf.action)">All farmers</button>
+                        </div>
+                    </section>
+                </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

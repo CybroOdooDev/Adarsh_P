@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_plant_role_company_rule" model="ir.rule">
+        <field name="name">fp.plant.role multi-company</field>
+        <field name="model_id" ref="model_fp_plant_role"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="fp_shift_roster_company_rule" model="ir.rule">
+        <field name="name">fp.shift.roster multi-company</field>
+        <field name="model_id" ref="model_fp_shift_roster"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_line_assignment_company_rule" model="ir.rule">
+        <field name="name">fp.line.assignment multi-company</field>
+        <field name="model_id" ref="model_fp_line_assignment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_labour_time_log_company_rule" model="ir.rule">
+        <field name="name">fp.labour.time.log multi-company</field>
+        <field name="model_id" ref="model_fp_labour_time_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_labour_time_company_rule" model="ir.rule">
+        <field name="name">fp.labour.time multi-company</field>
+        <field name="model_id" ref="model_fp_labour_time"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_training_plan_company_rule" model="ir.rule">
+        <field name="name">fp.training.plan multi-company</field>
+        <field name="model_id" ref="model_fp_training_plan"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+    <record id="fp_training_session_company_rule" model="ir.rule">
+        <field name="name">fp.training.session multi-company</field>
+        <field name="model_id" ref="model_fp_training_session"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_training_attendee_company_rule" model="ir.rule">
+        <field name="name">fp.training.attendee multi-company</field>
+        <field name="model_id" ref="model_fp_training_attendee"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_shift_handover_company_rule" model="ir.rule">
+        <field name="name">fp.shift.handover multi-company</field>
+        <field name="model_id" ref="model_fp_shift_handover"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_production_schedule_company_rule" model="ir.rule">
+        <field name="name">fp.production.schedule multi-company</field>
+        <field name="model_id" ref="model_fp_production_schedule"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="fp_production_schedule_line_company_rule" model="ir.rule">
+        <field name="name">fp.production.schedule.line multi-company</field>
+        <field name="model_id" ref="model_fp_production_schedule_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
+

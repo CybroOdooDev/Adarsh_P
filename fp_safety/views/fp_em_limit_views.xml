@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Limits by zone -->
+    <record id="view_fp_em_limit_list" model="ir.ui.view">
+        <field name="name">fp.em.limit.list</field>
+        <field name="model">fp.em.limit</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="zone"/>
+                <field name="organism_id"/>
+                <field name="unit"/>
+                <field name="target_limit"/>
+                <field name="alert_limit"/>
+                <field name="action_limit"/>
+                <field name="reference_standard"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_fp_em_limit_search" model="ir.ui.view">
+        <field name="name">fp.em.limit.search</field>
+        <field name="model">fp.em.limit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="organism_id"/>
+                <group>
+                    <filter name="group_zone" string="Zone" context="{'group_by': 'zone'}"/>
+                    <filter name="group_organism" string="Organism" context="{'group_by': 'organism_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_fp_em_limit" model="ir.actions.act_window">
+        <field name="name">Limits by Zone</field>
+        <field name="res_model">fp.em.limit</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_zone': 1}</field>
+    </record>
+</odoo>

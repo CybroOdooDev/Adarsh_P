@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_recipe_reason_wizard_view_form" model="ir.ui.view">
+        <field name="name">fp.recipe.reason.wizard.form</field>
+        <field name="model">fp.recipe.reason.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="action" invisible="1"/>
+                    <field name="res_model" invisible="1"/>
+                    <field name="res_id" invisible="1"/>
+                    <field name="reason" placeholder="Enter reason (stored in the audit log)..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_recipe_reason_action_obsolete" model="ir.actions.act_window">
+        <field name="name">Mark Recipe Version Obsolete</field>
+        <field name="res_model">fp.recipe.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_action': 'version_obsolete', 'default_res_model': 'fp.recipe.version', 'default_res_id': active_id}</field>
+    </record>
+
+    <record id="fp_recipe_reason_action_trial_fail" model="ir.actions.act_window">
+        <field name="name">Fail R&amp;D Trial</field>
+        <field name="res_model">fp.recipe.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_action': 'trial_fail', 'default_res_model': 'fp.recipe.version', 'default_res_id': active_id}</field>
+    </record>
+
+    <record id="fp_recipe_reason_action_sub_approve" model="ir.actions.act_window">
+        <field name="name">QA Approve Substitute</field>
+        <field name="res_model">fp.recipe.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_action': 'substitute_approve', 'default_res_model': 'fp.recipe.substitute', 'default_res_id': active_id}</field>
+    </record>
+
+    <record id="fp_recipe_reason_action_sub_reject" model="ir.actions.act_window">
+        <field name="name">Reject Substitute</field>
+        <field name="res_model">fp.recipe.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_action': 'substitute_reject', 'default_res_model': 'fp.recipe.substitute', 'default_res_id': active_id}</field>
+    </record>
+
+    <record id="fp_recipe_reason_action_shelf_life_reject" model="ir.actions.act_window">
+        <field name="name">Reject Shelf-Life Study</field>
+        <field name="res_model">fp.recipe.reason.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="context">{'default_action': 'shelf_life_reject', 'default_res_model': 'fp.shelf.life.study', 'default_res_id': active_id}</field>
+    </record>
+</odoo>

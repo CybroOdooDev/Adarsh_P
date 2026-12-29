@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_shelf_life_finish_wizard_view_form" model="ir.ui.view">
+        <field name="name">fp.shelf.life.finish.wizard.form</field>
+        <field name="model">fp.shelf.life.finish.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="study_id" invisible="1"/>
+                <field name="has_failed" invisible="1"/>
+                <field name="same_day_only" invisible="1"/>
+                <p>Finish testing today? The results can no longer be changed.</p>
+                <group>
+                    <field name="finish_date"/>
+                    <field name="untested_days" invisible="not untested_days"/>
+                    <field name="target_days"/>
+                    <field name="recommended_days"/>
+                </group>
+                <div class="alert alert-info" role="alert" invisible="not same_day_only or has_failed">
+                    Only day 0 is tested, so the product can only be sold on the day it is made.
+                </div>
+                <div class="alert alert-info" role="alert" invisible="not next_test_date or has_failed">
+                    To test longer, click Cancel. The next test is on <field name="next_test_date" class="oe_inline"/>.
+                </div>
+                <footer>
+                    <button name="action_confirm" type="object" string="OK" class="btn-primary"/>
+                    <button string="Cancel" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

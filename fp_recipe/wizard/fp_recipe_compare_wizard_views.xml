@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_recipe_compare_wizard_view_form" model="ir.ui.view">
+        <field name="name">fp.recipe.compare.wizard.form</field>
+        <field name="model">fp.recipe.compare.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Compare Recipe Versions">
+                <group>
+                    <group>
+                        <field name="recipe_id"/>
+                        <field name="has_differences" invisible="1"/>
+                    </group>
+                    <group>
+                        <field name="version_a_id"/>
+                        <field name="version_b_id"/>
+                    </group>
+                </group>
+                <div class="alert alert-info" role="alert" invisible="has_differences">
+                    Selected versions are identical.
+                </div>
+                <notebook>
+                    <page string="Ingredient and Packaging Lines" name="lines">
+                        <field name="line_diff_ids" nolabel="1">
+                            <list decoration-success="change_type == 'added'"
+                                  decoration-danger="change_type == 'removed'"
+                                  decoration-warning="change_type == 'modified'"
+                                  decoration-muted="change_type == 'unchanged'">
+                                <field name="line_type"/>
+                                <field name="product_id"/>
+                                <field name="change_type" widget="badge"/>
+                                <field name="qty_a"/>
+                                <field name="uom_a_id"/>
+                                <field name="qty_b"/>
+                                <field name="uom_b_id"/>
+                                <field name="delta_qty"/>
+                                <field name="pct_a" optional="hide"/>
+                                <field name="pct_b" optional="hide"/>
+                                <field name="delta_pct" optional="hide"/>
+                            </list>
+                        </field>
+                    </page>
+                    <page string="Summary" name="summary">
+                        <field name="summary_html" nolabel="1"/>
+                    </page>
+                </notebook>
+                <footer>
+                    <button string="Close" special="cancel" class="btn-primary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_recipe_compare_wizard_action" model="ir.actions.act_window">
+        <field name="name">Compare Recipe Versions</field>
+        <field name="res_model">fp.recipe.compare.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

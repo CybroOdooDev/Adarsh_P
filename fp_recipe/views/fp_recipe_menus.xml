@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="fp_recipe_bom_action" model="ir.actions.act_window">
+        <field name="name">Bills of Materials</field>
+        <field name="res_model">mrp.bom</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('fp_recipe_version_id', '!=', False)]</field>
+    </record>
+    <!-- Top-level Recipes menu inside Food Processing App (shown when enabled in Settings).
+         Use explicit record group_ids replace so upgrades unlink legacy groups. -->
+    <menuitem id="menu_fp_recipes_top" name="Recipes" parent="fp_base.menu_fp_root" sequence="25"/>
+    <record id="menu_fp_recipes_top" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('fp_recipe.group_fp_recipe')])]"/>
+    </record>
+
+    <menuitem id="menu_fp_recipes" name="Recipes" parent="menu_fp_recipes_top" sequence="10"
+              action="fp_recipe_action"
+              groups="fp_base.group_fp_user"/>
+
+    <menuitem id="menu_fp_recipe_versions" name="Recipe Versions" parent="menu_fp_recipes_top" sequence="20"
+              action="fp_recipe_version_action"
+              groups="fp_base.group_fp_user"/>
+
+    <menuitem id="menu_fp_recipe_compare" name="Compare Recipe Versions" parent="menu_fp_recipes_top" sequence="25"
+              action="fp_recipe_compare_wizard_action"
+              groups="fp_base.group_fp_user"/>
+
+    <menuitem id="menu_fp_recipe_allergens" name="Allergen Roll-up" parent="menu_fp_recipes_top" sequence="30"
+              action="fp_recipe_allergen_action"/>
+    <record id="menu_fp_recipe_allergens" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('fp_recipe.group_fp_recipe_allergen')])]"/>
+    </record>
+
+    <menuitem id="menu_fp_allergen_changeover" name="Allergen Changeover Rules" parent="menu_fp_recipes_top" sequence="35"
+              action="fp_allergen_changeover_action"
+              groups="fp_recipe.group_fp_rnd_user,fp_base.group_fp_qa_manager,mrp.group_mrp_manager"/>
+
+    <menuitem id="menu_fp_recipe_substitutes" name="Approved Substitutes" parent="menu_fp_recipes_top" sequence="40"
+              action="fp_recipe_substitute_action"/>
+    <record id="menu_fp_recipe_substitutes" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('fp_recipe.group_fp_recipe_substitute')])]"/>
+    </record>
+
+    <menuitem id="menu_fp_shelf_life_studies" name="Shelf-Life Studies" parent="menu_fp_recipes_top" sequence="45"
+              action="fp_shelf_life_study_action"/>
+    <record id="menu_fp_shelf_life_studies" model="ir.ui.menu">
+        <field name="group_ids" eval="[(6, 0, [ref('fp_recipe.group_fp_recipe_shelf_life')])]"/>
+    </record>
+
+    <!-- Quality Control shows these two screens only, unless the full Quality control feature is on -->
+    <record id="fp_base.menu_fp_quality_spec" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('fp_recipe.group_fp_recipe_quality'))]"/>
+    </record>
+    <record id="fp_base.menu_fp_quality_template" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('fp_recipe.group_fp_recipe_quality'))]"/>
+    </record>
+
+    <menuitem id="menu_fp_mrp_bom" name="Bills of Materials" parent="menu_fp_recipes_top" sequence="50"
+              action="fp_recipe_bom_action"
+              groups="mrp.group_mrp_manager,fp_base.group_fp_qa_manager,fp_recipe.group_fp_rnd_user,mrp.group_mrp_user"/>
+</odoo>

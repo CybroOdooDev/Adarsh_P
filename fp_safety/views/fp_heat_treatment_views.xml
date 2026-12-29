@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Heat-Treatment Process Configuration -->
+    <record id="fp_heat_treatment_process_view_list" model="ir.ui.view">
+        <field name="name">fp.heat.treatment.process.list</field>
+        <field name="model">fp.heat.treatment.process</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="treatment_type"/>
+                <field name="plant_id" optional="show"/>
+                <field name="line_id"/>
+                <field name="min_temp_display"/>
+                <field name="max_temp_display" optional="show"/>
+                <field name="temp_unit_label"/>
+                <field name="min_holding_minutes"/>
+                <field name="min_readings_required" optional="show"/>
+                <field name="supervisor_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_heat_treatment_process_view_form" model="ir.ui.view">
+        <field name="name">fp.heat.treatment.process.form</field>
+        <field name="model">fp.heat.treatment.process</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_records" type="object" class="oe_stat_button" icon="fa-list-alt">
+                            <field name="record_count" widget="statinfo" string="Records"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="e.g. HTST Milk Pasteurization"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="treatment_type"/>
+                            <field name="plant_id" required="1"/>
+                            <field name="line_id" required="1"/>
+                            <field name="product_tmpl_ids" widget="many2many_tags" required="1"/>
+                        </group>
+                        <group>
+                            <field name="equipment_id"/>
+                            <field name="measurement_device_id"
+                                   domain="[('fp_calibration_required', '=', True)]"/>
+                            <field name="haccp_plan_id"/>
+                            <field name="plan_ccp_id" invisible="not haccp_plan_id"/>
+                            <field name="supervisor_id" required="1"/>
+                            <field name="operator_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <group string="Acceptance Criteria">
+                        <group>
+                            <label for="min_temp_display"/>
+                            <div class="o_row">
+                                <field name="min_temp_display" required="1"/>
+                                <field name="temp_unit_label" nolabel="1" class="oe_inline"/>
+                            </div>
+                            <field name="has_max_temp"/>
+                            <label for="max_temp_display" invisible="not has_max_temp"/>
+                            <div class="o_row" invisible="not has_max_temp">
+                                <field name="max_temp_display" required="has_max_temp"/>
+                                <field name="temp_unit_label" nolabel="1" class="oe_inline"/>
+                            </div>
+                        </group>
+                        <group>
+                            <field name="min_holding_minutes"/>
+                            <field name="has_max_holding"/>
+                            <field name="max_holding_minutes" invisible="not has_max_holding" required="has_max_holding"/>
+                            <field name="monitoring_frequency_minutes"/>
+                            <field name="min_readings_required"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_heat_treatment_process_action" model="ir.actions.act_window">
+        <field name="name">Heat-Treatment Processes</field>
+        <field name="res_model">fp.heat.treatment.process</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Heat-Treatment Records -->
+    <record id="fp_heat_treatment_record_view_list" model="ir.ui.view">
+        <field name="name">fp.heat.treatment.record.list</field>
+        <field name="model">fp.heat.treatment.record</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'failed'" decoration-success="state == 'approved'"
+                  decoration-info="state in ('completed', 'under_review')">
+                <field name="name"/>
+                <field name="process_id"/>
+                <field name="treatment_type" optional="show"/>
+                <field name="product_tmpl_id"/>
+                <field name="lot_id"/>
+                <field name="production_ref" optional="show"/>
+                <field name="equipment_id" optional="show"/>
+                <field name="start_time"/>
+                <field name="end_time" optional="show"/>
+                <field name="cycle_minutes" optional="hide"/>
+                <field name="holding_minutes"/>
+                <field name="min_recorded_temp_display" optional="show"/>
+                <field name="max_recorded_temp_display" optional="show"/>
+                <field name="validation_result" widget="badge"
+                       decoration-success="validation_result == 'pass'"
+                       decoration-danger="validation_result == 'fail'"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-info="state in ('completed', 'under_review')"
+                       decoration-danger="state == 'failed'"/>
+                <field name="ncr_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_heat_treatment_record_view_form" model="ir.ui.view">
+        <field name="name">fp.heat.treatment.record.form</field>
+        <field name="model">fp.heat.treatment.record</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start Process"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_complete" type="object" string="Complete &amp; Validate"
+                            class="btn-primary" invisible="state != 'in_progress'"/>
+                    <button name="action_submit_review" type="object" string="Supervisor Verify"
+                            class="btn-primary" invisible="state != 'completed'"/>
+                    <button name="action_approve" type="object" string="QA Approve"
+                            class="btn-primary" invisible="state != 'under_review'"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            class="btn-danger" invisible="state not in ('completed', 'under_review')"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <field name="has_reprocess" invisible="1"/>
+                    <button name="action_create_reprocess" type="object" string="Retest / Reprocess"
+                            class="btn-secondary" invisible="state != 'failed' or has_reprocess"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,in_progress,completed,under_review,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_hold" type="object" class="oe_stat_button"
+                                icon="fa-ban" invisible="not hold_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Batch Hold</span>
+                            </div>
+                        </button>
+                        <button name="action_view_ncr" type="object" class="oe_stat_button"
+                                icon="fa-exclamation-triangle" invisible="not ncr_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">NCR</span>
+                            </div>
+                        </button>
+                        <button name="action_view_capa" type="object" class="oe_stat_button"
+                                icon="fa-wrench" invisible="not capa_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">CAPA</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'failed' or not validation_summary">
+                        <strong>Validation Failed:</strong>
+                        <field name="validation_summary" readonly="1" nolabel="1" class="d-block mt-1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="state != 'in_progress' or live_validation_ready or not live_validation_message">
+                        <strong>Not Ready to Complete:</strong>
+                        <field name="live_validation_message" readonly="1" nolabel="1" class="d-block mt-1"/>
+                    </div>
+                    <div class="alert alert-success" role="alert"
+                         invisible="state != 'in_progress' or not live_validation_ready">
+                        <field name="live_validation_message" readonly="1" nolabel="1"/>
+                    </div>
+                    <widget name="web_ribbon" title="Pass" bg_color="text-bg-success"
+                            invisible="validation_result != 'pass'"/>
+                    <widget name="web_ribbon" title="Fail" bg_color="text-bg-danger"
+                            invisible="validation_result != 'fail'"/>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="process_id" readonly="state != 'draft'"/>
+                            <field name="treatment_type"/>
+                            <field name="plant_id" readonly="state != 'draft'" required="1"/>
+                            <field name="line_id" readonly="state != 'draft'" required="1"/>
+                            <field name="product_tmpl_id" readonly="state != 'draft'"/>
+                            <field name="lot_id" readonly="state != 'draft'" required="1"/>
+                            <field name="reprocess_of_id" readonly="state != 'draft'"
+                                   invisible="not reprocess_of_id and state != 'draft'"
+                                   options="{'no_create': True}"
+                                   domain="[('state', '=', 'failed'), ('has_reprocess', '=', False), ('product_tmpl_id', '=', product_tmpl_id)]"/>
+                        </group>
+                        <group>
+                            <field name="equipment_id" readonly="state != 'draft'" required="1"/>
+                            <field name="measurement_device_id" readonly="state != 'draft'" required="1"
+                                   domain="[('fp_calibration_required', '=', True)]"/>
+                            <field name="haccp_plan_id" invisible="not haccp_plan_id"/>
+                            <field name="plan_ccp_id" invisible="not plan_ccp_id"/>
+                            <field name="start_time" readonly="state not in ('draft', 'in_progress')" required="1"/>
+                            <field name="end_time" readonly="state not in ('draft', 'in_progress')"
+                                   required="state in ('completed', 'under_review', 'approved')"/>
+                            <field name="holding_minutes"/>
+                            <field name="validation_result" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Process Criteria &amp; Summary" name="criteria"
+                              invisible="not reading_count and (not process_id or state not in ('draft', 'in_progress'))">
+                            <group>
+                                <group string="Recorded Summary" invisible="not reading_count">
+                                    <label for="min_recorded_temp_display"/>
+                                    <div class="o_row">
+                                        <field name="min_recorded_temp_display"/>
+                                        <field name="temp_unit_label" nolabel="1" class="oe_inline"/>
+                                    </div>
+                                    <label for="max_recorded_temp_display"/>
+                                    <div class="o_row">
+                                        <field name="max_recorded_temp_display"/>
+                                        <field name="temp_unit_label" nolabel="1" class="oe_inline"/>
+                                    </div>
+                                    <field name="reading_count" invisible="1"/>
+                                </group>
+                                <group string="Process Acceptance Criteria"
+                                       invisible="not process_id or state not in ('draft', 'in_progress')">
+                                    <field name="process_min_temp_display"/>
+                                    <field name="process_has_max_temp" invisible="1"/>
+                                    <field name="process_max_temp_display" invisible="not process_has_max_temp"/>
+                                    <field name="process_min_holding_minutes"/>
+                                    <field name="process_has_max_holding" invisible="1"/>
+                                    <field name="process_max_holding_minutes" invisible="not process_has_max_holding"/>
+                                    <field name="process_monitoring_frequency_minutes"/>
+                                    <field name="process_min_readings_required"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Temperature Readings" name="readings" invisible="state == 'draft'">
+                            <field name="reading_ids" readonly="state != 'in_progress'">
+                                <list editable="bottom"
+                                      decoration-danger="not within_limit"
+                                      decoration-warning="reading_time &lt; parent.start_time or (parent.end_time and reading_time &gt; parent.end_time)">
+                                    <field name="reading_time"/>
+                                    <field name="stage_phase"/>
+                                    <field name="temperature_display" required="1"/>
+                                    <field name="unit_label" optional="hide"/>
+                                    <field name="within_limit"/>
+                                    <field name="operator_id" required="1"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Validation &amp; Approvals" name="approvals">
+                            <group>
+                                <group>
+                                    <field name="operator_id" readonly="state not in ('draft', 'in_progress')"/>
+                                    <field name="operator_confirmed_by"/>
+                                    <field name="operator_confirmed_date"/>
+                                    <field name="supervisor_id"/>
+                                    <field name="supervisor_verified_date"/>
+                                </group>
+                                <group>
+                                    <field name="qa_approved_by"/>
+                                    <field name="qa_approved_date"/>
+                                    <field name="validation_summary"/>
+                                    <field name="rejection_reason" readonly="state in ('approved', 'failed')"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Deviation &amp; CAPA" name="deviation"
+                              invisible="state != 'failed' and not hold_id and not ncr_id">
+                            <group>
+                                <group>
+                                    <field name="hold_id"/>
+                                    <field name="ncr_id"/>
+                                </group>
+                                <group>
+                                    <field name="capa_id"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Remarks &amp; Evidence" name="evidence">
+                            <group>
+                                <field name="remarks"/>
+                                <field name="evidence_attachment_ids" widget="many2many_binary"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_heat_treatment_record_view_search" model="ir.ui.view">
+        <field name="name">fp.heat.treatment.record.search</field>
+        <field name="model">fp.heat.treatment.record</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="process_id"/>
+                <field name="product_tmpl_id"/>
+                <field name="lot_id"/>
+                <field name="production_ref"/>
+                <field name="equipment_id"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'failed')]"/>
+                <filter name="pending_review" string="Pending Review" domain="[('state', 'in', ('completed', 'under_review'))]"/>
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_tmpl_id'}"/>
+                    <filter name="group_lot" string="Batch / Lot" context="{'group_by': 'lot_id'}"/>
+                    <filter name="group_equipment" string="Equipment" context="{'group_by': 'equipment_id'}"/>
+                    <filter name="group_process" string="Process" context="{'group_by': 'process_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_heat_treatment_record_action" model="ir.actions.act_window">
+        <field name="name">Heat-Treatment Records</field>
+        <field name="res_model">fp.heat.treatment.record</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="fp_heat_treatment_record_view_search"/>
+    </record>
+
+    <!-- Temperature Reading History (Audit / Reporting) -->
+    <record id="fp_heat_treatment_reading_view_list" model="ir.ui.view">
+        <field name="name">fp.heat.treatment.reading.list</field>
+        <field name="model">fp.heat.treatment.reading</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="not within_limit">
+                <field name="record_id"/>
+                <field name="reading_time"/>
+                <field name="stage_phase"/>
+                <field name="temperature_display"/>
+                <field name="unit_label"/>
+                <field name="within_limit"/>
+                <field name="operator_id"/>
+                <field name="note"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_heat_treatment_reading_action" model="ir.actions.act_window">
+        <field name="name">Heat-Treatment Readings</field>
+        <field name="res_model">fp.heat.treatment.reading</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>
+

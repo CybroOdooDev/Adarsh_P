@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_ncr_view_form_safety" model="ir.ui.view">
+        <field name="name">fp.ncr.form.safety</field>
+        <field name="model">fp.ncr</field>
+        <field name="inherit_id" ref="fp_base.fp_ncr_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='description']" position="after">
+                <group string="Corrective actions" name="fp_corrective_actions">
+                    <field name="corrective_action_ids" nolabel="1" readonly="state == 'closed'"
+                           context="{'default_ncr_id': id}">
+                        <list>
+                            <field name="name"/>
+                            <field name="description"/>
+                            <field name="responsible_id" widget="many2one_avatar_user"/>
+                            <field name="due_date"/>
+                            <field name="state" widget="badge"
+                                   decoration-info="state == 'done'" decoration-success="state == 'verified'"/>
+                        </list>
+                    </field>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

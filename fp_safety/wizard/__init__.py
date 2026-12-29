@@ -1,0 +1,3 @@
+# Part of Food Processing ERP Suite. See LICENSE file for full copyright and licensing details.
+from . import fp_claim_reason_wizard
+from . import fp_closure_wizard

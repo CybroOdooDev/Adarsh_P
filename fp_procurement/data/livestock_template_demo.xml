@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- QC templates of the demo animals and carcasses (a real company makes its own from its specifications) -->
+<odoo noupdate="1">
+    <record id="demo_qc_template_livestock_health" model="fp.quality.test.template">
+        <field name="name">Live Animal Health Check</field>
+        <field name="check_type">livestock</field>
+        <field name="blocking" eval="False"/>
+    </record>
+    <record id="demo_qc_line_livestock_certificate" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_livestock_health"/>
+        <field name="sequence">10</field>
+        <field name="parameter_id" ref="qc_param_livestock_certificate"/>
+        <field name="name">Health / movement certificate present and valid</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">major</field>
+    </record>
+    <record id="demo_qc_line_livestock_alert" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_livestock_health"/>
+        <field name="sequence">20</field>
+        <field name="parameter_id" ref="qc_param_livestock_alert"/>
+        <field name="name">Animals alert and standing</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">minor</field>
+    </record>
+    <record id="demo_qc_line_livestock_disease" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_livestock_health"/>
+        <field name="sequence">30</field>
+        <field name="parameter_id" ref="qc_param_livestock_disease"/>
+        <field name="name">No visible signs of disease or injury</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">critical</field>
+    </record>
+    <record id="demo_qc_line_livestock_transport" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_livestock_health"/>
+        <field name="sequence">40</field>
+        <field name="parameter_id" ref="qc_param_livestock_transport"/>
+        <field name="name">Space, ventilation and water during transport</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">minor</field>
+    </record>
+    <record id="demo_qc_line_livestock_temperature" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_livestock_health"/>
+        <field name="sequence">50</field>
+        <field name="parameter_id" ref="qc_param_livestock_temperature"/>
+        <field name="name">Body temperature normal (no fever)</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">major</field>
+    </record>
+    <record id="demo_qc_line_livestock_respiration" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_livestock_health"/>
+        <field name="sequence">60</field>
+        <field name="parameter_id" ref="qc_param_livestock_respiration"/>
+        <field name="name">Breathing normal (no laboured breathing or cough)</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">major</field>
+    </record>
+    <record id="demo_qc_line_livestock_gait" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_livestock_health"/>
+        <field name="sequence">70</field>
+        <field name="parameter_id" ref="qc_param_livestock_gait"/>
+        <field name="name">Walks without lameness</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">minor</field>
+    </record>
+    <record id="demo_qc_line_livestock_eyes_nose" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_livestock_health"/>
+        <field name="sequence">80</field>
+        <field name="parameter_id" ref="qc_param_livestock_eyes_nose"/>
+        <field name="name">Eyes and nose clear (no discharge)</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">major</field>
+    </record>
+    <record id="demo_qc_line_livestock_skin" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_livestock_health"/>
+        <field name="sequence">90</field>
+        <field name="parameter_id" ref="qc_param_livestock_skin"/>
+        <field name="name">Skin and coat free of lesions, parasites and wounds</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">major</field>
+    </record>
+    <record id="demo_qc_line_livestock_condition" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_livestock_health"/>
+        <field name="sequence">100</field>
+        <field name="parameter_id" ref="qc_param_livestock_condition"/>
+        <field name="name">Body condition acceptable</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">minor</field>
+    </record>
+    <record id="demo_qc_line_livestock_vaccination" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_livestock_health"/>
+        <field name="sequence">110</field>
+        <field name="parameter_id" ref="qc_param_livestock_vaccination"/>
+        <field name="name">Vaccination record and withdrawal period respected</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">major</field>
+    </record>
+    <record id="demo_qc_template_carcass" model="fp.quality.test.template">
+        <field name="name">Carcass Inspection</field>
+        <field name="check_type">carcass</field>
+        <field name="blocking" eval="False"/>
+    </record>
+    <record id="demo_qc_line_carcass_contamination" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_carcass"/>
+        <field name="sequence">10</field>
+        <field name="parameter_id" ref="qc_param_carcass_contamination"/>
+        <field name="name">Free of faecal or visible contamination</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">critical</field>
+    </record>
+    <record id="demo_qc_line_carcass_colour_odour" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_carcass"/>
+        <field name="sequence">20</field>
+        <field name="parameter_id" ref="qc_param_carcass_colour_odour"/>
+        <field name="name">Normal colour, texture and odour</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">critical</field>
+    </record>
+    <record id="demo_qc_line_carcass_lesions" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_carcass"/>
+        <field name="sequence">30</field>
+        <field name="parameter_id" ref="qc_param_carcass_lesions"/>
+        <field name="name">No lesions, abscesses or parasites in organs and lymph nodes</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">critical</field>
+    </record>
+    <record id="demo_qc_line_carcass_bruising" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_carcass"/>
+        <field name="sequence">40</field>
+        <field name="parameter_id" ref="qc_param_carcass_bruising"/>
+        <field name="name">Bruising and trimming within limits</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">minor</field>
+    </record>
+    <record id="demo_qc_line_carcass_chill" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_carcass"/>
+        <field name="sequence">50</field>
+        <field name="parameter_id" ref="qc_param_carcass_chill"/>
+        <field name="name">Chilled to 7 °C or below (4 °C for poultry)</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">major</field>
+    </record>
+    <record id="demo_qc_line_carcass_identification" model="fp.quality.test.line">
+        <field name="template_id" ref="demo_qc_template_carcass"/>
+        <field name="sequence">60</field>
+        <field name="parameter_id" ref="qc_param_carcass_identification"/>
+        <field name="name">Carcass tag and inspection stamp present</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">minor</field>
+    </record>
+</odoo>

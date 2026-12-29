@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_fp_quality" model="ir.ui.view">
+        <field name="name">stock.picking.form.fp.quality</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_fp_checks" type="object" class="oe_stat_button"
+                        icon="fa-flask" invisible="fp_check_count == 0"
+                        groups="fp_base.group_fp_quality_control">
+                    <field name="fp_check_count" widget="statinfo" string="QC Checks"/>
+                </button>
+                <button name="action_view_fp_pending_lots" type="object" class="oe_stat_button"
+                        icon="fa-barcode" invisible="fp_pending_lot_count == 0">
+                    <field name="fp_pending_lot_count" widget="statinfo" string="Lots"/>
+                </button>
+            </xpath>
+            <!-- show the receipt lots in the operations list, also after the QC check is done -->
+            <xpath expr="//field[@name='move_ids']/list/field[@name='lot_ids']" position="attributes">
+                <attribute name="optional">show</attribute>
+                <attribute name="string">Lot/Serial Number</attribute>
+                <attribute name="invisible">has_tracking not in ['serial', 'lot']</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

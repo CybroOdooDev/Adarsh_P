@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="fp_base.DashboardIcon">
+        <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <t t-foreach="this.paths" t-as="path" t-key="path">
+                <path t-att-d="path"/>
+            </t>
+        </svg>
+    </t>
+
+    <t t-name="fp_base.DashboardDonut">
+        <div class="o_fpp_donut_row" t-on-mouseleave="() => this.setHover(false)">
+            <div class="o_fpp_donut">
+                <svg viewBox="0 0 120 120" role="img" t-att-aria-label="this.ariaLabel">
+                    <circle t-if="!this.total" class="o_fpp_track" cx="60" cy="60" r="50"/>
+                    <t t-foreach="this.arcs" t-as="arc" t-key="arc.part.key">
+                        <circle t-attf-class="o_fpp_arc o_fpp_tone_{{arc.part.tone}} {{this.state.hover and this.state.hover !== arc.part.key ? 'o_fpp_dim' : ''}}"
+                                t-att-data-key="arc.part.key" cx="60" cy="60" r="50" pathLength="100"
+                                t-att-stroke-dasharray="arc.dash" t-att-stroke-dashoffset="arc.offset"
+                                t-on-mouseenter="() => this.setHover(arc.part.key)"
+                                t-on-click="() => this.props.open(arc.part.action)"/>
+                    </t>
+                </svg>
+                <div class="o_fpp_center">
+                    <b t-out="this.center.value"/>
+                    <span t-out="this.center.label"/>
+                </div>
+            </div>
+            <div class="o_fpp_legend">
+                <t t-foreach="this.props.parts" t-as="part" t-key="part.key">
+                    <button type="button" class="o_fpp_legend_row" t-att-data-key="part.key"
+                            t-on-mouseenter="() => this.setHover(part.key)"
+                            t-on-focus="() => this.setHover(part.key)"
+                            t-on-blur="() => this.setHover(false)"
+                            t-on-click="() => this.props.open(part.action)">
+                        <i t-attf-class="o_fpp_dot o_fpp_tone_{{part.tone}}"/>
+                        <span t-out="part.label"/>
+                        <b t-out="part.value"/>
+                    </button>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="fp_base.DashboardGauges">
+        <div class="o_fpp_gauges">
+            <t t-foreach="this.props.gauges" t-as="gauge" t-key="gauge.key">
+                <button type="button" class="o_fpp_gauge" t-att-data-key="gauge.key"
+                        t-on-click="() => this.props.open(gauge.action)">
+                    <span class="o_fpp_ring">
+                        <svg viewBox="0 0 120 120" aria-hidden="true">
+                            <circle class="o_fpp_track" cx="60" cy="60" r="52"/>
+                            <circle t-if="gauge.pct" class="o_fpp_ring_fill" cx="60" cy="60" r="52"
+                                    pathLength="100" t-att-stroke-dasharray="gauge.pct + ' 100'"/>
+                        </svg>
+                        <b t-out="this.pct(gauge.pct)"/>
+                    </span>
+                    <span class="o_fpp_gauge_label" t-out="gauge.label"/>
+                    <small t-out="gauge.text"/>
+                </button>
+            </t>
+        </div>
+    </t>
+
+    <t t-name="fp_base.DashboardRings">
+        <div class="o_fpp_rings">
+            <svg viewBox="0 0 200 200" role="img" t-att-aria-label="this.ariaLabel">
+                <t t-foreach="this.circles" t-as="ring" t-key="ring.key">
+                    <circle class="o_fpp_track" cx="100" cy="100" t-att-r="ring.r"/>
+                    <circle t-if="ring.pct" t-attf-class="o_fpp_rings_fill o_fpp_ring_{{ring.tone}}" cx="100" cy="100" t-att-r="ring.r"
+                            pathLength="100" t-att-stroke-dasharray="ring.pct + ' 100'"/>
+                </t>
+            </svg>
+            <div class="o_fpp_center">
+                <b t-out="this.props.value"/>
+                <span t-out="this.props.label"/>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="fp_base.DashboardSpark">
+        <span class="o_fpp_spark" aria-hidden="true">
+            <i t-foreach="this.bars" t-as="bar" t-key="bar.index" t-att-style="bar.style"/>
+        </span>
+    </t>
+
+    <t t-name="fp_base.DashboardColumns">
+        <div class="o_fpp_columns">
+            <div class="o_fpp_axis" aria-hidden="true">
+                <span t-foreach="this.ticks" t-as="tick" t-key="tick" t-out="tick"/>
+            </div>
+            <div class="o_fpp_plot">
+                <t t-foreach="this.props.bars" t-as="bar" t-key="bar.start">
+                    <button type="button" class="o_fpp_column" t-att-class="bar.today ? 'o_fpp_today' : ''"
+                            t-att-aria-label="this.ariaLabel(bar)" t-on-click="() => this.props.open(bar.action)">
+                        <span class="o_fpp_pair">
+                            <i class="o_fpp_col_compare" t-att-style="this.height(bar.compare)"/>
+                            <i class="o_fpp_col_value" t-att-style="this.height(bar.value)"><em t-if="bar.value" t-out="bar.value"/></i>
+                        </span>
+                        <span class="o_fpp_column_label" t-out="this.label(bar)"/>
+                        <span class="o_fpp_tip" aria-hidden="true">
+                            <b t-out="this.range(bar)"/>
+                            <span><i class="o_fpp_key_value"/><t t-out="this.props.valueLabel"/><strong t-out="bar.value"/></span>
+                            <span><i class="o_fpp_key_compare"/><t t-out="this.props.compareLabel"/><strong t-out="bar.compare"/></span>
+                        </span>
+                    </button>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="fp_base.DashboardFaces">
+        <span class="o_fpp_faces" t-att-title="this.names">
+            <img t-foreach="this.props.faces" t-as="face" t-key="face.id" t-att-alt="face.name" loading="lazy"
+                 t-attf-src="/web/image/hr.employee.public/{{face.id}}/avatar_128"/>
+            <span t-if="this.props.total > this.props.faces.length" class="o_fpp_more">+<t t-out="this.props.total - this.props.faces.length"/></span>
+        </span>
+    </t>
+
+    <!-- The templates below are called by the dashboards (FpAreaDashboard) -->
+    <t t-name="fp_base.DashboardHero">
+        <section class="o_fpp_hero">
+            <div>
+                <div class="o_fpp_date" t-out="this.todayLabel"/>
+                <h1>
+                    <t t-out="this.greeting"/> <span class="o_fpp_name" t-out="this.userName"/>
+                </h1>
+                <p class="o_fpp_subtitle" t-out="this.subtitle"/>
+            </div>
+            <div class="o_fpp_quick">
+                <t t-foreach="this.state.data.quick" t-as="q" t-key="q.key">
+                    <button type="button" t-att-data-key="q.key" t-att-class="q.key === 'new' ? 'o_fpp_quick_main' : ''"
+                            t-on-click="() => this.open(q.action)">
+                        <FpIcon name="q.key === 'new' ? 'plus' : q.key"/>
+                        <t t-out="q.label"/>
+                    </button>
+                </t>
+            </div>
+        </section>
+    </t>
+
+    <t t-name="fp_base.DashboardAttention">
+        <t t-foreach="this.todo" t-as="item" t-key="item.key">
+            <button type="button" class="o_fpp_check" t-att-data-key="item.key" t-att-title="item.hint"
+                    t-on-click="() => this.open(item.action)">
+                <span class="o_fpp_check_icon"><FpIcon name="item.key"/></span>
+                <span class="o_fpp_check_main" t-out="item.label"/>
+                <b t-out="item.value"/>
+            </button>
+        </t>
+        <div t-if="!this.todo.length" class="o_fpp_empty o_fpp_clear">
+            <FpIcon name="'ok'"/>All clear, nothing is waiting.
+        </div>
+    </t>
+</templates>

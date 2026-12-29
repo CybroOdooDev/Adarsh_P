@@ -1,0 +1,567 @@
+// Full-screen home menu: search and pages of apps in the centre, over the plant
+// line art running faintly in the background. "Cocoa and tangerine" palette of
+// module_icons_final/html/4_cocoa_tangerine.html.
+
+$fp-cocoa: #64352A;
+$fp-cocoa-dark: #3F1D15;
+$fp-cocoa-deep: #2A120C;
+$fp-tangerine: #FF9440;
+$fp-tangerine-deep: #EB7420;
+$fp-tangerine-light: #FFCDA3;
+$fp-bg: #F8F3EF;
+$fp-card-2: #FCF9F7;
+$fp-line: #E3D5CB;
+$fp-soft: #EDDFD6;
+$fp-ink: #2F1710;
+$fp-muted: #705B55;
+$fp-cream-text: #FFF3E8;
+
+.o_fp_home_menu {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    padding-top: $fp-home-navbar-height;
+    overflow: hidden;
+    color: #fff;
+    background: #4E2919;
+    animation: fp-home-in .3s cubic-bezier(.2, .8, .2, 1);
+}
+
+@keyframes fp-home-in {
+    from { opacity: 0; transform: scale(1.01); }
+    to { opacity: 1; transform: none; }
+}
+
+// ---------------------------------------------------------------- swooshes
+.o_fp_swoosh {
+    position: absolute;
+    right: 0;
+    bottom: -10vh;               // its foot is below the screen, clear of the line
+    width: 62vw;
+    max-width: 1100px;
+    height: 40vh;
+    pointer-events: none;
+}
+
+.o_fp_swoosh_back { fill: rgba(#A35B44, .45); }
+.o_fp_swoosh_mid { fill: $fp-tangerine; }
+.o_fp_swoosh_front { fill: $fp-bg; }
+
+.o_fp_swoosh path {
+    transform-origin: 100% 100%;
+    animation: fp-swoosh-in .9s cubic-bezier(.2, .8, .2, 1) both;
+}
+.o_fp_swoosh_mid { animation-delay: .08s !important; }
+.o_fp_swoosh_front { animation-delay: .16s !important; }
+
+@keyframes fp-swoosh-in {
+    from { transform: translateX(12%) scaleY(.6); opacity: 0; }
+    to { transform: none; opacity: 1; }
+}
+
+// ---------------------------------------------------------------- layout
+.o_fp_home_layout {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    justify-content: center;
+    padding: 0 4vw;
+    // clicks beside the search and the apps reach the stations behind
+    pointer-events: none;
+}
+
+// background layer: the whole plant, across the screen and faded
+.o_fp_home_art {
+    position: absolute;
+    inset: $fp-home-navbar-height 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    @media (max-width: 1099.98px) {
+        display: none;
+    }
+}
+
+// the stations on a winding line, light-brown line work; each station is
+// named just under the line, at the place given in home_menu.js
+.o_fp_plant {
+    position: relative;
+    flex: 0 1 auto;
+    width: 100%;
+    // the three rows of apps sit a little above the middle of the page
+    top: -12px;
+    // the drawing is 1900 x 956: keep all of it inside low windows
+    max-width: calc((100vh - #{$fp-home-navbar-height}) * 1.987);
+    animation: fp-plant-in .8s ease-out both;
+}
+
+@keyframes fp-plant-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+// Blueprint of the factory behind the line. Its sheet is larger than the drawing
+// (3800 x 1756 against 1900 x 956 units), so the grid runs to the screen edges.
+.o_fp_blueprint {
+    position: absolute;
+    top: -41.84%;
+    left: -50%;
+    width: 200%;
+    max-width: none;
+    height: auto;
+    pointer-events: none;
+    user-select: none;
+}
+
+.o_fp_plant_drawing {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    user-select: none;
+    opacity: .6;
+    // fainter still behind the apps, so their names stay easy to read
+    mask-image: radial-gradient(ellipse 30% 40% at 50% 50%, rgba(0, 0, 0, .4) 60%, #000 100%);
+}
+
+.o_fp_plant_zones {
+    position: absolute;
+    inset: 0;
+    opacity: .75;
+    pointer-events: none;
+}
+
+.o_fp_plant_zone {
+    position: absolute;
+    padding: 3px 9px;
+    border: 1px solid rgba(#DDA277, .35);
+    border-radius: 999px;
+    background: rgba(#2A120C, .55);
+    color: #E9B088;
+    font-size: .64rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+    transition: color .2s, border-color .2s, background-color .2s;
+
+    &:hover, &:focus-visible {
+        border-color: $fp-tangerine;
+        background: rgba($fp-tangerine, .18);
+        color: #FFF;
+        outline: none;
+    }
+}
+
+.o_fp_plant_zone_missing {
+    cursor: default;
+    opacity: .4;
+}
+
+.o_fp_home_main {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 920px;
+    min-height: 0;
+
+    // leave the sides free: the machines of the drawing stand there
+    @media (min-width: 1100px) and (max-width: 1839.98px) {
+        max-width: 50vw;
+    }
+
+    // keeps the grid above most of the swooshes
+    padding: 5vh 0 15vh;
+
+    > * {
+        pointer-events: auto;
+    }
+}
+
+// ---------------------------------------------------------------- search
+// A calm white field: a thin warm border, with a tangerine
+// ring while it has the focus. Nothing moves.
+$fp-gs-bg: #FFFFFF;
+$fp-gs-w: 340px;
+$fp-gs-h: 44px;
+
+.o_fp_home_search {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $fp-gs-w;
+    max-width: 100%;
+    height: $fp-gs-h;
+    // must not shrink when the results below are long
+    flex: 0 0 auto;
+    margin: 0 auto 26px;
+    animation: fp-rise .4s .05s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.o_fp_gs_main {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba($fp-tangerine-light, .55);
+    border-radius: 12px;
+    background: $fp-gs-bg;
+    box-shadow: none;
+    transition: border-color .15s, box-shadow .15s;
+
+    &:hover {
+        border-color: $fp-tangerine-light;
+    }
+    &:focus-within {
+        border-color: $fp-tangerine;
+        box-shadow: 0 0 0 3px rgba($fp-tangerine, .35);
+    }
+}
+
+.o_fp_gs_input {
+    width: 100%;
+    height: 100%;
+    padding: 0 18px 0 48px;
+    border: none;
+    border-radius: 11px;
+    font-size: 14px;
+    color: $fp-ink;
+    background-color: transparent;
+
+    &::placeholder {
+        color: $fp-muted;
+    }
+    &:focus {
+        outline: none;
+    }
+}
+
+.o_fp_gs_icon {
+    position: absolute;
+    top: 11px;
+    left: 15px;
+    pointer-events: none;
+
+    svg {
+        display: block;
+        width: 20px;
+        height: 20px;
+    }
+}
+
+
+@keyframes fp-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+// ---------------------------------------------------------------- pages
+// Pages of three rows side by side in a horizontal scroller that snaps to a
+// page. home_menu.js moves it with the mouse (swipe) and the wheel.
+$fp-cell: 112px;      // keep in step with CELL_WIDTH in home_menu.js
+$fp-tile: 64px;
+
+.o_fp_pages {
+    position: relative;
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    width: 100%;
+    max-width: 920px;
+    margin: auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    cursor: grab;
+    user-select: none;
+
+    &::-webkit-scrollbar {
+        display: none;
+    }
+    &.o_fp_pages_dragging {
+        scroll-snap-type: none;
+        cursor: grabbing;
+
+        .o_fp_app {
+            pointer-events: none;
+        }
+    }
+    &.o_fp_pages_single {
+        cursor: default;
+    }
+}
+
+.o_fp_page {
+    flex: 0 0 100%;
+    display: grid;
+    grid-template-columns: repeat(var(--fp-cols, 6), $fp-cell);
+    grid-auto-rows: auto;
+    justify-content: center;
+    align-content: start;
+    row-gap: 20px;
+    padding: 6px 0 10px;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+}
+
+.o_fp_page .o_fp_app {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 4px;
+    color: #fff;
+    text-decoration: none;
+    -webkit-user-drag: none;
+    animation: fp-app-in .45s cubic-bezier(.2, .8, .2, 1) both;
+
+    &:hover, &:focus-visible {
+        color: #fff;
+
+        .o_fp_app_tile {
+            transform: translateY(-5px);
+            box-shadow: 0 0 0 2px $fp-tangerine;
+        }
+        .o_fp_app_name {
+            color: $fp-tangerine-light;
+        }
+    }
+    &:active .o_fp_app_tile {
+        transform: translateY(-2px) scale(.96);
+    }
+    &:focus-visible {
+        outline: none;
+    }
+}
+
+// ---------------------------------------------------------------- moving apps
+// Six small dots beside the tile, faint until the app is hovered.
+.o_fp_app_grip {
+    position: absolute;
+    top: 4px;
+    right: 1px;
+    width: 20px;
+    height: 26px;
+    cursor: grab;
+    touch-action: none;
+    opacity: 0;
+    transition: opacity .2s;
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: 6px;
+        left: 6px;
+        width: 8px;
+        height: 14px;
+        background: radial-gradient(circle, $fp-cream-text 1.1px, transparent 1.5px) 0 0 / 4px 4.6px;
+    }
+    .o_fp_app:hover > & {
+        opacity: .45;
+    }
+    .o_fp_app:hover > &:hover {
+        opacity: .85;
+    }
+    // no hover on touch screens
+    @media (hover: none) {
+        opacity: .45;
+    }
+}
+
+.o_fp_pages_still .o_fp_app {
+    animation: none;
+}
+
+.o_fp_pages_arranging .o_fp_app {
+    .o_fp_app_grip {
+        opacity: 0;
+    }
+    // the apps passed over make room, they do not light up
+    &:not(.o_dragged) .o_fp_app_tile {
+        transform: none;
+        box-shadow: none;
+    }
+    &.o_dragged .o_fp_app_tile {
+        transform: scale(1.05);
+        box-shadow: 0 8px 20px rgba($fp-cocoa-deep, .35);
+    }
+}
+
+@keyframes fp-app-in {
+    from { opacity: 0; transform: translateY(12px) scale(.94); }
+    to { opacity: 1; transform: none; }
+}
+
+.o_fp_app_tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: $fp-tile;
+    height: $fp-tile;
+    border: 1px solid rgba(#fff, .7);
+    border-radius: 20px;
+    background: #FFF;
+    box-shadow: none;
+    transition: transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s;
+}
+
+.o_fp_app_icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    object-fit: contain;
+}
+
+.o_fp_app_icon_font {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+}
+
+.o_fp_app_name {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: .8rem;
+    font-weight: 600;
+    color: $fp-cream-text;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: color .2s;
+}
+
+// Low or narrower windows (laptops): tighter rows, so three of them still fit
+// between the two conveyors of the drawing, clear of the legs of the upper one.
+@media (min-width: 1100px) and (max-height: 800px), (min-width: 1100px) and (max-width: 1599.98px) {
+    .o_fp_page {
+        row-gap: 8px;
+    }
+    .o_fp_page .o_fp_app {
+        gap: 6px;
+    }
+    .o_fp_page .o_fp_app_tile {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+    }
+    .o_fp_page .o_fp_app_icon {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+// ---------------------------------------------------------------- results
+.o_fp_home_results {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 680px;
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: 0 auto;
+    overflow-y: auto;
+    border: 1px solid rgba(#fff, .6);
+    border-radius: 22px;
+    background: rgba(#fff, .96);
+    box-shadow: none;
+    animation: fp-rise .25s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.o_fp_home_result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 18px;
+    border-bottom: 1px solid $fp-line;
+    color: $fp-ink;
+    text-decoration: none;
+
+    &:last-child {
+        border-bottom: 0;
+    }
+    &:hover, &.o_focused {
+        color: $fp-ink;
+        background: $fp-card-2;
+        box-shadow: inset 4px 0 0 $fp-tangerine;
+    }
+}
+
+.o_fp_result_icon {
+    flex: 0 0 auto;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    object-fit: contain;
+}
+
+.o_fp_result_icon_font {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.o_fp_result_label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.o_fp_result_parents {
+    color: $fp-muted;
+}
+
+.o_fp_result_badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 700;
+    color: $fp-tangerine-deep;
+    background: rgba($fp-tangerine, .14);
+}
+
+.o_fp_home_noresult {
+    padding: 28px;
+    text-align: center;
+    color: $fp-muted;
+}
+
+// ---------------------------------------------------------------- navbar over the home menu
+body.o_fp_home_open {
+    .o_main_navbar {
+        position: relative;
+        z-index: 16;
+        background: transparent !important;
+        box-shadow: none;
+    }
+    .o_menu_brand,
+    .o_menu_sections,
+    .o_navbar_breadcrumbs,
+    .o_fp_nav_icon {
+        // hidden, not removed: the menus keep their width, so they do not
+        // have to be fitted again each time the home menu closes
+        visibility: hidden;
+    }
+    .o_fp_nav_start,
+    .o_menu_systray {
+        background: transparent !important;
+        box-shadow: none;
+    }
+}
+
+// sticky bars of the page underneath (chatter) would show above the home menu
+body.o_fp_home_open .o_action_manager {
+    visibility: hidden;
+}

@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="stock_lot_view_form_fp" model="ir.ui.view">
+        <field name="name">stock.lot.form.fp</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <header>
+                    <button name="%(fp_reason_wizard_action_lot_release)d" type="action" string="Release"
+                            class="btn-primary" groups="fp_base.group_fp_manager"
+                            invisible="fp_qa_state != 'quarantine'"/>
+                    <button name="action_fp_open_holds" type="object" string="Release Hold"
+                            class="btn-primary" groups="fp_base.group_fp_manager"
+                            invisible="fp_open_hold_count == 0"/>
+                    <button name="%(fp_hold_action_from_lot)d" type="action" string="Put on Hold"
+                            groups="fp_base.group_fp_manager"
+                            invisible="fp_qa_state in ('rejected', 'trial') or fp_open_hold_count &gt; 0"/>
+                    <button name="%(fp_reason_wizard_action_lot_reject)d" type="action" string="Reject"
+                            groups="fp_base.group_fp_manager"
+                            invisible="fp_qa_state == 'rejected'"/>
+                    <field name="fp_status" widget="statusbar" statusbar_visible="quarantine,released,trial"/>
+                </header>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="%(fp_hold_action)d" type="action" class="oe_stat_button" icon="fa-hand-paper-o"
+                        context="{'search_default_lot_id': id}" invisible="fp_open_hold_count == 0">
+                    <field name="fp_open_hold_count" widget="statinfo" string="Open holds"/>
+                </button>
+                <button name="action_view_fp_checks" type="object" class="oe_stat_button" icon="fa-flask"
+                        groups="fp_base.group_fp_quality_control">
+                    <field name="fp_check_count" widget="statinfo" string="QC Checks"/>
+                </button>
+                <button name="action_view_fp_coas" type="object" class="oe_stat_button" icon="fa-check-circle"
+                        groups="fp_base.group_fp_quality_control">
+                    <field name="fp_coa_count" widget="statinfo" string="CoA"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='ref']" position="after">
+                <field name="fp_qa_state" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_lot_view_list_fp" model="ir.ui.view">
+        <field name="name">stock.lot.list.fp</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='ref']" position="after">
+                <field name="fp_status" widget="badge" decoration-success="fp_status == 'released'"
+                       decoration-warning="fp_status in ('quarantine', 'on_hold')"
+                       decoration-danger="fp_status == 'rejected'" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_lot_view_search_fp" model="ir.ui.view">
+        <field name="name">stock.lot.search.fp</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.search_product_lot_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='on_hand']" position="after">
+                <separator/>
+                <filter name="fp_quarantine" string="Quarantine" domain="[('fp_status', '=', 'quarantine')]"/>
+                <filter name="fp_on_hold" string="On Hold" domain="[('fp_status', '=', 'on_hold')]"/>
+                <filter name="fp_released" string="Released" domain="[('fp_status', '=', 'released')]"/>
+                <filter name="fp_rejected" string="Rejected" domain="[('fp_status', '=', 'rejected')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_lot_expiry_action" model="ir.actions.act_window">
+        <field name="name">Expiry alerts</field>
+        <field name="res_model">stock.lot</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('use_expiration_date', '=', True), ('expiration_date', '!=', False), ('fp_status', '!=', 'rejected'), ('product_qty', '>', 0)]</field>
+        <field name="context">{'search_default_on_hand': 1}</field>
+    </record>
+
+    <record id="stock_location_view_form_fp" model="ir.ui.view">
+        <field name="name">stock.location.form.fp</field>
+        <field name="model">stock.location</field>
+        <field name="inherit_id" ref="stock.view_location_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='usage']" position="after">
+                <field name="fp_storage_class_ids" widget="many2many_tags" invisible="usage != 'internal'"/>
+                <field name="fp_is_blocked" invisible="usage != 'internal'"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="search_fp_quality_lot_filter" model="ir.ui.view">
+        <field name="name">stock.lot.search.fp.quality</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.search_product_lot_filter"/>
+        <field name="arch" type="xml">
+            <filter name="at_customer" position="before">
+                <filter string="Not Released" name="fp_not_released" domain="[('fp_status', '!=', 'released')]"/>
+                <separator/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_lot_pivot" model="ir.ui.view">
+        <field name="name">stock.lot.pivot.fp.quality</field>
+        <field name="model">stock.lot</field>
+        <field name="arch" type="xml">
+            <pivot string="Lot Quality Status">
+                <field name="product_id" type="row"/>
+                <field name="fp_status" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_fp_quality_lots" model="ir.actions.act_window">
+        <field name="name">Lot Release</field>
+        <field name="res_model">stock.lot</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[]</field>
+        <field name="context">{'search_default_fp_not_released': 1}</field>
+        <field name="search_view_id" ref="stock.search_product_lot_filter"/>
+    </record>
+    <record id="stock_quant_view_list_simple_fp" model="ir.ui.view">
+        <field name="name">stock.quant.list.simple.fp</field>
+        <field name="model">stock.quant</field>
+        <field name="inherit_id" ref="stock.view_stock_quant_tree_simple"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='lot_id']" position="after">
+                <field name="fp_status" widget="badge" readonly="1" optional="show" groups="stock.group_production_lot"
+                       column_invisible="context.get('hide_lot', False)"
+                       decoration-success="fp_status == 'released'" decoration-warning="fp_status in ('quarantine', 'on_hold')" decoration-danger="fp_status == 'rejected'"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="stock_quant_view_list_editable_fp" model="ir.ui.view">
+        <field name="name">stock.quant.list.editable.fp</field>
+        <field name="model">stock.quant</field>
+        <field name="inherit_id" ref="stock.view_stock_quant_tree_editable"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='lot_id']" position="after">
+                <field name="fp_status" widget="badge" readonly="1" optional="show" groups="stock.group_production_lot"
+                       column_invisible="context.get('hide_lot', False)"
+                       decoration-success="fp_status == 'released'" decoration-warning="fp_status in ('quarantine', 'on_hold')" decoration-danger="fp_status == 'rejected'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

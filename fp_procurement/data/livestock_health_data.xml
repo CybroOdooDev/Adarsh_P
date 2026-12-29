@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- A failed health check of live animals: the hold reason decides whether an NCR and a CAPA are raised -->
+    <record id="hold_reason_livestock_health_failed" model="fp.hold.reason">
+        <field name="name">Animal health check failed</field>
+        <field name="code">livestock_health_failed</field>
+        <field name="active" eval="False"/>  <!-- on while a company uses the feature -->
+        <field name="creates_ncr" eval="True"/>
+        <field name="creates_capa" eval="True"/>
+        <field name="release_rule">manual</field>
+    </record>
+
+    <!-- Conditions of the health check (offered on live animal specifications and templates only) -->
+    <record id="qc_param_livestock_certificate" model="fp.qc.parameter">
+        <field name="name">Health / movement certificate</field>
+        <field name="code">livestock_certificate</field>
+        <field name="is_livestock_check" eval="True"/>
+    </record>
+    <record id="qc_param_livestock_alert" model="fp.qc.parameter">
+        <field name="name">Alert and standing</field>
+        <field name="code">livestock_alert</field>
+        <field name="is_livestock_check" eval="True"/>
+    </record>
+    <record id="qc_param_livestock_disease" model="fp.qc.parameter">
+        <field name="name">No signs of disease</field>
+        <field name="code">livestock_disease</field>
+        <field name="is_livestock_check" eval="True"/>
+    </record>
+    <record id="qc_param_livestock_transport" model="fp.qc.parameter">
+        <field name="name">Transport conditions</field>
+        <field name="code">livestock_transport</field>
+        <field name="is_livestock_check" eval="True"/>
+    </record>
+
+    <record id="qc_param_livestock_temperature" model="fp.qc.parameter">
+        <field name="name">Body temperature normal (no fever)</field>
+        <field name="code">livestock_temperature</field>
+        <field name="is_livestock_check" eval="True"/>
+    </record>
+    <record id="qc_param_livestock_respiration" model="fp.qc.parameter">
+        <field name="name">Breathing normal (no laboured breathing or cough)</field>
+        <field name="code">livestock_respiration</field>
+        <field name="is_livestock_check" eval="True"/>
+    </record>
+    <record id="qc_param_livestock_gait" model="fp.qc.parameter">
+        <field name="name">Walks without lameness</field>
+        <field name="code">livestock_gait</field>
+        <field name="is_livestock_check" eval="True"/>
+    </record>
+    <record id="qc_param_livestock_eyes_nose" model="fp.qc.parameter">
+        <field name="name">Eyes and nose clear (no discharge)</field>
+        <field name="code">livestock_eyes_nose</field>
+        <field name="is_livestock_check" eval="True"/>
+    </record>
+    <record id="qc_param_livestock_skin" model="fp.qc.parameter">
+        <field name="name">Skin and coat free of lesions, parasites and wounds</field>
+        <field name="code">livestock_skin</field>
+        <field name="is_livestock_check" eval="True"/>
+    </record>
+    <record id="qc_param_livestock_condition" model="fp.qc.parameter">
+        <field name="name">Body condition acceptable</field>
+        <field name="code">livestock_condition</field>
+        <field name="is_livestock_check" eval="True"/>
+    </record>
+    <record id="qc_param_livestock_vaccination" model="fp.qc.parameter">
+        <field name="name">Vaccination record and withdrawal period respected</field>
+        <field name="code">livestock_vaccination</field>
+        <field name="is_livestock_check" eval="True"/>
+    </record>
+    <record id="qc_param_carcass_contamination" model="fp.qc.parameter">
+        <field name="name">Free of faecal or visible contamination</field>
+        <field name="code">carcass_contamination</field>
+        <field name="is_carcass_check" eval="True"/>
+    </record>
+    <record id="qc_param_carcass_colour_odour" model="fp.qc.parameter">
+        <field name="name">Normal colour, texture and odour</field>
+        <field name="code">carcass_colour_odour</field>
+        <field name="is_carcass_check" eval="True"/>
+    </record>
+    <record id="qc_param_carcass_lesions" model="fp.qc.parameter">
+        <field name="name">No lesions, abscesses or parasites in organs and lymph nodes</field>
+        <field name="code">carcass_lesions</field>
+        <field name="is_carcass_check" eval="True"/>
+    </record>
+    <record id="qc_param_carcass_bruising" model="fp.qc.parameter">
+        <field name="name">Bruising and trimming within limits</field>
+        <field name="code">carcass_bruising</field>
+        <field name="is_carcass_check" eval="True"/>
+    </record>
+    <record id="qc_param_carcass_chill" model="fp.qc.parameter">
+        <field name="name">Chilled to 7 °C or below (4 °C for poultry)</field>
+        <field name="code">carcass_chill</field>
+        <field name="is_carcass_check" eval="True"/>
+    </record>
+    <record id="qc_param_carcass_identification" model="fp.qc.parameter">
+        <field name="name">Carcass tag and inspection stamp present</field>
+        <field name="code">carcass_identification</field>
+        <field name="is_carcass_check" eval="True"/>
+    </record>
+
+    <!-- No QC template is delivered: the company approves its own specification and makes the template from it -->
+
+    <!-- Carcass inspection: failed checks go through this hold reason (NCR / CAPA by its settings) -->
+    <record id="hold_reason_carcass_inspection_failed" model="fp.hold.reason">
+        <field name="name">Carcass inspection failed</field>
+        <field name="code">carcass_inspection_failed</field>
+        <field name="active" eval="False"/>  <!-- on while a company uses the feature -->
+        <field name="creates_ncr" eval="True"/>
+        <field name="creates_capa" eval="True"/>
+        <field name="release_rule">manual</field>
+    </record>
+
+    <!-- On every update: a company may already use the feature when the hold reasons above are created -->
+    <data noupdate="0">
+        <function model="res.company" name="_fp_sync_feature_data"/>
+    </data>
+</odoo>

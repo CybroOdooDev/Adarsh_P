@@ -1,0 +1,356 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Checklists -->
+    <record id="fp_prework_checklist_view_list" model="ir.ui.view">
+        <field name="name">fp.prework.checklist.list</field>
+        <field name="model">fp.prework.checklist</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="department_ids" widget="many2many_tags"/>
+                <field name="plant_ids" widget="many2many_tags"/>
+                <field name="item_count" string="Items"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_prework_checklist_view_form" model="ir.ui.view">
+        <field name="name">fp.prework.checklist.form</field>
+        <field name="model">fp.prework.checklist</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Personal hygiene before work"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="department_ids" widget="many2many_tags" placeholder="Every department"/>
+                            <field name="plant_ids" widget="many2many_tags" placeholder="Every plant"/>
+                        </group>
+                        <group>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Items" name="items">
+                            <field name="item_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="description" optional="show"/>
+                                    <field name="critical" groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                                </list>
+                            </field>
+                            <div class="text-muted">A worker who cannot confirm a <b>critical</b> item is Not Cleared and their supervisor gets a to-do.</div>
+                        </page>
+                        <page string="Instructions" name="note">
+                            <field name="note" placeholder="Shown to the worker on the checklist"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="fp_prework_checklist_action" model="ir.actions.act_window">
+        <field name="name">Pre-work Checklists</field>
+        <field name="res_model">fp.prework.checklist</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Pre-work checks -->
+    <record id="fp_prework_check_view_list" model="ir.ui.view">
+        <field name="name">fp.prework.check.list</field>
+        <field name="model">fp.prework.check</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'not_cleared'" decoration-warning="state == 'missed'"
+                  decoration-muted="state == 'draft'">
+                <field name="name" optional="hide"/>
+                <field name="date"/>
+                <field name="shift_id"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="department_id" optional="show"/>
+                <field name="supervisor_id" optional="show"/>
+                <field name="plant_id" optional="hide"/>
+                <field name="submitted_on" optional="show"/>
+                <field name="late" optional="show"/>
+                <field name="failed_items" optional="show"/>
+                <field name="verification" widget="badge" optional="show"
+                       decoration-success="verification == 'confirmed'" decoration-danger="verification == 'false_declaration'"/>
+                <field name="state" widget="badge" decoration-success="state == 'cleared'"
+                       decoration-danger="state == 'not_cleared'" decoration-warning="state == 'missed'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_prework_check_view_form" model="ir.ui.view">
+        <field name="name">fp.prework.check.form</field>
+        <field name="model">fp.prework.check</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Submit" class="btn-primary"
+                            invisible="state not in ('draft', 'missed')"/>
+                    <button name="action_reset_draft" type="object" string="Reset to To Do"
+                            invisible="state not in ('cleared', 'not_cleared')"
+                            groups="fp_safety.group_fp_prework_inspector"
+                            confirm="Reopen this pre-work check so it can be changed?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,cleared"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Not Cleared" bg_color="text-bg-danger" invisible="state != 'not_cleared'"/>
+                    <widget name="web_ribbon" title="Cleared" bg_color="text-bg-success" invisible="state != 'cleared'"/>
+                    <widget name="web_ribbon" title="Missed" bg_color="text-bg-warning" invisible="state != 'missed'"/>
+                    <div class="oe_title">
+                        <h1><field name="employee_id" placeholder="Worker" readonly="state not in ('draft', 'missed')"/></h1>
+                        <field name="name" class="text-muted"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state not in ('draft', 'missed')"/>
+                            <field name="shift_id" readonly="state not in ('draft', 'missed')"/>
+                            <field name="plant_id" readonly="state not in ('draft', 'missed')"/>
+                            <field name="checklist_id" readonly="state not in ('draft', 'missed')"/>
+                        </group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="supervisor_id"/>
+                            <field name="submitted_on" invisible="not submitted_on"/>
+                            <field name="submitted_by" invisible="not submitted_by"/>
+                            <field name="late" invisible="not late"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <div class="alert alert-info" role="status" invisible="not checklist_id or state not in ('draft', 'missed')">
+                        <field name="checklist_id" invisible="1"/>
+                        Tick every item that is done or true, then click <b>Submit</b>. A critical item left unticked means you are
+                        <b>not cleared</b> for work and your supervisor is told.
+                    </div>
+                    <notebook>
+                        <page string="Checklist" name="items">
+                            <field name="line_ids" readonly="state not in ('draft', 'missed')">
+                                <list editable="bottom" create="0" delete="0"
+                                      decoration-danger="critical and not confirmed and parent.state == 'not_cleared'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="confirmed" widget="boolean_toggle"/>
+                                    <field name="name" readonly="1" force_save="1"/>
+                                    <field name="description" optional="show"/>
+                                    <field name="critical" column_invisible="1"/>
+                                    <field name="remark"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Verification" name="verification" invisible="not verification and not action_ids">
+                            <group>
+                                <field name="verification"/>
+                                <field name="verified_by"/>
+                                <field name="verified_on"/>
+                            </group>
+                            <field name="action_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="action_type"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fp_prework_check_view_search" model="ir.ui.view">
+        <field name="name">fp.prework.check.search</field>
+        <field name="model">fp.prework.check</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="supervisor_id"/>
+                <field name="shift_id"/>
+                <field name="plant_id"/>
+                <filter name="today" string="Today" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="this_week" string="Last 7 days"
+                        domain="[('date', '&gt;=', (context_today() - relativedelta(days=7)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <filter name="not_cleared" string="Not Cleared" domain="[('state', '=', 'not_cleared')]"/>
+                <filter name="missed" string="Missed" domain="[('state', '=', 'missed')]"/>
+                <filter name="cleared" string="Cleared" domain="[('state', '=', 'cleared')]"/>
+                <filter name="to_do" string="To Do" domain="[('state', '=', 'draft')]"/>
+                <separator/>
+                <filter name="late" string="Late" domain="[('late', '=', True)]"/>
+                <filter name="false_declaration" string="False declaration" domain="[('verification', '=', 'false_declaration')]"/>
+                <filter name="my_team" string="My team" domain="[('supervisor_id.user_id', '=', uid)]"/>
+                <filter name="mine" string="Mine" domain="[('employee_id.user_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_shift" string="Shift" context="{'group_by': 'shift_id'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_supervisor" string="Supervisor" context="{'group_by': 'supervisor_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_prework_check_view_pivot" model="ir.ui.view">
+        <field name="name">fp.prework.check.pivot</field>
+        <field name="model">fp.prework.check</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="department_id" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="fp_prework_check_view_graph" model="ir.ui.view">
+        <field name="name">fp.prework.check.graph</field>
+        <field name="model">fp.prework.check</field>
+        <field name="arch" type="xml">
+            <graph type="bar" stacked="1">
+                <field name="date" interval="day"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+    <record id="fp_prework_check_action" model="ir.actions.act_window">
+        <field name="name">Pre-work Checks</field>
+        <field name="res_model">fp.prework.check</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No pre-work checks yet</p>
+            <p>Workers complete the checklist before every shift. Mark the workers who must do it
+               on their employee form (Food Safety tab).</p>
+        </field>
+    </record>
+    <record id="fp_prework_check_action_today" model="ir.actions.act_window">
+        <field name="name">Today's Clearance</field>
+        <field name="res_model">fp.prework.check</field>
+        <field name="view_mode">list,form,pivot</field>
+        <field name="context">{'search_default_today': 1, 'search_default_group_shift': 1, 'search_default_group_state': 1}</field>
+    </record>
+    <record id="fp_prework_check_action_mine" model="ir.actions.server">
+        <field name="name">My Pre-work Check</field>
+        <field name="model_id" ref="model_fp_prework_check"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open_mine()</field>
+    </record>
+
+    <!-- Employee form: Food Safety tab and smart buttons -->
+    <record id="hr_employee_view_form_fp_prework" model="ir.ui.view">
+        <field name="name">hr.employee.form.fp.prework</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_fp_view_prework_checks" type="object" class="oe_stat_button" icon="fa-check-square-o"
+                        groups="fp_base.group_fp_user">
+                    <field name="fp_prework_check_count" widget="statinfo" string="Pre-work Checks"/>
+                </button>
+                <button name="action_fp_view_prework_actions" type="object" class="oe_stat_button" icon="fa-gavel"
+                        groups="fp_base.group_fp_user" invisible="not fp_prework_action_count">
+                    <field name="fp_prework_action_count" widget="statinfo" string="Actions"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Food Safety" name="fp_prework" groups="fp_safety.group_fp_safety_prework">
+                    <group>
+                        <group string="Pre-work check">
+                            <field name="fp_prework_required"/>
+                            <field name="fp_shift_id" required="fp_prework_required"/>
+                        </group>
+                        <group string="Workplace">
+                            <field name="fp_plant_id"/>
+                            <field name="fp_production_area_id" options="{'no_create': True}"/>
+                            <field name="fp_production_line_id" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Employees of a production area / line -->
+    <record id="hr_employee_view_list_fp_workplace" model="ir.ui.view">
+        <field name="name">hr.employee.list.fp.workplace</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="mode">primary</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_fp_add_existing_employees" type="object" string="Add Existing Employees"
+                        class="btn-secondary" display="always"/>
+                <button name="action_fp_remove_from_workplace" type="object" string="Remove from Workplace"
+                        confirm="Remove the selected employees from this area or line?"/>
+            </xpath>
+            <xpath expr="//field[@name='department_id']" position="before">
+                <field name="fp_production_area_id" optional="show"/>
+                <field name="fp_production_line_id" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="fp_workplace_assign_view_form" model="ir.ui.view">
+        <field name="name">fp.workplace.assign.form</field>
+        <field name="model">fp.workplace.assign</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="area_id" invisible="not area_id"/>
+                    <field name="line_id" invisible="not line_id"/>
+                </group>
+                <field name="employee_ids" options="{'no_create': True}">
+                    <list>
+                        <field name="name"/>
+                        <field name="department_id"/>
+                        <field name="fp_plant_id" string="Current Plant"/>
+                        <field name="fp_production_area_id" string="Current Area"/>
+                        <field name="fp_production_line_id" string="Current Production Line"/>
+                    </list>
+                </field>
+                <div class="text-muted">Employees already in another area or line are moved here.</div>
+                <footer>
+                    <button name="action_confirm" type="object" string="Add" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+
+    <record id="fp_production_area_view_form_employees" model="ir.ui.view">
+        <field name="name">fp.production.area.form.employees</field>
+        <field name="model">fp.production.area</field>
+        <field name="inherit_id" ref="fp_base.fp_production_area_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet/widget[@name='web_ribbon']" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_fp_view_employees" type="object" class="oe_stat_button" icon="fa-users">
+                        <field name="fp_employee_count" widget="statinfo" string="Employees"/>
+                    </button>
+                </div>
+            </xpath>
+            <xpath expr="//sheet/widget[@name='web_ribbon']" position="after">
+                <widget name="web_ribbon" title="On Hold" bg_color="text-bg-danger" invisible="not on_hold or not active"/>
+            </xpath>
+            <xpath expr="//field[@name='active']" position="after">
+                <field name="on_hold" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="mrp_workcenter_view_form_employees" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.employees</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <div name="button_box" position="inside">
+                <button name="action_fp_view_employees" type="object" class="oe_stat_button" icon="fa-users">
+                    <field name="fp_employee_count" widget="statinfo" string="Employees"/>
+                </button>
+            </div>
+        </field>
+    </record>
+</odoo>

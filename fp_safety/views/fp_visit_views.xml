@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Production Area Visitor Access & PPE Extensions -->
+    <record id="fp_production_area_view_list_inherit_visit" model="ir.ui.view">
+        <field name="name">fp.production.area.list.inherit.visit</field>
+        <field name="model">fp.production.area</field>
+        <field name="inherit_id" ref="fp_base.fp_production_area_view_list"/>
+        <field name="arch" type="xml">
+            <field name="plant_id" position="after">
+                <field name="area_type" optional="show"/>
+                <field name="restricted" optional="show"/>
+                <field name="escort_required" optional="show"/>
+                <field name="ppe_hairnet_required" optional="hide"/>
+                <field name="ppe_coat_required" optional="hide"/>
+                <field name="ppe_footwear_required" optional="hide"/>
+                <field name="ppe_gloves_required" optional="hide"/>
+                <field name="required_ppe" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="fp_production_area_view_form_inherit_visit" model="ir.ui.view">
+        <field name="name">fp.production.area.form.inherit.visit</field>
+        <field name="model">fp.production.area</field>
+        <field name="inherit_id" ref="fp_base.fp_production_area_view_form"/>
+        <field name="arch" type="xml">
+            <field name="plant_id" position="after">
+                <field name="area_type"/>
+            </field>
+            <field name="note" position="before">
+                <group string="Visitor Access Control">
+                    <group>
+                        <field name="restricted"/>
+                    </group>
+                    <group>
+                        <field name="escort_required"/>
+                    </group>
+                </group>
+                <group>
+                    <group string="Needed Hygiene &amp; Declarations">
+                        <field name="hygiene_communicated_required"/>
+                        <field name="handwashing_required"/>
+                        <field name="personal_hygiene_required"/>
+                        <field name="illness_risk_required"/>
+                        <field name="jewellery_restricted_required"/>
+                        <field name="food_safety_instructions_required"/>
+                        <field name="allergen_awareness_required"/>
+                    </group>
+                    <group string="Needed Protective Clothing / PPE">
+                        <field name="ppe_hairnet_required"/>
+                        <field name="ppe_coat_required"/>
+                        <field name="ppe_footwear_required"/>
+                        <field name="ppe_gloves_required"/>
+                        <field name="required_ppe"/>
+                    </group>
+                </group>
+            </field>
+        </field>
+    </record>
+
+    <!-- Visitor & Contractor Visits -->
+    <record id="fp_visit_view_list" model="ir.ui.view">
+        <field name="name">fp.visit.list</field>
+        <field name="model">fp.visit</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state in ('rejected', 'access_denied', 'incident_reported') or is_overdue_checkout"
+                  decoration-success="state in ('checked_in', 'completed')"
+                  decoration-info="state in ('pending_approval', 'approved')">
+                <field name="name"/>
+                <field name="visit_date"/>
+                <field name="visit_type"/>
+                <field name="visitor_name"/>
+                <field name="organization_name"/>
+                <field name="host_id"/>
+                <field name="department_name" optional="show"/>
+                <field name="badge_number" optional="show"/>
+                <field name="hygiene_compliant" optional="show"/>
+                <field name="induction_completed" optional="show"/>
+                <field name="checkin_time" optional="show"/>
+                <field name="checkout_time" optional="show"/>
+                <field name="is_overdue_checkout" invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-success="state in ('checked_in', 'completed')"
+                       decoration-info="state in ('pending_approval', 'approved', 'checked_out')"
+                       decoration-danger="state in ('rejected', 'access_denied', 'incident_reported')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_visit_view_form" model="ir.ui.view">
+        <field name="name">fp.visit.form</field>
+        <field name="model">fp.visit</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit_approval" type="object" string="Submit for Approval"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" type="object" string="Approve Visit"
+                            class="btn-primary" invisible="state != 'pending_approval'"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <button name="action_complete_induction" type="object" string="Complete Induction"
+                            class="btn-primary" invisible="induction_completed or state != 'approved'"/>
+                    <button name="action_check_in" type="object" string="Check In"
+                            class="btn-primary" invisible="state != 'approved' or not check_in_ready"/>
+                    <button name="action_check_out" type="object" string="Check Out"
+                            class="btn-primary" invisible="state not in ('checked_in', 'incident_reported')"/>
+                    <button name="action_confirm_work_completed" type="object" string="Confirm Work Completed"
+                            class="btn-primary"
+                            invisible="visit_type not in ('contractor', 'maintenance') or work_completed_confirmed or state not in ('checked_in', 'checked_out', 'incident_reported')"/>
+                    <button name="action_complete" type="object" string="Mark Completed"
+                            class="btn-primary"
+                            invisible="state != 'checked_out' or (visit_type in ('contractor', 'maintenance') and not work_completed_confirmed)"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            class="btn-danger" invisible="state not in ('draft', 'pending_approval', 'approved')"
+                            groups="fp_safety.group_fp_food_safety,fp_base.group_fp_manager"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                            invisible="state not in ('pending_approval', 'approved')"/>
+                    <button name="action_cancel" type="object" string="Cancel Visit"
+                            invisible="state not in ('draft', 'pending_approval', 'approved')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,pending_approval,approved,checked_in,checked_out,completed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_maintenance" type="object" class="oe_stat_button"
+                                icon="fa-wrench" invisible="not maintenance_request_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Maintenance</span>
+                            </div>
+                        </button>
+                    </div>
+                    <field name="check_in_ready" invisible="1"/>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="not live_guidance_message or (state == 'approved' and check_in_ready)">
+                        <strong>Pending Before Next Step:</strong>
+                        <field name="live_guidance_message" readonly="1" nolabel="1" class="d-block mt-1"/>
+                    </div>
+                    <div class="alert alert-success" role="alert"
+                         invisible="state != 'approved' or not check_in_ready">
+                        <field name="live_guidance_message" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Visitor &amp; Purpose">
+                            <field name="visit_type" readonly="state not in ('draft', 'pending_approval')"/>
+                            <field name="visitor_name" readonly="state not in ('draft', 'pending_approval')"/>
+                            <field name="organization_name" required="1" readonly="state not in ('draft', 'pending_approval')"/>
+                            <field name="id_document_ref" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                            <field name="is_group_visit" readonly="state not in ('draft', 'pending_approval')"/>
+                            <field name="purpose" readonly="state not in ('draft', 'pending_approval')"/>
+                        </group>
+                        <group string="Schedule &amp; Access">
+                            <field name="plant_id" required="1" readonly="state not in ('draft', 'pending_approval')"/>
+                            <field name="host_id" readonly="state not in ('draft', 'pending_approval')"/>
+                            <field name="department_name" readonly="state not in ('draft', 'pending_approval')"/>
+                            <field name="visit_date" readonly="state not in ('draft', 'pending_approval')"/>
+                            <field name="expected_arrival" readonly="state not in ('draft', 'pending_approval')"/>
+                            <field name="expected_departure" readonly="state not in ('draft', 'pending_approval')"/>
+                            <field name="area_ids" widget="many2many_tags" required="1" readonly="state not in ('draft', 'pending_approval')"/>
+                            <field name="has_restricted_area" invisible="1"/>
+                            <field name="escort_required" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                            <field name="escort_id" invisible="not escort_required"
+                                   required="escort_required and state == 'approved'"
+                                   readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Group Visitors" name="group_visitors" invisible="not is_group_visit">
+                            <field name="visitor_ids" readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')">
+                                <list editable="bottom">
+                                    <field name="name"/>
+                                    <field name="organization"/>
+                                    <field name="id_document_ref"/>
+                                    <field name="badge_number" required="parent.has_restricted_area and parent.state == 'approved'"/>
+                                    <field name="badge_returned"/>
+                                    <field name="hygiene_ack"/>
+                                    <field name="induction_ack"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Food Safety &amp; Hygiene" name="hygiene">
+                            <group>
+                                <group string="Hygiene &amp; Declarations">
+                                    <field name="hygiene_communicated" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="handwashing_ack" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="personal_hygiene_declared" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="illness_risk_cleared" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="jewellery_restricted_ack" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="food_safety_instructions_ack" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="allergen_awareness_ack" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="hygiene_compliant"/>
+                                </group>
+                                <group string="Protective Clothing / PPE">
+                                    <field name="ppe_hairnet" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="ppe_gloves" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="ppe_footwear" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="ppe_coat" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="ppe_notes" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Safety Induction" name="induction">
+                            <group>
+                                <group>
+                                    <field name="induction_completed" readonly="1"/>
+                                    <field name="induction_date" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="induction_conducted_by" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                </group>
+                                <group>
+                                    <field name="visitor_acknowledged" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="acknowledgement_signature" readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="supporting_document_ids" widget="many2many_binary"/>
+                                </group>
+                            </group>
+                            <field name="induction_notes" readonly="state not in ('draft', 'pending_approval', 'approved')"
+                                   placeholder="Site safety and GMP instructions provided..."/>
+                        </page>
+                        <page string="Contractor Work" name="contractor"
+                              invisible="visit_type not in ('contractor', 'maintenance')">
+                            <group>
+                                <group>
+                                    <field name="contractor_company"
+                                           required="visit_type in ('contractor', 'maintenance')"
+                                           readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')"/>
+                                    <field name="line_id"
+                                           required="visit_type in ('contractor', 'maintenance')"
+                                           readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')"/>
+                                    <field name="supervisor_id"
+                                           required="visit_type in ('contractor', 'maintenance')"
+                                           readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')"/>
+                                    <field name="work_authorization_ref"
+                                           required="visit_type in ('contractor', 'maintenance') and state == 'approved' and not maintenance_request_id"
+                                           readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="permit_ref"
+                                           readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')"/>
+                                    <field name="maintenance_request_id"
+                                           readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')"/>
+                                </group>
+                                <group>
+                                    <field name="work_start_date"
+                                           readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')"/>
+                                    <field name="work_end_date"
+                                           readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')"/>
+                                    <field name="work_completed_confirmed" readonly="1"/>
+                                    <field name="work_completed_by" invisible="not work_completed_confirmed"/>
+                                    <field name="work_completed_date" invisible="not work_completed_confirmed"/>
+                                    <field name="risk_assessment_attachment_ids" widget="many2many_binary"
+                                           readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')"/>
+                                </group>
+                            </group>
+                            <field name="work_description"
+                                   required="visit_type in ('contractor', 'maintenance')"
+                                   readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')"
+                                   placeholder="Scope of contractor work..."/>
+                            <group string="Tool and Material Control">
+                                <field name="tool_list"
+                                       readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')"
+                                       placeholder="Tools, spare parts and materials brought on site..."/>
+                                <field name="tools_reconciled" readonly="state not in ('checked_in', 'incident_reported')"/>
+                            </group>
+                        </page>
+                        <page string="Entry &amp; Exit" name="entry_exit">
+                            <group>
+                                <group string="Access &amp; Check-In">
+                                    <field name="approved_by" invisible="not approved_by"/>
+                                    <field name="approved_date" invisible="not approved_date"/>
+                                    <field name="badge_number"
+                                           required="has_restricted_area and state == 'approved'"
+                                           readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="access_restrictions"
+                                           readonly="state not in ('draft', 'pending_approval', 'approved')"/>
+                                    <field name="checkin_time" invisible="not checkin_time"/>
+                                    <field name="checked_in_by" invisible="not checked_in_by"/>
+                                </group>
+                                <group string="Check-Out &amp; Exit"
+                                       invisible="state in ('draft', 'pending_approval', 'approved') and not rejection_reason">
+                                    <field name="badge_returned"
+                                           invisible="state in ('draft', 'pending_approval', 'approved', 'rejected')"
+                                           readonly="state not in ('checked_in', 'incident_reported')"/>
+                                    <field name="host_checkout_confirmed"
+                                           invisible="state in ('draft', 'pending_approval', 'approved', 'rejected')"
+                                           readonly="state not in ('checked_in', 'incident_reported')"/>
+                                    <field name="checkout_time" invisible="not checkout_time"/>
+                                    <field name="checked_out_by" invisible="not checked_out_by"/>
+                                    <field name="is_overdue_checkout" invisible="not is_overdue_checkout"/>
+                                    <field name="rejection_reason"
+                                           invisible="state != 'rejected' and not rejection_reason"
+                                           readonly="state in ('checked_out', 'completed', 'rejected', 'access_denied', 'cancelled')"/>
+                                    <field name="outstanding_issues"
+                                           invisible="state in ('draft', 'pending_approval', 'approved', 'rejected')"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_visit_view_search" model="ir.ui.view">
+        <field name="name">fp.visit.search</field>
+        <field name="model">fp.visit</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="visitor_name"/>
+                <field name="organization_name"/>
+                <field name="contractor_company"/>
+                <field name="host_id"/>
+                <field name="department_name"/>
+                <field name="line_id"/>
+                <filter name="on_site" string="On-Site Now" domain="[('state', 'in', ('checked_in', 'incident_reported'))]"/>
+                <filter name="contractors" string="Contractor Work Log" domain="[('visit_type', 'in', ('contractor', 'maintenance'))]"/>
+                <filter name="overdue_checkout" string="Overdue Check-Out" domain="[('is_overdue_checkout', '=', True)]"/>
+                <filter name="pending_approval" string="Pending Approval" domain="[('state', '=', 'pending_approval')]"/>
+                <filter name="missing_compliance" string="Missing Hygiene / Induction" domain="['|', ('hygiene_compliant', '=', False), ('induction_completed', '=', False)]"/>
+                <filter name="denied_rejected" string="Denied / Rejected" domain="[('state', 'in', ('access_denied', 'rejected'))]"/>
+                <group>
+                    <filter name="group_type" string="Visitor Type" context="{'group_by': 'visit_type'}"/>
+                    <filter name="group_host" string="Host" context="{'group_by': 'host_id'}"/>
+                    <filter name="group_dept" string="Department" context="{'group_by': 'department_name'}"/>
+                    <filter name="group_date" string="Visit Date" context="{'group_by': 'visit_date'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_visit_action" model="ir.actions.act_window">
+        <field name="name">Visitor &amp; Contractor Visits</field>
+        <field name="res_model">fp.visit</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="fp_visit_view_search"/>
+    </record>
+</odoo>
+

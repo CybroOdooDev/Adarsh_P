@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_fp_production_waste" model="ir.sequence">
+        <field name="name">Production waste</field>
+        <field name="code">fp.production.waste</field>
+        <field name="prefix">WST/%(year)s/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Blocking reasons of the food plant, next to Odoo's (equipment failure, material, setup...) -->
+    <record id="block_reason_cleaning" model="mrp.workcenter.productivity.loss">
+        <field name="name">Cleaning and sanitation</field>
+        <field name="loss_id" ref="mrp.category_availability"/>
+        <field name="sequence">10</field>
+    </record>
+    <record id="block_reason_changeover" model="mrp.workcenter.productivity.loss">
+        <field name="name">Allergen changeover</field>
+        <field name="loss_id" ref="mrp.category_availability"/>
+        <field name="sequence">11</field>
+    </record>
+    <record id="block_reason_qc_wait" model="mrp.workcenter.productivity.loss">
+        <field name="name">Waiting for QC result</field>
+        <field name="loss_id" ref="mrp.category_availability"/>
+        <field name="sequence">12</field>
+    </record>
+    <record id="block_reason_utilities" model="mrp.workcenter.productivity.loss">
+        <field name="name">Power, steam or water failure</field>
+        <field name="loss_id" ref="mrp.category_availability"/>
+        <field name="sequence">13</field>
+    </record>
+</odoo>

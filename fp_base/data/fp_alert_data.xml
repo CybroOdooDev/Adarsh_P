@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="alert_ccp_deviation" model="fp.alert.event">
+        <field name="name">CCP deviation</field>
+        <field name="code">ccp_deviation</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_ccp_deviation_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" eval="ref('alert_ccp_deviation')"/>
+        <field name="group_id" eval="ref('group_fp_manager')"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_lot_on_hold" model="fp.alert.event">
+        <field name="name">Lot on hold</field>
+        <field name="code">lot_on_hold</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_lot_on_hold_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" eval="ref('alert_lot_on_hold')"/>
+        <field name="group_id" eval="ref('group_fp_manager')"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_lot_expired" model="fp.alert.event">
+        <field name="name">Lot expired and rejected</field>
+        <field name="code">lot_expired</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_lot_expired_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" eval="ref('alert_lot_expired')"/>
+        <field name="group_id" eval="ref('group_fp_manager')"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_near_expiry" model="fp.alert.event">
+        <field name="name">Lot near expiry</field>
+        <field name="code">near_expiry</field>
+        <field name="critical">False</field>
+    </record>
+    <record id="alert_near_expiry_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" eval="ref('alert_near_expiry')"/>
+        <field name="group_id" eval="ref('group_fp_manager')"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_certificate_expiry" model="fp.alert.event">
+        <field name="name">Certificate expiry</field>
+        <field name="code">certificate_expiry</field>
+        <field name="critical">False</field>
+    </record>
+    <record id="alert_certificate_expiry_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" eval="ref('alert_certificate_expiry')"/>
+        <field name="group_id" eval="ref('group_fp_manager')"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_calibration_expiry" model="fp.alert.event">
+        <field name="name">Calibration due</field>
+        <field name="code">calibration_expiry</field>
+        <field name="critical">False</field>
+    </record>
+    <record id="alert_recall_started" model="fp.alert.event">
+        <field name="name">Recall started</field>
+        <field name="code">recall_started</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_recall_started_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" eval="ref('alert_recall_started')"/>
+        <field name="group_id" eval="ref('group_fp_manager')"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_calibration_expiry_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_calibration_expiry"/>
+        <field name="group_id" ref="group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+
+    <record id="alert_calibration_failed" model="fp.alert.event">
+        <field name="name">Calibration failed</field>
+        <field name="code">calibration_failed</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_calibration_failed_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_calibration_failed"/>
+        <field name="group_id" ref="group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+
+    <record id="alert_calibration_restored" model="fp.alert.event">
+        <field name="name">Recalibration passed: review open records</field>
+        <field name="code">calibration_restored</field>
+    </record>
+    <record id="alert_calibration_restored_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_calibration_restored"/>
+        <field name="group_id" ref="group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+
+    <record id="hold_reason_calibration_failed" model="fp.hold.reason">
+        <field name="name">Calibration failed</field>
+        <field name="code">calibration_failed</field>
+        <field name="creates_ncr">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="alert_qc_failed" model="fp.alert.event">
+        <field name="name">QC check failed</field>
+        <field name="code">qc_failed</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_qc_failed_group_qa" model="fp.alert.rule">
+        <field name="event_id" ref="alert_qc_failed"/>
+        <field name="group_id" ref="fp_base.group_fp_qa_manager"/>
+        <field name="channel">both</field>
+    </record>
+
+</odoo>

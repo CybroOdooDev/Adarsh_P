@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="hazard_salmonella" model="fp.hazard">
+        <field name="name">Salmonella</field>
+        <field name="code">salmonella</field>
+        <field name="hazard_type">biological</field>
+        <field name="source">Raw poultry, eggs, cross-contamination</field>
+        <field name="control_measure">Cook to core temperature; separate raw and cooked</field>
+    </record>
+    <record id="hazard_listeria" model="fp.hazard">
+        <field name="name">Listeria monocytogenes</field>
+        <field name="code">listeria</field>
+        <field name="hazard_type">biological</field>
+        <field name="source">Ready-to-eat foods, damp areas</field>
+        <field name="control_measure">Environmental monitoring; cold chain; sanitation</field>
+    </record>
+    <record id="hazard_ecoli" model="fp.hazard">
+        <field name="name">Pathogenic E. coli</field>
+        <field name="code">ecoli</field>
+        <field name="hazard_type">biological</field>
+        <field name="source">Raw meat, fresh produce, water</field>
+        <field name="control_measure">Cooking; washing; supplier control</field>
+    </record>
+    <record id="hazard_mycotoxin" model="fp.hazard">
+        <field name="name">Mycotoxins</field>
+        <field name="code">mycotoxin</field>
+        <field name="hazard_type">chemical</field>
+        <field name="source">Cereals, nuts, dried fruit stored damp</field>
+        <field name="control_measure">Supplier specification and testing; dry storage</field>
+    </record>
+    <record id="hazard_pesticide" model="fp.hazard">
+        <field name="name">Pesticide residues</field>
+        <field name="code">pesticide</field>
+        <field name="hazard_type">chemical</field>
+        <field name="source">Raw agricultural materials</field>
+        <field name="control_measure">Supplier approval; certificates of analysis</field>
+    </record>
+    <record id="hazard_cleaning_chem" model="fp.hazard">
+        <field name="name">Cleaning chemical residue</field>
+        <field name="code">cleaning_chem</field>
+        <field name="hazard_type">chemical</field>
+        <field name="source">Sanitation of food contact surfaces</field>
+        <field name="control_measure">Rinse and verification after CIP</field>
+    </record>
+    <record id="hazard_metal" model="fp.hazard">
+        <field name="name">Metal fragments</field>
+        <field name="code">metal</field>
+        <field name="hazard_type">physical</field>
+        <field name="source">Blades, sieves, wear on machinery</field>
+        <field name="control_measure">Sieves, magnets, metal detection</field>
+    </record>
+    <record id="hazard_glass" model="fp.hazard">
+        <field name="name">Glass and hard plastic</field>
+        <field name="code">glass</field>
+        <field name="hazard_type">physical</field>
+        <field name="source">Jars, lighting, packaging</field>
+        <field name="control_measure">Breakage procedure; covers on lights</field>
+    </record>
+    <record id="hazard_allergen_cross" model="fp.hazard">
+        <field name="name">Allergen cross-contact</field>
+        <field name="code">allergen_cross</field>
+        <field name="hazard_type">allergen</field>
+        <field name="source">Shared lines, rework, wrong packaging</field>
+        <field name="control_measure">Changeover cleaning; sequencing; label check</field>
+    </record>
+    <record id="ccp_cooking_core" model="fp.ccp">
+        <field name="name">Cooking core temperature</field>
+        <field name="code">cooking_core</field>
+        <field name="parameter_id" ref="fp_base.qc_temperature"/>
+        <field name="limit_type">min</field>
+        <field name="min_limit">75</field>
+        <field name="hazard_ids" eval="[(6, 0, [ref('hazard_salmonella'), ref('hazard_ecoli')])]"/>
+        <field name="monitoring_method">Probe the core of the product at the end of cooking, every batch.</field>
+        <field name="corrective_action">Continue cooking and re-measure; hold the batch if the limit is still not met.</field>
+    </record>
+    <record id="ccp_cold_holding" model="fp.ccp">
+        <field name="name">Cold holding temperature</field>
+        <field name="code">cold_holding</field>
+        <field name="parameter_id" ref="fp_base.qc_temperature"/>
+        <field name="limit_type">max</field>
+        <field name="max_limit">5</field>
+        <field name="hazard_ids" eval="[(6, 0, [ref('hazard_listeria')])]"/>
+        <field name="monitoring_method">Read the chiller display or probe, every 2 hours.</field>
+        <field name="corrective_action">Move the product to a working chiller and hold it for QA decision.</field>
+    </record>
+    <record id="ccp_hot_holding" model="fp.ccp">
+        <field name="name">Hot holding temperature</field>
+        <field name="code">hot_holding</field>
+        <field name="parameter_id" ref="fp_base.qc_temperature"/>
+        <field name="limit_type">min</field>
+        <field name="min_limit">63</field>
+        <field name="hazard_ids" eval="[(6, 0, [ref('hazard_salmonella')])]"/>
+        <field name="monitoring_method">Probe the product in the hot-holding unit, every hour.</field>
+        <field name="corrective_action">Reheat to the cooking limit or discard; record the batch.</field>
+    </record>
+</odoo>

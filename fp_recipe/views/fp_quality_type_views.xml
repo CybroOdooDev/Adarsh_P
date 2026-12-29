@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- A filter per type, with the name of the type -->
+    <record id="fp_quality_check_view_search" model="ir.ui.view">
+        <field name="name">fp.quality.check.search.recipe</field>
+        <field name="model">fp.quality.check</field>
+        <field name="inherit_id" ref="fp_base.view_fp_quality_check_search"/>
+        <field name="arch" type="xml">
+            <filter name="finished" position="after">
+                <filter name="recipe" string="Recipe Product" domain="[('check_type', '=', 'recipe')]"/>
+            </filter>
+        </field>
+    </record>
+    <record id="fp_quality_template_view_search" model="ir.ui.view">
+        <field name="name">fp.quality.test.template.search.recipe</field>
+        <field name="model">fp.quality.test.template</field>
+        <field name="inherit_id" ref="fp_base.view_fp_quality_template_search"/>
+        <field name="arch" type="xml">
+            <filter name="finished" position="after">
+                <filter name="recipe" string="Recipe Product" domain="[('check_type', '=', 'recipe')]"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="fp_quality_spec_view_form" model="ir.ui.view">
+        <field name="name">fp.quality.spec.form.recipe</field>
+        <field name="model">fp.quality.spec</field>
+        <field name="inherit_id" ref="fp_base.view_fp_quality_spec_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//field[@name='product_id']" position="attributes">
+                <attribute name="placeholder">All matching products</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- A template is made from its specification, so that cannot be changed -->
+    <record id="fp_quality_template_view_form" model="ir.ui.view">
+        <field name="name">fp.quality.test.template.form.recipe</field>
+        <field name="model">fp.quality.test.template</field>
+        <field name="inherit_id" ref="fp_base.view_fp_quality_template_form"/>
+        <field name="arch" type="xml">
+            <field name="spec_id" position="attributes">
+                <attribute name="readonly">spec_id</attribute>
+                <attribute name="force_save">1</attribute>
+            </field>
+        </field>
+    </record>
+</odoo>

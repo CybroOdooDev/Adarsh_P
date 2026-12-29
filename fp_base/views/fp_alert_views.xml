@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_alert_event_view_list" model="ir.ui.view">
+        <field name="name">fp.alert.event.list</field>
+        <field name="model">fp.alert.event</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="critical"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_alert_event_view_form" model="ir.ui.view">
+        <field name="name">fp.alert.event.form</field>
+        <field name="model">fp.alert.event</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="critical"/>
+                        <field name="active"/>
+                    </group>
+                    <field name="rule_ids">
+                        <list editable="bottom">
+                            <field name="group_id"/>
+                            <field name="channel"/>
+                            <field name="active"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_alert_event_action" model="ir.actions.act_window">
+        <field name="name">Alerts and recipients</field>
+        <field name="res_model">fp.alert.event</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

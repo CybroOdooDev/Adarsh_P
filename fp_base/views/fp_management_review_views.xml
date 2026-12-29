@@ -1,0 +1,248 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Actions -->
+    <record id="fp_management_review_action_view_list" model="ir.ui.view">
+        <field name="name">fp.management.review.action.list</field>
+        <field name="model">fp.management.review.action</field>
+        <field name="arch" type="xml">
+            <list create="0" decoration-danger="is_overdue" decoration-muted="state == 'done'">
+                <field name="review_id"/>
+                <field name="name"/>
+                <field name="plant_id" optional="show"/>
+                <field name="responsible_id" widget="many2one_avatar_user"/>
+                <field name="due_date"/>
+                <field name="capa_id" optional="show"/>
+                <field name="done_date" optional="hide"/>
+                <field name="is_overdue" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'open'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_management_review_action_view_form" model="ir.ui.view">
+        <field name="name">fp.management.review.action.form</field>
+        <field name="model">fp.management.review.action</field>
+        <field name="arch" type="xml">
+            <form create="0">
+                <header>
+                    <button name="action_done" type="object" string="Mark as Done" class="btn-primary"
+                            invisible="state != 'open' or review_state not in ('in_progress', 'closed')"/>
+                    <button name="action_create_capa" type="object" string="Create CAPA"
+                            invisible="state != 'open' or capa_id or review_state not in ('in_progress', 'closed')"
+                            groups="fp_base.group_fp_manager"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state != 'done'"
+                            groups="fp_base.group_fp_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not is_overdue"/>
+                    <field name="is_overdue" invisible="1"/>
+                    <field name="review_state" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="What was decided" readonly="review_state in ('closed', 'cancelled')"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="review_id" readonly="1"/>
+                            <field name="plant_id" invisible="not plant_id"/>
+                            <field name="capa_id" invisible="not capa_id"/>
+                        </group>
+                        <group>
+                            <field name="responsible_id" readonly="state == 'done'"/>
+                            <field name="due_date" readonly="state == 'done'"/>
+                            <field name="done_date" invisible="not done_date"/>
+                        </group>
+                    </group>
+                    <separator string="Result"/>
+                    <field name="result" placeholder="What was done" readonly="state == 'done'"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_management_review_action_view_search" model="ir.ui.view">
+        <field name="name">fp.management.review.action.search</field>
+        <field name="model">fp.management.review.action</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="review_id"/>
+                <field name="responsible_id"/>
+                <field name="plant_id"/>
+                <filter name="mine" string="My actions" domain="[('responsible_id', '=', uid)]"/>
+                <separator/>
+                <filter name="open" string="Open" domain="[('state', '=', 'open'), ('review_id.state', '!=', 'cancelled')]"/>
+                <filter name="overdue" string="Overdue" domain="[('is_overdue', '=', True)]"/>
+                <group>
+                    <filter name="group_review" string="Management review" context="{'group_by': 'review_id'}"/>
+                    <filter name="group_responsible" string="Responsible" context="{'group_by': 'responsible_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_management_review_action_action" model="ir.actions.act_window">
+        <field name="name">Management Review Actions</field>
+        <field name="res_model">fp.management.review.action</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No open action</p>
+            <p>Actions are decided in a management review, and followed up here until they are done.</p>
+        </field>
+    </record>
+
+    <!-- Reviews -->
+    <record id="fp_management_review_view_list" model="ir.ui.view">
+        <field name="name">fp.management.review.list</field>
+        <field name="model">fp.management.review</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('closed', 'cancelled')">
+                <field name="name"/>
+                <field name="meeting_date"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="plant_id" optional="show"/>
+                <field name="chairperson_id" widget="many2one_avatar_user"/>
+                <field name="open_action_count" string="Open actions" optional="show"/>
+                <field name="next_review_date" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'closed'"
+                       decoration-info="state == 'in_progress'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_management_review_view_form" model="ir.ui.view">
+        <field name="name">fp.management.review.form</field>
+        <field name="model">fp.management.review</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start" class="btn-primary"
+                            invisible="state != 'planned'" groups="fp_base.group_fp_manager"/>
+                    <button name="action_close" type="object" string="Close Review" class="btn-primary"
+                            invisible="state != 'in_progress'" groups="fp_base.group_fp_qa_manager"
+                            confirm="Close the review? Its figures and decisions can no longer be changed."/>
+                    <button name="action_refresh_inputs" type="object" string="Refresh Figures"
+                            invisible="state != 'in_progress'" groups="fp_base.group_fp_manager"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state not in ('planned', 'in_progress')" confirm="Cancel this management review?"
+                            groups="fp_base.group_fp_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="planned,in_progress,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_capa" type="object" class="oe_stat_button" icon="fa-wrench"
+                                invisible="capa_count == 0">
+                            <field name="capa_count" widget="statinfo" string="CAPA"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="meeting_date" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="date_from" readonly="state != 'planned'"/>
+                            <field name="date_to" readonly="state != 'planned'"/>
+                            <field name="plant_id" placeholder="Whole company" readonly="state != 'planned'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'planned'"/>
+                        </group>
+                        <group>
+                            <field name="chairperson_id" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="attendee_ids" widget="many2many_tags" options="{'no_create': True}"
+                                   readonly="state in ('closed', 'cancelled')"/>
+                            <field name="next_review_date" readonly="state in ('closed', 'cancelled')"/>
+                            <field name="closed_date" invisible="not closed_date"/>
+                            <field name="closed_by_id" invisible="not closed_by_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Figures" name="inputs">
+                            <p class="text-muted" invisible="state != 'planned'">The figures are taken when the review starts.</p>
+                            <field name="input_ids" readonly="state != 'in_progress'" invisible="state == 'planned'">
+                                <list editable="bottom" create="0" delete="0">
+                                    <field name="review_state" column_invisible="True"/>
+                                    <field name="name"/>
+                                    <field name="closed_count"/>
+                                    <field name="open_count"/>
+                                    <field name="count"/>
+                                    <field name="comment"/>
+                                    <button name="action_view_records" type="object" string="View" class="btn-link"
+                                            invisible="review_state != 'in_progress' or count == 0"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Pending Actions" name="previous_actions" invisible="not previous_action_ids">
+                            <field name="previous_action_ids">
+                                <list decoration-danger="is_overdue" decoration-muted="state == 'done'">
+                                    <field name="is_overdue" column_invisible="True"/>
+                                    <field name="review_id"/>
+                                    <field name="name"/>
+                                    <field name="responsible_id"/>
+                                    <field name="due_date"/>
+                                    <field name="result" optional="show"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'done'"
+                                           decoration-warning="state == 'open'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Decisions and Actions" name="decisions">
+                            <separator string="Conclusion and Decisions"/>
+                            <field name="conclusion" readonly="state in ('closed', 'cancelled')"
+                                   placeholder="Does the system work well? What changed, are staff and equipment sufficient, what can be improved, and what was decided?"/>
+                            <separator string="Actions"/>
+                            <field name="action_ids" readonly="state in ('closed', 'cancelled')">
+                                <list editable="bottom" decoration-danger="is_overdue" decoration-muted="state == 'done'">
+                                    <field name="is_overdue" column_invisible="True"/>
+                                    <field name="name"/>
+                                    <field name="responsible_id"/>
+                                    <field name="due_date"/>
+                                    <field name="capa_id" optional="show"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'done'"
+                                           decoration-warning="state == 'open'"/>
+                                    <button name="action_create_capa" type="object" string="Create CAPA" class="btn-link"
+                                            invisible="state != 'open' or capa_id or parent.state not in ('in_progress', 'closed')"
+                                            groups="fp_base.group_fp_manager"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_management_review_view_search" model="ir.ui.view">
+        <field name="name">fp.management.review.search</field>
+        <field name="model">fp.management.review</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="plant_id"/>
+                <field name="chairperson_id"/>
+                <filter name="open" string="Not closed" domain="[('state', 'in', ('planned', 'in_progress'))]"/>
+                <filter name="closed" string="Closed" domain="[('state', '=', 'closed')]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                    <filter name="group_year" string="Meeting year" context="{'group_by': 'meeting_date:year'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_management_review_window_action" model="ir.actions.act_window">
+        <field name="name">Management Reviews</field>
+        <field name="res_model">fp.management.review</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No management review yet</p>
+            <p>Bring the audits, complaints, NCRs and CAPAs of a period together, and decide with management what to improve.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_fp_prework_inspection" model="ir.actions.report">
+        <field name="name">Inspection Report</field>
+        <field name="model">fp.prework.inspection</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_safety.report_fp_prework_inspection</field>
+        <field name="print_report_name">'Inspection - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_fp_prework_inspection"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_fp_prework_action" model="ir.actions.report">
+        <field name="name">Warning / Retraining Letter</field>
+        <field name="model">fp.prework.action</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_safety.report_fp_prework_action</field>
+        <field name="print_report_name">'%s - %s' % (object.name, object.employee_id.name)</field>
+        <field name="binding_model_id" ref="model_fp_prework_action"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_fp_prework_inspection">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Pre-work Inspection <span t-field="o.name"/></h2>
+                        <table class="table table-sm table-borderless mb-3">
+                            <tr>
+                                <td><strong>Date:</strong> <span t-field="o.date"/></td>
+                                <td><strong>Inspector:</strong> <span t-field="o.inspector_id"/></td>
+                                <td><strong>Plant:</strong> <span t-field="o.plant_id"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Checks of:</strong> <span t-field="o.check_date"/> <span t-field="o.shift_id"/></td>
+                                <td><strong>Area:</strong> <span t-field="o.area"/></td>
+                                <td><strong>Compliance:</strong> <span t-esc="'%.0f' % o.compliance_rate + ' %'"/>
+                                    (<span t-field="o.compliant_count"/> of <span t-field="o.observed_count"/>)</td>
+                            </tr>
+                        </table>
+                        <table class="table table-sm">
+                            <thead>
+                                <tr><th>Worker</th><th>Department</th><th>Check</th><th>Finding</th><th>Item / note</th><th>Action</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line" t-att-class="'table-danger' if line.finding != 'compliant' else ''">
+                                    <td><span t-field="line.employee_id"/></td>
+                                    <td><span t-field="line.department_id"/></td>
+                                    <td><span t-field="line.check_state"/></td>
+                                    <td><span t-field="line.finding"/></td>
+                                    <td><span t-field="line.item_id"/> <span t-field="line.note"/></td>
+                                    <td><span t-field="line.action_id"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div t-if="o.note" class="mt-3"><strong>Observations</strong><div t-field="o.note"/></div>
+                        <div class="row mt-5">
+                            <div class="col-6">Inspector signature: ____________________</div>
+                            <div class="col-6">Production manager: ____________________</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_fp_prework_action">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2><span t-field="o.action_type"/></h2>
+                        <p class="text-muted">Reference <span t-field="o.name"/> - <span t-field="o.date"/></p>
+                        <table class="table table-sm table-borderless mb-4">
+                            <tr><td style="width: 30%"><strong>Worker</strong></td><td><span t-field="o.employee_id"/></td></tr>
+                            <tr><td><strong>Department</strong></td><td><span t-field="o.department_id"/></td></tr>
+                            <tr><td><strong>Supervisor</strong></td><td><span t-field="o.supervisor_id"/></td></tr>
+                            <tr t-if="o.inspection_id"><td><strong>Inspection</strong></td><td><span t-field="o.inspection_id"/></td></tr>
+                        </table>
+                        <p>This letter records that you did not follow the pre-work hygiene checklist required before entering
+                            the production area:</p>
+                        <p class="border p-3"><span t-field="o.reason"/></p>
+                        <t t-if="o.action_type == 'retraining'">
+                            <p>You must complete retraining on <strong t-field="o.training_topic"/> by
+                                <strong t-field="o.due_date"/>.</p>
+                        </t>
+                        <t t-elif="o.action_type == 'suspension'">
+                            <p>You are suspended from <strong t-field="o.suspension_from"/> to <strong t-field="o.suspension_to"/>.</p>
+                        </t>
+                        <t t-else="">
+                            <p>Following the checklist protects the food we make and the people who eat it. A further breach may lead
+                                to the next level of disciplinary action.</p>
+                        </t>
+                        <div class="row mt-5">
+                            <div class="col-6">Issued by: <span t-field="o.issued_by"/><br/><br/>Signature: ____________________</div>
+                            <div class="col-6">Received by worker:<br/><br/>Signature: ____________________<br/>Date: __________</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1060 -400 3800 1756" fill="none">
+<!-- Blueprint behind plant_backdrop.svg: grid, a floor plan and dimension lines. Same units as that drawing, on a larger sheet, so that the grid fills wide and tall screens (see .o_fp_blueprint). -->
+<style>
+path, rect, circle { stroke: #C98A5E; stroke-width: 1.9; stroke-linejoin: round; }
+.grid { opacity: .13; }
+.grid path { stroke-width: 1.4; }
+.plan { opacity: .23; }
+.h { fill: url(#h); }
+.h2 { fill: url(#h2); }
+</style>
+<defs>
+<pattern id="h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V7"/></pattern>
+<pattern id="h2" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><path d="M0 0V7"/></pattern>
+</defs>
+<g transform="matrix(.765 0 0 .765 -145 -52)">
+<g class="grid">
+<path d="M-987 -450V1840M-846 -450V1840M-705 -450V1840M-564 -450V1840M-423 -450V1840M-282 -450V1840M-141 -450V1840M0 -450V1840M141 -450V1840M282 -450V1840M423 -450V1840M668 -450V1840M1214 -450V1840M1715 -450V1840M2006 -450V1840M2147 -450V1840M2288 -450V1840M2429 -450V1840M2570 -450V1840M2711 -450V1840M2852 -450V1840M2993 -450V1840M3134 -450V1840M3275 -450V1840M3416 -450V1840M3557 -450V1840M-1190 -340H3770M-1190 -199H3770M-1190 -58H3770M-1190 83H3770M-1190 213H3770M-1190 344H3770M-1190 483H3770M-1190 644H3770M-1190 726H3770M-1190 881H3770M-1190 1037H3770M-1190 1193H3770M-1190 1334H3770M-1190 1475H3770M-1190 1616H3770"/>
+</g><g class="plan">
+<path d="M127 935H79V633H524V667M516 667V642H88V926H127M167 926H245V823H516V797H524V831H254V935H167"/>
+<rect x="516" y="667" width="8" height="32"/>
+<rect x="516" y="699" width="8" height="33"/>
+<rect x="122" y="701" width="50" height="60" rx="2"/>
+<rect x="172" y="711" width="73" height="40"/>
+<rect x="296" y="711" width="111" height="40"/>
+<rect x="245" y="703" width="51" height="58" rx="2"/>
+<rect x="407" y="697" width="27" height="67" rx="2"/>
+<path d="M250 761v5h41v-5"/>
+<path d="M182 716v30M190 716v30M232 716v30M238 716v30M304 716v30M312 716v30M350 716v30M358 716v30M366 716v30M374 716v30M382 716v30"/>
+<rect x="127" y="761" width="40" height="232"/>
+<path d="M133 772h28M133 783h28M133 794h28M133 805h28M133 816h28M133 827h28M133 838h28M133 849h28M133 860h28M133 871h28M133 882h28M133 893h28M133 904h28M133 915h28M133 926h28M133 937h28M133 948h28M133 959h28M133 970h28M133 981h28"/>
+<rect class="h" x="200" y="720" width="22" height="22" rx="1"/>
+<rect class="h" x="319" y="720" width="22" height="22" rx="1"/>
+<rect class="h" x="387" y="720" width="22" height="22" rx="1"/>
+<circle class="h" cx="270" cy="731" r="13"/>
+<rect class="h2" x="136" y="847" width="22" height="22" rx="1"/>
+<rect class="h2" x="136" y="951" width="22" height="22" rx="1"/>
+<rect x="314" y="652" width="26" height="26"/>
+<circle cx="327" cy="665" r="6"/>
+<path d="M318 665h18"/>
+<rect x="365" y="757" width="20" height="20"/>
+<rect class="h2" x="79" y="993" width="45" height="44"/>
+<rect x="124" y="993" width="45" height="44"/>
+<rect x="169" y="993" width="45" height="44"/>
+<rect class="h" x="265" y="845" width="64" height="63"/>
+<path d="M79 587H524M88 582L79 587l9 5M515 582L524 587l-9 5M79 578v18M524 578v18"/>
+<path d="M580 633V831M575 642L580 633l5 9M575 822L580 831l5-9M571 633h18M571 831h18"/>
+<path d="M372 861H524M381 856L372 861l9 5M515 856L524 861l-9 5M372 852v18M524 852v18"/>
+<rect class="h" x="2430" y="186" width="67" height="68"/>
+<path d="M2430 254H2383V300H2430V254"/>
+</g>
+</g>
+</svg>

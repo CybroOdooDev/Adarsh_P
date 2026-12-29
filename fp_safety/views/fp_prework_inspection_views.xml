@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inspections -->
+    <record id="fp_prework_inspection_view_list" model="ir.ui.view">
+        <field name="name">fp.prework.inspection.list</field>
+        <field name="model">fp.prework.inspection</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="inspector_id" widget="many2one_avatar_user"/>
+                <field name="plant_id" optional="show"/>
+                <field name="production_area_id" optional="show"/>
+                <field name="production_line_id" optional="show"/>
+                <field name="area" optional="hide"/>
+                <field name="shift_id" optional="show"/>
+                <field name="observed_count" string="Checked" sum="Checked"/>
+                <field name="issue_count" sum="Issues" decoration-danger="issue_count &gt; 0"/>
+                <field name="compliance_rate" string="Compliance %" widget="progressbar"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'draft'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_prework_inspection_view_form" model="ir.ui.view">
+        <field name="name">fp.prework.inspection.form</field>
+        <field name="model">fp.prework.inspection</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_load_checks" type="object" string="Load Pre-work Checks" class="btn-secondary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_complete" type="object" string="Complete Inspection" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_print" type="object" string="Print" invisible="state != 'done'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" type="object" string="Reset" invisible="state != 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_actions" type="object" class="oe_stat_button" icon="fa-gavel"
+                                invisible="not action_count">
+                            <field name="action_count" widget="statinfo" string="Actions"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="inspector_id" readonly="state != 'draft'"/>
+                            <field name="plant_id" readonly="state != 'draft'"/>
+                            <field name="production_area_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="production_line_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="area" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="check_date" readonly="state != 'draft'"/>
+                            <field name="shift_id" readonly="state != 'draft'"/>
+                            <field name="department_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group col="4" invisible="not observed_count">
+                        <field name="observed_count" string="Workers checked"/>
+                        <field name="compliant_count" string="Compliant"/>
+                        <field name="issue_count" string="Issues"/>
+                        <field name="compliance_rate" string="Compliance %" widget="progressbar"/>
+                    </group>
+                    <notebook>
+                        <page string="Workers checked" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" decoration-danger="finding != 'compliant'">
+                                    <field name="employee_id" widget="many2one_avatar_employee"/>
+                                    <field name="department_id" optional="show"/>
+                                    <field name="check_id" optional="show"/>
+                                    <field name="check_state" widget="badge" optional="show"
+                                           decoration-success="check_state == 'cleared'" decoration-danger="check_state == 'not_cleared'"
+                                           decoration-warning="check_state == 'missed'"/>
+                                    <field name="checklist_id" column_invisible="1"/>
+                                    <field name="finding"/>
+                                    <field name="item_id" invisible="finding not in ('not_followed', 'false_declaration')"/>
+                                    <field name="note"/>
+                                    <field name="action_id" optional="show"/>
+                                    <field name="state" column_invisible="1"/>
+                                    <button name="action_take_action" type="object" string="Take Action" icon="fa-gavel"
+                                            invisible="finding == 'compliant' or action_id or state == 'cancel'"
+                                            class="btn-link text-danger"/>
+                                </list>
+                            </field>
+                            <div class="text-muted">
+                                <b>Load Pre-work Checks</b> lists every worker with a check for the day and shift. Add other workers you see on the floor by hand.
+                                Mark what you found; <b>Take Action</b> opens a warning, retraining or note for that worker.
+                            </div>
+                        </page>
+                        <page string="Observations" name="note">
+                            <field name="note" placeholder="General observations of the inspection"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fp_prework_inspection_view_search" model="ir.ui.view">
+        <field name="name">fp.prework.inspection.search</field>
+        <field name="model">fp.prework.inspection</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="inspector_id"/>
+                <field name="plant_id"/>
+                <field name="production_area_id"/>
+                <field name="production_line_id"/>
+                <field name="area"/>
+                <filter name="in_progress" string="In Progress" domain="[('state', '=', 'draft')]"/>
+                <filter name="done" string="Completed" domain="[('state', '=', 'done')]"/>
+                <filter name="with_issues" string="With issues" domain="[('issue_count', '&gt;', 0)]"/>
+                <filter name="mine" string="My inspections" domain="[('inspector_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_inspector" string="Inspector" context="{'group_by': 'inspector_id'}"/>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_prework_inspection_action" model="ir.actions.act_window">
+        <field name="name">Inspections</field>
+        <field name="res_model">fp.prework.inspection</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Start a plant inspection</p>
+            <p>Walk the plant, check the workers against their pre-work checks and record what you find.</p>
+        </field>
+    </record>
+
+    <!-- Employee actions -->
+    <record id="fp_prework_action_view_list" model="ir.ui.view">
+        <field name="name">fp.prework.action.list</field>
+        <field name="model">fp.prework.action</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="employee_id" widget="many2one_avatar_employee"/>
+                <field name="department_id" optional="show"/>
+                <field name="action_type" widget="badge"
+                       decoration-danger="action_type in ('final', 'suspension')" decoration-warning="action_type == 'written'"
+                       decoration-info="action_type == 'retraining'"/>
+                <field name="reason" optional="show"/>
+                <field name="due_date" optional="show"/>
+                <field name="inspection_id" optional="hide"/>
+                <field name="issued_by" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'issued'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_prework_action_view_form" model="ir.ui.view">
+        <field name="name">fp.prework.action.form</field>
+        <field name="model">fp.prework.action</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_issue" type="object" string="Issue" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_mark_completed" type="object" string="Mark Retraining Completed" class="btn-primary"
+                            invisible="state != 'issued' or action_type != 'retraining'"/>
+                    <button name="action_print" type="object" string="Print Letter"
+                            invisible="state not in ('issued', 'done') or action_type == 'note'"/>
+                    <button name="action_open_ncr" type="object" string="Open NCR" invisible="ncr_id or state == 'cancelled'"/>
+                    <button name="action_cancel" type="object" string="Cancel" invisible="state == 'cancelled'"
+                            confirm="Cancel this action? It will no longer count in the worker's warning history."/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,issued,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="employee_id" placeholder="Worker" readonly="state != 'draft'"/></h1>
+                        <field name="name" class="text-muted"/>
+                    </div>
+                    <div class="alert alert-warning" role="status" invisible="state != 'draft' or not suggested_type">
+                        <field name="previous_warning_count"/> warning(s) in the look-back period. Suggested level:
+                        <b><field name="suggested_type" readonly="1"/></b>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="action_type" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="plant_id" readonly="state != 'draft'"/>
+                            <field name="department_id"/>
+                            <field name="supervisor_id"/>
+                        </group>
+                        <group>
+                            <field name="inspection_id" readonly="state != 'draft'"/>
+                            <field name="check_id" readonly="state != 'draft'"/>
+                            <field name="ncr_id" invisible="not ncr_id"/>
+                            <field name="issued_by" invisible="not issued_by"/>
+                            <field name="issued_on" invisible="not issued_on"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Retraining" invisible="action_type != 'retraining'">
+                        <group>
+                            <field name="training_topic" readonly="state == 'done'"/>
+                            <field name="due_date" required="action_type == 'retraining'" readonly="state == 'done'"/>
+                        </group>
+                        <group>
+                            <field name="completed_on" invisible="not completed_on"/>
+                        </group>
+                    </group>
+                    <group string="Suspension" invisible="action_type != 'suspension'">
+                        <group>
+                            <field name="suspension_from" required="action_type == 'suspension'" readonly="state != 'draft'"/>
+                            <field name="suspension_to" required="action_type == 'suspension'" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Reason">
+                        <field name="reason" nolabel="1" colspan="2" placeholder="What the worker did not follow"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fp_prework_action_view_search" model="ir.ui.view">
+        <field name="name">fp.prework.action.search</field>
+        <field name="model">fp.prework.action</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="inspection_id"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('draft', 'issued'))]"/>
+                <filter name="warnings" string="Warnings" domain="[('action_type', 'in', ('verbal', 'written', 'final', 'suspension'))]"/>
+                <filter name="retraining" string="Retraining" domain="[('action_type', '=', 'retraining')]"/>
+                <filter name="retraining_overdue" string="Retraining overdue"
+                        domain="[('action_type', '=', 'retraining'), ('state', '=', 'issued'), ('due_date', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <group>
+                    <filter name="group_employee" string="Worker" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_type" string="Action" context="{'group_by': 'action_type'}"/>
+                    <filter name="group_department" string="Department" context="{'group_by': 'department_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_prework_action_action" model="ir.actions.act_window">
+        <field name="name">Employee Actions</field>
+        <field name="res_model">fp.prework.action</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No actions yet</p>
+            <p>Actions are taken from an inspection (Take Action) or created here: a note, a warning, a suspension or retraining.</p>
+        </field>
+    </record>
+</odoo>

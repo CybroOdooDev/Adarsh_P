@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="storage_ambient" model="fp.storage.class">
+        <field name="name">Ambient</field>
+        <field name="code">ambient</field>
+        <field name="min_temperature">10</field>
+        <field name="max_temperature">30</field>
+        <field name="segregated">False</field>
+    </record>
+    <record id="storage_dry" model="fp.storage.class">
+        <field name="name">Dry store</field>
+        <field name="code">dry</field>
+        <field name="min_temperature">10</field>
+        <field name="max_temperature">25</field>
+        <field name="segregated">False</field>
+    </record>
+    <record id="storage_chilled" model="fp.storage.class">
+        <field name="name">Chilled</field>
+        <field name="code">chilled</field>
+        <field name="min_temperature">0</field>
+        <field name="max_temperature">5</field>
+        <field name="segregated">False</field>
+    </record>
+    <record id="storage_frozen" model="fp.storage.class">
+        <field name="name">Frozen</field>
+        <field name="code">frozen</field>
+        <field name="min_temperature">-25</field>
+        <field name="max_temperature">-18</field>
+        <field name="segregated">False</field>
+    </record>
+    <record id="storage_allergen_segregated" model="fp.storage.class">
+        <field name="name">Allergen-segregated</field>
+        <field name="code">allergen_segregated</field>
+        <field name="min_temperature">10</field>
+        <field name="max_temperature">30</field>
+        <field name="segregated">True</field>
+    </record>
+    <record id="storage_quarantine" model="fp.storage.class">
+        <field name="name">Quarantine</field>
+        <field name="code">quarantine</field>
+        <field name="min_temperature">0</field>
+        <field name="max_temperature">30</field>
+        <field name="segregated">True</field>
+    </record>
+    <record id="loss_moisture" model="fp.loss.reason">
+        <field name="name">Moisture loss</field>
+        <field name="code">moisture</field>
+        <field name="category">process</field>
+    </record>
+    <record id="loss_cleaning" model="fp.loss.reason">
+        <field name="name">Cleaning and screening impurities</field>
+        <field name="code">cleaning</field>
+        <field name="category">process</field>
+    </record>
+    <record id="loss_trimming" model="fp.loss.reason">
+        <field name="name">Trimming</field>
+        <field name="code">trimming</field>
+        <field name="category">process</field>
+    </record>
+    <record id="loss_spillage" model="fp.loss.reason">
+        <field name="name">Spillage</field>
+        <field name="code">spillage</field>
+        <field name="category">handling</field>
+    </record>
+    <record id="loss_rejects" model="fp.loss.reason">
+        <field name="name">Rejects</field>
+        <field name="code">rejects</field>
+        <field name="category">quality</field>
+    </record>
+    <record id="loss_sampling" model="fp.loss.reason">
+        <field name="name">Sampling</field>
+        <field name="code">sampling</field>
+        <field name="category">quality</field>
+    </record>
+    <record id="qc_temperature" model="fp.qc.parameter">
+        <field name="name">Temperature</field>
+        <field name="code">temperature</field>
+        <field name="quantity_kind">temperature</field>
+        <field name="uom_name">C</field>
+    </record>
+    <record id="qc_ph" model="fp.qc.parameter">
+        <field name="name">pH</field>
+        <field name="code">ph</field>
+        <field name="quantity_kind">other</field>
+        <field name="uom_name">pH</field>
+    </record>
+    <record id="qc_moisture" model="fp.qc.parameter">
+        <field name="name">Moisture</field>
+        <field name="code">moisture</field>
+        <field name="quantity_kind">other</field>
+        <field name="uom_name">%</field>
+    </record>
+    <record id="qc_brix" model="fp.qc.parameter">
+        <field name="name">Brix</field>
+        <field name="code">brix</field>
+        <field name="quantity_kind">other</field>
+        <field name="uom_name">Brix</field>
+    </record>
+    <record id="qc_fat" model="fp.qc.parameter">
+        <field name="name">Fat</field>
+        <field name="code">fat</field>
+        <field name="quantity_kind">other</field>
+        <field name="uom_name">%</field>
+    </record>
+    <record id="qc_foreign_matter" model="fp.qc.parameter">
+        <field name="name">Foreign matter</field>
+        <field name="code">foreign_matter</field>
+        <field name="quantity_kind">other</field>
+        <field name="uom_name">%</field>
+    </record>
+    <record id="qc_net_weight" model="fp.qc.parameter">
+        <field name="name">Net weight</field>
+        <field name="code">net_weight</field>
+        <field name="quantity_kind">weight</field>
+        <field name="uom_name">kg</field>
+    </record>
+    <record id="qc_water_activity" model="fp.qc.parameter">
+        <field name="name">Water activity</field>
+        <field name="code">water_activity</field>
+        <field name="quantity_kind">other</field>
+        <field name="uom_name">aw</field>
+    </record>
+    <record id="mark_vegetarian" model="fp.dietary.mark">
+        <field name="name">Vegetarian</field>
+        <field name="code">vegetarian</field>
+        <field name="mark_type">dietary</field>
+    </record>
+    <record id="mark_vegan" model="fp.dietary.mark">
+        <field name="name">Vegan</field>
+        <field name="code">vegan</field>
+        <field name="mark_type">dietary</field>
+    </record>
+    <record id="mark_gluten_free" model="fp.dietary.mark">
+        <field name="name">Gluten free</field>
+        <field name="code">gluten_free</field>
+        <field name="mark_type">dietary</field>
+    </record>
+    <record id="mark_halal" model="fp.dietary.mark">
+        <field name="name">Halal</field>
+        <field name="code">halal</field>
+        <field name="mark_type">certification</field>
+    </record>
+    <record id="mark_kosher" model="fp.dietary.mark">
+        <field name="name">Kosher</field>
+        <field name="code">kosher</field>
+        <field name="mark_type">certification</field>
+    </record>
+    <record id="mark_organic" model="fp.dietary.mark">
+        <field name="name">Organic</field>
+        <field name="code">organic</field>
+        <field name="mark_type">certification</field>
+    </record>
+    <record id="nutrient_energy_kcal" model="fp.nutrient">
+        <field name="name">Energy</field>
+        <field name="code">energy_kcal</field>
+        <field name="unit">kcal</field>
+    </record>
+    <record id="nutrient_energy_kj" model="fp.nutrient">
+        <field name="name">Energy</field>
+        <field name="code">energy_kj</field>
+        <field name="unit">kj</field>
+    </record>
+    <record id="nutrient_protein" model="fp.nutrient">
+        <field name="name">Protein</field>
+        <field name="code">protein</field>
+        <field name="unit">g</field>
+    </record>
+    <record id="nutrient_fat" model="fp.nutrient">
+        <field name="name">Total fat</field>
+        <field name="code">fat</field>
+        <field name="unit">g</field>
+    </record>
+    <record id="nutrient_saturated_fat" model="fp.nutrient">
+        <field name="name">Saturated fat</field>
+        <field name="code">saturated_fat</field>
+        <field name="unit">g</field>
+    </record>
+    <record id="nutrient_trans_fat" model="fp.nutrient">
+        <field name="name">Trans fat</field>
+        <field name="code">trans_fat</field>
+        <field name="unit">g</field>
+    </record>
+    <record id="nutrient_carbohydrate" model="fp.nutrient">
+        <field name="name">Carbohydrate</field>
+        <field name="code">carbohydrate</field>
+        <field name="unit">g</field>
+    </record>
+    <record id="nutrient_sugars" model="fp.nutrient">
+        <field name="name">Total sugars</field>
+        <field name="code">sugars</field>
+        <field name="unit">g</field>
+    </record>
+    <record id="nutrient_added_sugars" model="fp.nutrient">
+        <field name="name">Added sugars</field>
+        <field name="code">added_sugars</field>
+        <field name="unit">g</field>
+    </record>
+    <record id="nutrient_fibre" model="fp.nutrient">
+        <field name="name">Dietary fibre</field>
+        <field name="code">fibre</field>
+        <field name="unit">g</field>
+    </record>
+    <record id="nutrient_sodium" model="fp.nutrient">
+        <field name="name">Sodium</field>
+        <field name="code">sodium</field>
+        <field name="unit">mg</field>
+    </record>
+    <record id="nutrient_salt" model="fp.nutrient">
+        <field name="name">Salt</field>
+        <field name="code">salt</field>
+        <field name="unit">g</field>
+    </record>
+    <record id="hold_reason_ccp_deviation" model="fp.hold.reason">
+        <field name="name">CCP deviation</field>
+        <field name="code">ccp_deviation</field>
+        <field name="creates_ncr">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="hold_reason_qc_failed" model="fp.hold.reason">
+        <field name="name">QC check failed</field>
+        <field name="code">qc_failed</field>
+        <field name="creates_ncr">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="hold_reason_supplier_rejected" model="fp.hold.reason">
+        <field name="name">Supplier delivery rejected</field>
+        <field name="code">supplier_rejected</field>
+        <field name="creates_ncr">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="hold_reason_complaint" model="fp.hold.reason">
+        <field name="name">Customer complaint</field>
+        <field name="code">complaint</field>
+        <field name="creates_ncr">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="hold_reason_detector_failure" model="fp.hold.reason">
+        <field name="name">Metal detector failure</field>
+        <field name="code">detector_failure</field>
+        <field name="creates_ncr">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="hold_reason_environmental_positive" model="fp.hold.reason">
+        <field name="name">Environmental positive swab</field>
+        <field name="code">environmental_positive</field>
+        <field name="creates_ncr">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="hold_reason_lethality_deviation" model="fp.hold.reason">
+        <field name="name">Lethality below limit</field>
+        <field name="code">lethality_deviation</field>
+        <field name="creates_ncr">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="hold_reason_ageing" model="fp.hold.reason">
+        <field name="name">Ageing, ripening or cooling period</field>
+        <field name="code">ageing</field>
+        <field name="creates_ncr">False</field>
+        <field name="release_rule">date</field>
+    </record>
+    <record id="hold_reason_expired" model="fp.hold.reason">
+        <field name="name">Expired</field>
+        <field name="code">expired</field>
+        <field name="creates_ncr">False</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="hold_reason_recall" model="fp.hold.reason">
+        <field name="name">Recall in progress</field>
+        <field name="code">recall</field>
+        <field name="creates_ncr">False</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="hold_reason_manual" model="fp.hold.reason">
+        <field name="name">Manual hold</field>
+        <field name="code">manual</field>
+        <field name="creates_ncr">False</field>
+        <field name="release_rule">manual</field>
+    </record>
+</odoo>
