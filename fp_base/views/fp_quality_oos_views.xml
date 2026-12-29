@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fp_quality_oos_list" model="ir.ui.view">
+        <field name="name">fp.quality.oos.list</field>
+        <field name="model">fp.quality.oos</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('closed', 'cancel')">
+                <field name="name"/>
+                <field name="create_date" string="Opened"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="parameter"/>
+                <field name="original_value"/>
+                <field name="limits"/>
+                <field name="conclusion"/>
+                <field name="state" widget="badge" decoration-success="state == 'closed'"
+                       decoration-warning="state == 'phase2'" decoration-muted="state == 'cancel'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_oos_form" model="ir.ui.view">
+        <field name="name">fp.quality.oos.form</field>
+        <field name="model">fp.quality.oos</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_phase2" string="Escalate to Phase 2" type="object" class="btn-primary"
+                            invisible="state != 'phase1' or lab_error_found"/>
+                    <button name="action_create_capa" string="Create CAPA" type="object"
+                            invisible="state == 'phase1' or check_state == 'pass'"/>
+                    <field name="check_state" invisible="1"/>
+                    <button name="action_close" string="Close Investigation" type="object" context="{'fp_ask_closure': True}" class="btn-primary"
+                            invisible="state in ('closed', 'cancel')" groups="fp_base.group_fp_qa_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="phase1,phase2,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_capa" type="object" class="oe_stat_button" icon="fa-wrench"
+                                invisible="check_state == 'pass' and capa_count == 0">
+                            <field name="capa_count" widget="statinfo" string="CAPA"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="check_line_id" readonly="1"/>
+                            <field name="check_id"/>
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                        </group>
+                        <group>
+                            <field name="parameter"/>
+                            <field name="test_type" invisible="1"/>
+                            <field name="original_value" invisible="test_type != 'numeric'"/>
+                            <field name="original_result" invisible="test_type == 'numeric'"/>
+                            <field name="original_observation" invisible="test_type != 'text'"/>
+                            <field name="limits"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Phase 1 - Laboratory" name="phase1">
+                            <group>
+                                <field name="lab_error_found" readonly="state == 'closed'"/>
+                                <field name="retest_done" readonly="state == 'closed'"/>
+                                <field name="retest_value" invisible="not retest_done or test_type != 'numeric'"
+                                       readonly="state == 'closed'"/>
+                                <field name="retest_observation" invisible="not retest_done or test_type != 'text'"
+                                       readonly="state == 'closed'"/>
+                                <field name="retest_result" invisible="not retest_done or test_type == 'numeric'"
+                                       readonly="state == 'closed'"/>
+                            </group>
+                            <field name="lab_assessment" readonly="state == 'closed'"
+                                   placeholder="Analyst interview, instrument, standards, calculations, sample handling..."/>
+                        </page>
+                        <page string="Phase 2 - Investigation" name="phase2">
+                            <separator string="Impact on Other Lots / Batches"/>
+                            <field name="batch_impact" readonly="state == 'closed'"/>
+                        </page>
+                        <page string="Conclusion" name="conclusion">
+                            <group>
+                                <field name="conclusion" readonly="state == 'closed'"/>
+                                <field name="closed_by_id" invisible="not closed_by_id"/>
+                                <field name="closed_date" invisible="not closed_date"/>
+                            </group>
+                            <field name="conclusion_note" readonly="state == 'closed'"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_oos_search" model="ir.ui.view">
+        <field name="name">fp.quality.oos.search</field>
+        <field name="model">fp.quality.oos</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="parameter"/>
+                <filter name="open" string="Open" domain="[('state', 'not in', ('closed', 'cancel'))]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('conclusion', '=', 'confirmed')]"/>
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_param" string="Parameter" context="{'group_by': 'parameter'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'create_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_oos_graph" model="ir.ui.view">
+        <field name="name">fp.quality.oos.graph</field>
+        <field name="model">fp.quality.oos</field>
+        <field name="arch" type="xml">
+            <graph string="OOS Trend" type="bar">
+                <field name="create_date" interval="month"/>
+                <field name="parameter"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_oos_pivot" model="ir.ui.view">
+        <field name="name">fp.quality.oos.pivot</field>
+        <field name="model">fp.quality.oos</field>
+        <field name="arch" type="xml">
+            <pivot string="OOS">
+                <field name="parameter" type="row"/>
+                <field name="create_date" interval="month" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_fp_quality_oos" model="ir.actions.act_window">
+        <field name="name">OOS Investigations</field>
+        <field name="res_model">fp.quality.oos</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+</odoo>

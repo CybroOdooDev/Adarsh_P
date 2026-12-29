@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Deduction types -->
+    <record id="view_fp_farmer_deduction_type_list" model="ir.ui.view">
+        <field name="name">fp.farmer.deduction.type.list</field>
+        <field name="model">fp.farmer.deduction.type</field>
+        <field name="arch" type="xml">
+            <list string="Deduction Types" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="kind"/>
+                <field name="product_id" context="{'default_type': 'service', 'default_purchase_ok': True}"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_fp_farmer_deduction_type" model="ir.actions.act_window">
+        <field name="name">Deduction Types</field>
+        <field name="res_model">fp.farmer.deduction.type</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Deductions and advances -->
+    <record id="view_fp_farmer_deduction_list" model="ir.ui.view">
+        <field name="name">fp.farmer.deduction.list</field>
+        <field name="model">fp.farmer.deduction</field>
+        <field name="arch" type="xml">
+            <list string="Deductions and Advances" decoration-muted="state in ('closed', 'cancelled')">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="farmer_id"/>
+                <field name="centre_id" optional="show"/>
+                <field name="type_id"/>
+                <field name="description" optional="hide"/>
+                <field name="amount" sum="Total"/>
+                <field name="instalment_amount" optional="show"/>
+                <field name="recovered_amount" sum="Total"/>
+                <field name="balance" sum="Total"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'" decoration-warning="state == 'approved'"
+                       decoration-success="state == 'closed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_farmer_deduction_form" model="ir.ui.view">
+        <field name="name">fp.farmer.deduction.form</field>
+        <field name="model">fp.farmer.deduction</field>
+        <field name="arch" type="xml">
+            <form string="Deduction">
+                <header>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'approved')"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="farmer_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="centre_id"/>
+                            <field name="type_id" readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="description"/>
+                            <field name="payment_ref"/>
+                        </group>
+                        <group>
+                            <field name="amount" readonly="state != 'draft'"/>
+                            <field name="instalment_amount" readonly="state not in ('draft', 'approved')"/>
+                            <field name="recovered_amount"/>
+                            <field name="balance"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Recoveries" name="recoveries">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="settlement_id"/>
+                                    <field name="amount" sum="Total"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fp_farmer_deduction_search" model="ir.ui.view">
+        <field name="name">fp.farmer.deduction.search</field>
+        <field name="model">fp.farmer.deduction</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="farmer_id"/>
+                <field name="centre_id"/>
+                <field name="type_id"/>
+                <filter name="open" string="Open" domain="[('state', '=', 'approved')]"/>
+                <filter name="draft" string="To Approve" domain="[('state', '=', 'draft')]"/>
+                <filter name="closed" string="Recovered" domain="[('state', '=', 'closed')]"/>
+                <group>
+                    <filter name="group_farmer" string="Farmer" context="{'group_by': 'farmer_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'type_id'}"/>
+                    <filter name="group_centre" string="Centre" context="{'group_by': 'centre_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fp_farmer_deduction" model="ir.actions.act_window">
+        <field name="name">Deductions and Advances</field>
+        <field name="res_model">fp.farmer.deduction</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record an advance, input sale or loan</p>
+            <p>Approved deductions are recovered from the farmer's next settlements, one instalment at a time.</p>
+        </field>
+    </record>
+
+    <!-- Settlements -->
+    <record id="view_fp_farmer_settlement_list" model="ir.ui.view">
+        <field name="name">fp.farmer.settlement.list</field>
+        <field name="model">fp.farmer.settlement</field>
+        <field name="arch" type="xml">
+            <list string="Farmer Settlements" decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="centre_ids" widget="many2many_tags" optional="show"/>
+                <field name="farmer_count"/>
+                <field name="total_qty" sum="Total"/>
+                <field name="gross_amount" sum="Total"/>
+                <field name="deduction_amount" sum="Total"/>
+                <field name="net_amount" sum="Total"/>
+                <field name="amount_due" sum="Total" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'" decoration-warning="state == 'computed'"
+                       decoration-success="state == 'billed'"/>
+                <field name="payment_status" widget="badge" optional="show" invisible="payment_status == 'none'"
+                       decoration-danger="payment_status == 'not_paid'" decoration-warning="payment_status == 'partial'"
+                       decoration-success="payment_status == 'paid'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_farmer_settlement_form" model="ir.ui.view">
+        <field name="name">fp.farmer.settlement.form</field>
+        <field name="model">fp.farmer.settlement</field>
+        <field name="arch" type="xml">
+            <form string="Farmer Settlement">
+                <header>
+                    <button name="action_compute" string="Compute" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_compute" string="Recompute" type="object" invisible="state != 'computed'"/>
+                    <button name="action_create_bills" string="Create Bills" type="object" class="btn-primary"
+                            invisible="state != 'computed'"/>
+                    <button name="action_post_bills" string="Post Bills" type="object" invisible="state != 'billed' or payment_status != 'none'"/>
+                    <button name="action_create_payment_run" string="Pay Farmers" type="object" class="btn-primary"
+                            invisible="state != 'billed' or payment_status not in ('not_paid', 'partial')"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('draft', 'cancelled')"
+                            confirm="Draft bills are deleted and the collections become unsettled again. Continue?"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,computed,billed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_bills" type="object" class="oe_stat_button" icon="fa-file-text-o"
+                                invisible="bill_count == 0">
+                            <field name="bill_count" widget="statinfo" string="Bills"/>
+                        </button>
+                        <button name="action_view_payment_runs" type="object" class="oe_stat_button" icon="fa-money"
+                                invisible="payment_run_count == 0">
+                            <field name="payment_run_count" widget="statinfo" string="Payment Runs"/>
+                        </button>
+                        <button name="action_view_collections" type="object" class="oe_stat_button" icon="fa-tint"
+                                invisible="state == 'draft'">
+                            <div class="o_stat_info"><span class="o_stat_text">Collections</span></div>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group string="Period">
+                            <field name="date_from" readonly="state not in ('draft', 'computed')"/>
+                            <field name="date_to" readonly="state not in ('draft', 'computed')"/>
+                            <field name="bill_date" readonly="state not in ('draft', 'computed')"/>
+                            <field name="centre_ids" widget="many2many_tags" placeholder="All centres"
+                                   readonly="state not in ('draft', 'computed')"/>
+                            <field name="farmer_ids" widget="many2many_tags" placeholder="All farmers"
+                                   readonly="state not in ('draft', 'computed')"/>
+                        </group>
+                        <group string="Totals">
+                            <field name="apply_deductions" readonly="state not in ('draft', 'computed')"/>
+                            <field name="journal_id" readonly="state not in ('draft', 'computed')"/>
+                            <field name="farmer_count"/>
+                            <field name="total_qty"/>
+                            <field name="gross_amount"/>
+                            <field name="deduction_amount"/>
+                            <field name="net_amount" class="fw-bold"/>
+                            <field name="payment_status" widget="badge" invisible="payment_status == 'none'"
+                                   decoration-danger="payment_status == 'not_paid'"
+                                   decoration-warning="payment_status == 'partial'"
+                                   decoration-success="payment_status == 'paid'"/>
+                            <field name="amount_paid" invisible="payment_status == 'none'"/>
+                            <field name="amount_due" invisible="payment_status == 'none'"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Farmers" name="lines">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="farmer_code"/>
+                                    <field name="farmer_id"/>
+                                    <field name="centre_id" optional="show"/>
+                                    <field name="collection_count"/>
+                                    <field name="quantity" sum="Total"/>
+                                    <field name="gross_amount" sum="Total"/>
+                                    <field name="deduction_amount" sum="Total"/>
+                                    <field name="net_amount" sum="Total"/>
+                                    <field name="payment_mode" optional="show"/>
+                                    <field name="bank_account_id" optional="show"/>
+                                    <field name="bill_id" optional="show"/>
+                                    <field name="amount_residual" sum="Total" optional="show"/>
+                                    <field name="payment_state" widget="badge" optional="show"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <group>
+                                            <field name="farmer_id"/>
+                                            <field name="centre_id"/>
+                                            <field name="bank_account_id"/>
+                                            <field name="bill_id"/>
+                                        </group>
+                                        <group>
+                                            <field name="quantity"/>
+                                            <field name="gross_amount"/>
+                                            <field name="deduction_amount"/>
+                                            <field name="net_amount"/>
+                                            <field name="currency_id" invisible="1"/>
+                                        </group>
+                                    </group>
+                                    <field name="deduction_line_ids">
+                                        <list>
+                                            <field name="deduction_id"/>
+                                            <field name="type_id"/>
+                                            <field name="amount"/>
+                                            <field name="currency_id" column_invisible="True"/>
+                                        </list>
+                                    </field>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fp_farmer_settlement_search" model="ir.ui.view">
+        <field name="name">fp.farmer.settlement.search</field>
+        <field name="model">fp.farmer.settlement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="centre_ids"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="computed" string="To Bill" domain="[('state', '=', 'computed')]"/>
+                <filter name="billed" string="Billed" domain="[('state', '=', 'billed')]"/>
+                <separator/>
+                <filter name="to_pay" string="To Pay" domain="[('payment_status', 'in', ('not_paid', 'partial'))]"/>
+                <filter name="paid" string="Paid" domain="[('payment_status', '=', 'paid')]"/>
+                <filter name="date_to" string="Period End" date="date_to"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fp_farmer_settlement" model="ir.actions.act_window">
+        <field name="name">Farmer Settlements</field>
+        <field name="res_model">fp.farmer.settlement</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Start the first payment run</p>
+            <p>Pick a period, compute what each farmer earned and owes, then create one vendor bill per farmer.</p>
+        </field>
+    </record>
+
+    <!-- Vendor bills of farmers -->
+    <record id="action_fp_farmer_bills" model="ir.actions.act_window">
+        <field name="name">Farmer Bills</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type', 'in', ('in_invoice', 'in_refund')), ('partner_id.is_farmer', '=', True)]</field>
+        <field name="context">{'default_move_type': 'in_invoice'}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('account.view_in_invoice_bill_tree')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('account.view_move_form')})]"/>
+        <field name="search_view_id" ref="account.view_account_invoice_filter"/>
+    </record>
+</odoo>

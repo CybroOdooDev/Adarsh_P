@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="fp_planning.ShiftRosterCalendarController" t-inherit="web.CalendarController" t-inherit-mode="primary">
+        <xpath expr="//button[hasclass('o_calendar_button_today')]" position="after">
+            <button
+                t-if="!this.props.context.fp_hide_planning_buttons"
+                class="btn btn-primary d-print-none ms-1"
+                t-on-click.stop="() => this.onClickAddShift()">
+                Add Shift
+            </button>
+            <button
+                t-if="!this.props.context.fp_hide_planning_buttons"
+                class="btn btn-success d-print-none ms-1"
+                t-on-click.stop="() => this.onClickPublish()">
+                Publish
+            </button>
+            <button
+                t-if="!this.props.context.fp_hide_planning_buttons"
+                class="btn btn-secondary d-print-none ms-1"
+                t-on-click.stop="() => this.onClickCopyPreviousWeek()">
+                Copy Previous Week
+            </button>
+        </xpath>
+    </t>
+</templates>

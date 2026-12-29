@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Workforce planning dashboard (shared parts: fp_base dashboard_kit) -->
+    <t t-name="fp_planning.Dashboard">
+        <div class="o_action o_fpp o_fpp_workforce overflow-auto">
+            <t t-set="d" t-value="this.state.data"/>
+            <div class="o_fpp_page" t-att-class="this.state.loading ? 'o_fpp_loading' : ''">
+
+                <div t-if="d and d.no_access" class="o_fpp_card o_fpp_empty">
+                    You do not have access to the shift planning.
+                </div>
+
+                <t t-if="d and !d.no_access">
+                <t t-call="fp_base.DashboardHero"/>
+
+                <!-- ============================================ filters -->
+                <div class="o_fpp_filters">
+                    <div class="o_fpp_periods" role="group" aria-label="Period">
+                        <t t-foreach="d.periods" t-as="period" t-key="period.key">
+                            <button type="button" t-att-class="period.key === d.period ? 'o_fpp_on' : ''"
+                                    t-att-aria-pressed="period.key === d.period ? 'true' : 'false'"
+                                    t-on-click="() => this.setPeriod(period.key)" t-out="period.label"/>
+                        </t>
+                    </div>
+                    <select t-if="d.shifts.length > 1" class="o_fpp_select" aria-label="Shift"
+                            t-on-change="(ev) => this.setShift(ev.target.value)">
+                        <option value="" t-att-selected="!d.shift_id">All shifts</option>
+                        <t t-foreach="d.shifts" t-as="shift" t-key="shift.id">
+                            <option t-att-value="shift.id" t-att-selected="shift.id === d.shift_id" t-out="shift.name"/>
+                        </t>
+                    </select>
+                    <div class="o_fpp_range">
+                        <span t-out="this.rangeLabel"/>
+                        <button type="button" class="o_fpp_refresh" aria-label="Refresh" title="Refresh"
+                                t-on-click="() => this.load()">
+                            <FpIcon name="'refresh'"/>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ============================================ now, the week and the shifts -->
+                <div class="o_fpp_grid o_fpp_grid_3">
+                    <section class="o_fpp_card o_fpp_dark o_fpp_now">
+                        <t t-if="d.now">
+                            <div class="o_fpp_card_head">
+                                <div>
+                                    <h3>On shift now</h3>
+                                    <p><t t-out="d.now.name"/>, <t t-out="this.hours(d.now)"/></p>
+                                </div>
+                                <button t-if="d.now.workers" type="button" class="o_fpp_link" t-on-click="() => this.open(d.now.action)">
+                                    Open<FpIcon name="'chevron'"/>
+                                </button>
+                            </div>
+                            <FpRings rings="this.nowRings" value="'' + d.now.workers" label="this.nowWorkers"/>
+                            <div t-if="d.now.workers" class="o_fpp_now_faces"><FpFaces faces="d.now.faces" total="d.now.workers"/></div>
+                            <div class="o_fpp_facts o_fpp_facts_2">
+                                <div>
+                                    <span><i class="o_fpp_ring_a"/>Time left</span>
+                                    <b t-out="this.formatMinutes(d.now.minutes_left)"/>
+                                </div>
+                                <div>
+                                    <span><i class="o_fpp_ring_b"/>On a line</span>
+                                    <b><t t-out="d.now.on_line"/> of <t t-out="d.now.workers"/></b>
+                                </div>
+                            </div>
+                        </t>
+                        <div t-else="" class="o_fpp_empty">No shift runs at this time.</div>
+                    </section>
+
+                    <section class="o_fpp_card o_fpp_week">
+                        <h3>Week coverage</h3>
+                        <p>People planned per shift and day</p>
+                        <div class="o_fpp_heat_wrap">
+                            <table class="o_fpp_heat">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Shift</th>
+                                        <th t-foreach="d.coverage.days" t-as="day" t-key="day.date" scope="col"
+                                            t-attf-class="{{day.today ? 'o_fpp_day_today' : ''}} {{day.on ? 'o_fpp_day_on' : ''}}">
+                                            <t t-out="this.weekday(day)"/><b t-out="day.date.slice(8)"/>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="d.coverage.rows" t-as="row" t-key="row.id">
+                                        <th scope="row"><t t-out="row.name"/><small t-out="this.hours(row)"/></th>
+                                        <td t-foreach="row.cells" t-as="cell" t-key="cell.date">
+                                            <button type="button" class="o_fpp_heat_cell" t-att-class="cell.value ? '' : 'o_fpp_heat_none'"
+                                                    t-att-style="this.cellStyle(cell)" t-att-title="this.cellTitle(row, cell)"
+                                                    t-att-aria-label="this.cellTitle(row, cell)" t-att-data-date="cell.date"
+                                                    t-on-click="() => this.open(cell.action)">
+                                                <t t-out="cell.value or '–'"/><i t-if="cell.draft"/>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot t-if="d.coverage.rows.length > 1">
+                                    <tr>
+                                        <th scope="row">All shifts</th>
+                                        <td t-foreach="d.coverage.totals" t-as="total" t-key="total_index" t-out="total"/>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <div class="o_fpp_heat_key">
+                            <span>Fewer<i class="o_fpp_heat_ramp"/>More people</span>
+                            <span><i class="o_fpp_heat_dot"/>Has shifts to publish</span>
+                        </div>
+                    </section>
+
+                    <section t-if="d.has_plan" class="o_fpp_card o_fpp_shifts">
+                        <h3>Shifts</h3>
+                        <p t-out="this.periodLabel"/>
+                        <FpDonut parts="d.parts" unit="this.shiftUnit" open="this.openAction"/>
+                    </section>
+                    <!-- nothing planned yet -->
+                    <section t-else="" class="o_fpp_card o_fpp_start">
+                        <FpIcon name="'plan'"/>
+                        <h3>No shifts planned</h3>
+                        <p>Choose the workers, the dates and the shift.</p>
+                        <button type="button" class="o_fpp_primary" t-on-click="() => this.addShifts()">Add shifts</button>
+                    </section>
+                </div>
+
+                <t t-if="d.has_plan">
+                <!-- ============================================ ready to work and hours -->
+                <div class="o_fpp_grid">
+                    <section class="o_fpp_card o_fpp_ready">
+                        <h3>Ready to work</h3>
+                        <p t-out="this.periodLabel"/>
+                        <FpGauges gauges="this.gauges" open="this.openAction"/>
+                    </section>
+                    <section class="o_fpp_card o_fpp_roles">
+                        <h3>Hours by role</h3>
+                        <p t-out="this.periodLabel"/>
+                        <t t-foreach="d.roles" t-as="role" t-key="role.id">
+                            <button type="button" class="o_fpp_rank" t-on-click="() => this.open(role.action)">
+                                <span class="o_fpp_rank_head">
+                                    <span class="o_fpp_rank_name"><t t-out="role.name"/> <small><t t-out="role.count"/> <t t-if="role.count === 1">worker</t><t t-else="">workers</t></small></span>
+                                    <b><t t-out="this.formatNumber(role.hours)"/> h</b>
+                                </span>
+                                <span class="o_fpp_progress"><i t-att-style="'width: ' + role.pct + '%'"/></span>
+                            </button>
+                        </t>
+                        <div t-if="!d.roles.length" class="o_fpp_empty">No planned hours.</div>
+                    </section>
+                </div>
+
+                <!-- ============================================ crews and what waits -->
+                <div class="o_fpp_grid">
+                    <section class="o_fpp_card o_fpp_crews">
+                        <div class="o_fpp_card_head">
+                            <div>
+                                <h3>Line crews</h3>
+                                <p>Not confirmed yet first</p>
+                            </div>
+                            <button t-if="d.crews_total" type="button" class="o_fpp_link" t-on-click="() => this.open(d.crews_action)">
+                                View all <t t-out="d.crews_total"/><FpIcon name="'chevron'"/>
+                            </button>
+                        </div>
+                        <div t-if="d.crews.length" class="o_fpp_table_wrap">
+                            <table class="o_fpp_table">
+                                <thead>
+                                    <tr><th>Production line</th><th>Shift</th><th>Crew</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="d.crews" t-as="crew" t-key="crew.id">
+                                        <tr tabindex="0" t-on-click="() => this.open(crew.action)"
+                                            t-on-keydown="(ev) => ev.key === 'Enter' and this.open(crew.action)">
+                                            <td class="o_fpp_cell_wide" t-att-title="crew.line" t-out="crew.line"/>
+                                            <td><t t-out="crew.shift"/><small t-out="this.formatDate(crew.date)"/></td>
+                                            <td>
+                                                <FpFaces t-if="crew.count" faces="crew.faces" total="crew.count"/>
+                                                <t t-else="">Nobody yet</t>
+                                            </td>
+                                            <td><span class="o_fpp_badge" t-att-class="this.stateClass(crew.state)" t-out="crew.state_label"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div t-else="" class="o_fpp_empty">No crew on a line yet.</div>
+                    </section>
+                    <section class="o_fpp_card o_fpp_attention">
+                        <h3>Needs attention</h3>
+                        <p>Click a line to open it</p>
+                        <t t-call="fp_base.DashboardAttention"/>
+                    </section>
+                </div>
+                </t>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

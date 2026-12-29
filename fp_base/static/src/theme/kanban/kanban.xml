@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- head of a column: a coloured flag, the name and the number of cards in a pill -->
+    <t t-name="fp_base.KanbanHeader" t-inherit="web.KanbanHeader" t-inherit-mode="extension">
+        <xpath expr="//div[@t-if='!group.isFolded']/span[hasclass('text-truncate')]" position="before">
+            <span class="o_fp_column_icon" aria-hidden="true"><i class="fa fa-flag"/></span>
+        </xpath>
+        <xpath expr="//div[@t-if='!group.isFolded']/span[@t-if]" position="attributes">
+            <attribute name="t-if">!props.list.model.useSampleModel and (!progressBar or props.progressBarState.progressAttributes.sumField)</attribute>
+            <attribute name="t-esc">group.count</attribute>
+            <attribute name="class">o_fp_column_count</attribute>
+        </xpath>
+    </t>
+
+</templates>

@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_ccp_view_list" model="ir.ui.view">
+        <field name="name">fp.ccp.list</field>
+        <field name="model">fp.ccp</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="parameter_id"/>
+                <field name="limit_text"/>
+                <field name="hazard_ids" widget="many2many_tags" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_ccp_view_form" model="ir.ui.view">
+        <field name="name">fp.ccp.form</field>
+        <field name="model">fp.ccp</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="parameter_id"/>
+                            <field name="quantity_kind" invisible="1"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Critical limit">
+                            <field name="limit_type"/>
+                            <label for="min_limit_display" invisible="limit_type == 'max'"/>
+                            <div class="o_row" invisible="limit_type == 'max'">
+                                <field name="min_limit_display"/>
+                                <field name="limit_unit_label" nolabel="1"/>
+                            </div>
+                            <label for="max_limit_display" invisible="limit_type == 'min'"/>
+                            <div class="o_row" invisible="limit_type == 'min'">
+                                <field name="max_limit_display"/>
+                                <field name="limit_unit_label" nolabel="1"/>
+                            </div>
+                            <field name="min_limit" invisible="1"/>
+                            <field name="max_limit" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="hazard_ids" widget="many2many_tags"/>
+                        <field name="monitoring_method"/>
+                        <field name="corrective_action"/>
+                        <field name="description" placeholder="Description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_ccp_view_search" model="ir.ui.view">
+        <field name="name">fp.ccp.search</field>
+        <field name="model">fp.ccp</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name or code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="parameter_id"/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_parameter" string="Parameter" context="{'group_by': 'parameter_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_ccp_action" model="ir.actions.act_window">
+        <field name="name">Critical Control Points</field>
+        <field name="res_model">fp.ccp</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first critical control point</p>
+        </field>
+    </record>
+</odoo>

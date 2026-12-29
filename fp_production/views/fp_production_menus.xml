@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Production: its own area of the Food Processing app, after Procurement -->
+    <menuitem id="menu_fp_production_root" name="Production" parent="fp_base.menu_fp_root" sequence="27"
+              groups="fp_base.group_fp_user"/>
+    <!-- Production dashboard: first screen of the area -->
+    <record id="action_fp_production_dashboard" model="ir.actions.client">
+        <field name="name">Production Dashboard</field>
+        <field name="tag">fp_production.dashboard</field>
+    </record>
+    <menuitem id="menu_fp_production_dashboard" name="Dashboard" parent="menu_fp_production_root"
+              sequence="1" action="action_fp_production_dashboard" groups="fp_base.group_fp_user"/>
+
+    <menuitem id="menu_fp_manufacturing_orders" name="Manufacturing Orders" parent="menu_fp_production_root"
+              sequence="10" action="fp_mrp_production_action" groups="mrp.group_mrp_user"/>
+    <menuitem id="menu_fp_line_tablet" name="Line Tablet" parent="menu_fp_production_root"
+              sequence="12" action="fp_process_stage_tablet_action" groups="fp_base.group_fp_user"/>
+    <menuitem id="menu_fp_production_schedule" name="Production Schedule" parent="menu_fp_production_root"
+              sequence="13" action="fp_production_schedule_action" groups="mrp.group_mrp_user"/>
+    <menuitem id="menu_fp_line_board" name="Line Board" parent="menu_fp_production_root"
+              sequence="14" action="fp_line_board_action" groups="mrp.group_mrp_user"/>
+    <menuitem id="menu_fp_weigh_lines" name="Weigh-Up &amp; Dispensing" parent="menu_fp_production_root"
+              sequence="15" action="fp_weigh_line_action" groups="fp_production.group_fp_weigh_dispense"/>
+    <menuitem id="menu_fp_disassembly" name="Disassembly Orders" parent="menu_fp_production_root"
+              sequence="18" action="fp_disassembly_action" groups="fp_production.group_fp_disassembly"/>
+    <menuitem id="menu_fp_packing_orders" name="Packing Orders" parent="menu_fp_production_root"
+              sequence="19" action="fp_packing_order_action" groups="fp_production.group_fp_packing"/>
+    <menuitem id="menu_fp_rework_orders" name="Rework Orders" parent="menu_fp_production_root"
+              sequence="20" action="fp_rework_order_action" groups="fp_production.group_fp_rework"/>
+    <menuitem id="menu_fp_process_stages" name="Process Stages" parent="menu_fp_production_root"
+              sequence="25" action="fp_process_stage_action" groups="fp_base.group_fp_user"/>
+    <menuitem id="menu_fp_process_readings" name="Parameter Readings" parent="menu_fp_production_root"
+              sequence="30" action="fp_process_reading_action" groups="fp_base.group_fp_user"/>
+    <menuitem id="menu_fp_production_waste" name="Waste" parent="menu_fp_production_root"
+              sequence="40" action="fp_production_waste_action" groups="fp_base.group_fp_user"/>
+    <menuitem id="menu_fp_production_downtime" name="Downtime" parent="menu_fp_production_root"
+              sequence="50" action="fp_stage_downtime_action" groups="fp_base.group_fp_user"/>
+
+    <menuitem id="menu_fp_production_analysis" name="Analysis" parent="menu_fp_production_root" sequence="80"
+              groups="fp_base.group_fp_user"/>
+    <menuitem id="menu_fp_production_yield" name="Yield and Loss" parent="menu_fp_production_analysis"
+              sequence="10" action="fp_stage_yield_action"/>
+
+    <menuitem id="menu_fp_production_config" name="Configuration" parent="menu_fp_production_root" sequence="90"
+              groups="fp_base.group_fp_manager"/>
+    <menuitem id="menu_fp_waste_categories" name="Waste Categories" parent="menu_fp_production_config"
+              sequence="10" action="fp_waste_category_action"/>
+    <menuitem id="menu_fp_waste_disposals" name="Disposal Methods" parent="menu_fp_production_config"
+              sequence="20" action="fp_waste_disposal_action"/>
+    <menuitem id="menu_fp_stop_reasons" name="Stop Reasons" parent="menu_fp_production_config"
+              sequence="30" action="fp_stop_reason_action" groups="mrp.group_mrp_manager"/>
+    <menuitem id="menu_fp_loss_reasons_production" name="Loss Reasons" parent="menu_fp_production_config"
+              sequence="40" action="fp_base.fp_loss_reason_action"/>
+
+    <menuitem id="menu_fp_production_analysis_reporting" name="Production Analysis" parent="fp_base.menu_fp_reporting" sequence="30"
+              groups="fp_base.group_fp_user"/>
+    <menuitem id="menu_fp_production_waste_analysis" name="Waste Analysis" parent="menu_fp_production_analysis_reporting"
+              sequence="10" action="fp_production_waste_analysis_action"/>
+    <menuitem id="menu_fp_production_oee" name="OEE" parent="menu_fp_production_analysis_reporting"
+              sequence="20" action="fp_stage_oee_action"/>
+</odoo>

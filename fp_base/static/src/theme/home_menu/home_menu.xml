@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="fp_base.HomeMenu">
+        <div t-if="this.state.open" class="o_fp_home_menu" role="dialog" aria-label="Home Menu">
+            <!-- Background: the plant, from the gate to the truck carrying the products -->
+            <section class="o_fp_home_art" aria-label="Food processing line">
+                <div class="o_fp_plant">
+                    <img class="o_fp_blueprint" src="/fp_base/static/src/img/theme/blueprint_layer.svg" alt="" draggable="false"/>
+                    <img class="o_fp_plant_drawing" src="/fp_base/static/src/img/theme/plant_backdrop.svg" alt="" draggable="false"/>
+                    <div class="o_fp_plant_zones">
+                        <t t-foreach="this.stations" t-as="station" t-key="station.key">
+                            <t t-set="available" t-value="this.isStationAvailable(station)"/>
+                            <button type="button" class="o_fp_plant_zone"
+                                t-att-class="{ 'o_fp_plant_zone_missing': !available }"
+                                t-attf-style="left: {{station.x}}%; top: {{station.y}}%;"
+                                t-att-disabled="!available"
+                                t-att-title="available ? station.label : station.label + ' (not installed)'"
+                                t-on-click="() => this.onStationClick(station)">
+                                <t t-out="station.label"/>
+                            </button>
+                        </t>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Swooshes in the bottom right corner -->
+            <svg class="o_fp_swoosh" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+                <path class="o_fp_swoosh_back" d="M1200 600V110C1040 380 700 545 240 600Z"/>
+                <path class="o_fp_swoosh_mid" d="M1200 600V185C1045 420 725 555 330 600Z"/>
+                <path class="o_fp_swoosh_front" d="M1200 600V235C1065 450 770 570 410 600Z"/>
+            </svg>
+
+            <div class="o_fp_home_layout">
+                <!-- Search and apps, centred over the drawing -->
+                <section class="o_fp_home_main">
+                    <!-- From Uiverse.io by Lakshay-art - https://uiverse.io/Lakshay-art/curvy-earwig-22
+                         MIT License, Copyright (c) Lakshay-art (Lakshay Gupta)
+                         Glowing search field, recoloured to cocoa and tangerine, white
+                         inside; the filter button is left out. -->
+                    <div class="o_fp_home_search">
+                        <div class="o_fp_gs_main">
+                            <input type="text" class="o_fp_gs_input" placeholder="Search..."
+                                autocomplete="off" t-ref="searchInput"
+                                t-on-input="this.onSearchInput" t-on-keydown="this.onSearchKeydown"/>
+                            <div class="o_fp_gs_icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke-width="2"
+                                    stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                                    <circle stroke="#B98A6E" r="8" cy="11" cx="11"/>
+                                    <line stroke="#B98A6E" y2="16.65" y1="22" x2="16.65" x1="22"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Search results -->
+                    <div t-if="this.state.query.trim()" class="o_fp_home_results">
+                        <t t-set="fpResults" t-value="this.results"/>
+                        <a t-foreach="fpResults" t-as="result" t-key="result.id"
+                            t-att-href="result.href" class="o_fp_home_result"
+                            t-att-class="{ 'o_focused': result_index === this.state.focusedIndex }"
+                            t-on-click="(ev) => this.onResultClick(result, ev)">
+                            <img t-if="result.isApp and this.appIcon(result)" class="o_fp_result_icon" t-att-src="this.appIcon(result)" alt=""/>
+                            <span t-elif="result.isApp" class="o_fp_result_icon o_fp_result_icon_font"
+                                t-attf-style="color: {{result.webIcon.color}}; background-color: {{result.webIcon.backgroundColor}};">
+                                <i t-att-class="result.webIcon.icon"/>
+                            </span>
+                            <span class="o_fp_result_label">
+                                <span t-if="result.parents" class="o_fp_result_parents"><t t-out="result.parents"/> / </span>
+                                <t t-out="result.label"/>
+                            </span>
+                            <span t-if="result.isApp" class="o_fp_result_badge">App</span>
+                        </a>
+                        <div t-if="!fpResults.length" class="o_fp_home_noresult">No result</div>
+                    </div>
+
+                    <!-- Apps: pages of three rows, turned by swiping -->
+                    <t t-else="">
+                        <t t-set="fpPages" t-value="this.pages"/>
+                        <div class="o_fp_pages" t-ref="pagesEl"
+                            t-att-class="{ 'o_fp_pages_single': fpPages.length &lt; 2 }"
+                            t-on-scroll="this.onPagesScroll" t-on-wheel="this.onPagesWheel"
+                            t-on-pointerdown="this.onPointerDown">
+                            <div t-foreach="fpPages" t-as="page" t-key="page_index" class="o_fp_page"
+                                t-attf-style="--fp-cols: {{this.columns}};"
+                                t-att-aria-hidden="page_index === this.currentPage ? null : 'true'">
+                                <a t-foreach="page" t-as="app" t-key="app.id"
+                                    t-att-href="app.href" class="o_fp_app" t-att-data-menu-xmlid="app.xmlid" t-att-data-menu-id="app.id"
+                                    t-att-tabindex="page_index === this.currentPage ? null : -1"
+                                    t-attf-style="animation-delay: {{this.appDelay(app_index)}}ms;"
+                                    draggable="false"
+                                    t-on-click="(ev) => this.onAppClick(app, ev)">
+                                    <span class="o_fp_app_tile">
+                                        <img t-if="this.appIcon(app)" class="o_fp_app_icon" t-att-src="this.appIcon(app)" alt="" draggable="false"/>
+                                        <span t-else="" class="o_fp_app_icon o_fp_app_icon_font"
+                                            t-attf-style="color: {{app.webIcon.color}}; background-color: {{app.webIcon.backgroundColor}};">
+                                            <i t-att-class="app.webIcon.icon"/>
+                                        </span>
+                                    </span>
+                                    <span class="o_fp_app_name" t-out="app.label"/>
+                                    <span class="o_fp_app_grip" title="Drag to move" aria-hidden="true"
+                                        t-on-click.stop.prevent="() => {}"/>
+                                </a>
+                            </div>
+                        </div>
+                    </t>
+                </section>
+            </div>
+        </div>
+    </t>
+
+</templates>

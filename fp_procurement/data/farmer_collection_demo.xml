@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Demo runs with Shift-based collection on (Settings > Food Processing); set once, at install -->
+        <function model="res.groups" name="write"
+                  eval="[[ref('base.group_user')], {'implied_ids': [(4, ref('fp_procurement.group_fp_collection_shift'))]}]"/>
+
+        <!-- Product collected from farmers: paid its Cost, 40.00 per litre -->
+        <record id="demo_product_raw_milk" model="product.product">
+            <field name="name">Raw Cow Milk</field>
+            <field name="type">consu</field>
+            <field name="is_storable" eval="True"/>
+            <field name="purchase_ok" eval="True"/>
+            <field name="fp_farmer_collectable" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="uom_id" ref="uom.product_uom_litre"/>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+            <field name="standard_price">40.0</field>
+            <field name="fp_shift_pricing" eval="True"/>
+        </record>
+        <!-- Shift-wise pricing: evening milk is paid 1.00 less; Morning has no line, so it is paid the Cost -->
+        <record id="demo_shift_price_evening" model="fp.product.shift.price">
+            <field name="product_tmpl_id" model="product.product"
+                   eval="obj(ref('fp_procurement.demo_product_raw_milk')).product_tmpl_id.id"/>
+            <field name="shift_id" ref="collection_shift_evening"/>
+            <field name="price">39.0</field>
+        </record>
+
+        <!-- Centres -->
+        <record id="demo_centre_north" model="fp.collection.centre">
+            <field name="name">North Village Centre</field>
+            <field name="code">CC-N01</field>
+            <field name="centre_type">chilling</field>
+            <field name="has_chilling" eval="True"/>
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="village">Northfield</field>
+            <field name="capacity">5000</field>
+            <field name="capacity_uom_id" ref="uom.product_uom_litre"/>
+            <field name="manager_id" ref="base.user_admin"/>
+            <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+            <field name="shift_ids" eval="[(6, 0, [ref('collection_shift_morning'), ref('collection_shift_evening')])]"/>
+        </record>
+        <record id="demo_centre_south" model="fp.collection.centre">
+            <field name="name">South Agent Point</field>
+            <field name="code">CC-S01</field>
+            <field name="centre_type">agent</field>
+            <field name="warehouse_id" ref="stock.warehouse0"/>
+            <field name="village">Southbrook</field>
+            <field name="capacity">1500</field>
+            <field name="capacity_uom_id" ref="uom.product_uom_litre"/>
+            <field name="shift_ids" eval="[(6, 0, [ref('collection_shift_morning')])]"/>
+        </record>
+
+        <!-- Farmers -->
+        <record id="demo_farmer_1" model="res.partner">
+            <field name="name">Anil Mathew</field>
+            <field name="is_farmer" eval="True"/>
+            <field name="farmer_state">active</field>
+            <field name="collection_centre_id" ref="demo_centre_north"/>
+            <field name="farmer_village">Northfield</field>
+            <field name="farmer_herd_size">6</field>
+            <field name="farmer_product_ids" eval="[(6, 0, [ref('demo_product_raw_milk')])]"/>
+            <field name="phone">+91 90000 10001</field>
+            <field name="farmer_payment_mode">bank</field>
+        </record>
+        <record id="demo_farmer_1_bank" model="res.partner.bank">
+            <field name="partner_id" ref="demo_farmer_1"/>
+            <field name="account_number">50100012345678</field>
+            <field name="holder_name">Anil Mathew</field>
+            <field name="bank_name">Northfield Co-operative Bank</field>
+            <field name="bank_bic">NFCB0000123</field>
+        </record>
+        <record id="demo_farmer_2" model="res.partner">
+            <field name="name">Beena Joseph</field>
+            <field name="is_farmer" eval="True"/>
+            <field name="farmer_state">active</field>
+            <field name="collection_centre_id" ref="demo_centre_north"/>
+            <field name="farmer_village">Northfield</field>
+            <field name="farmer_herd_size">3</field>
+            <field name="farmer_certification">organic</field>
+            <field name="farmer_product_ids" eval="[(6, 0, [ref('demo_product_raw_milk')])]"/>
+            <field name="phone">+91 90000 10002</field>
+            <field name="farmer_payment_mode">cash</field>
+        </record>
+        <record id="demo_farmer_3" model="res.partner">
+            <field name="name">Chandran Pillai</field>
+            <field name="is_farmer" eval="True"/>
+            <field name="farmer_state">active</field>
+            <field name="collection_centre_id" ref="demo_centre_south"/>
+            <field name="farmer_village">Southbrook</field>
+            <field name="farmer_herd_size">10</field>
+            <field name="farmer_product_ids" eval="[(6, 0, [ref('demo_product_raw_milk')])]"/>
+            <field name="farmer_payment_mode">mobile</field>
+            <field name="farmer_mobile_wallet">+91 90000 10003</field>
+            <field name="farmer_mobile_provider">UPI</field>
+        </record>
+        <record id="demo_farmer_4" model="res.partner">
+            <field name="name">Devi Raman</field>
+            <field name="is_farmer" eval="True"/>
+            <field name="farmer_state">draft</field>
+            <field name="collection_centre_id" ref="demo_centre_south"/>
+            <field name="farmer_village">Southbrook</field>
+            <field name="farmer_product_ids" eval="[(6, 0, [ref('demo_product_raw_milk')])]"/>
+        </record>
+
+        <!-- Rate chart: base 40 per litre, +0.50 for each 0.1 % fat above 3.5,
+             -2 when SNF is below 8.0, reject below 3.0 % fat -->
+
+
+        <!-- Today's evening shift sheet at the North centre (still open) -->
+        <record id="demo_shift_sheet_north_evening" model="fp.collection.shift.sheet">
+            <field name="centre_id" ref="demo_centre_north"/>
+            <field name="shift_id" ref="collection_shift_evening"/>
+            <field name="product_id" ref="demo_product_raw_milk"/>
+        </record>
+
+        <!-- Collections of today -->
+        <record id="demo_collection_1" model="fp.farmer.collection">
+            <field name="shift_id" ref="collection_shift_morning"/>
+            <field name="centre_id" ref="demo_centre_north"/>
+            <field name="farmer_id" ref="demo_farmer_1"/>
+            <field name="product_id" ref="demo_product_raw_milk"/>
+            <field name="quantity">12.5</field>
+        </record>
+        <record id="demo_collection_2" model="fp.farmer.collection">
+            <field name="shift_id" ref="collection_shift_morning"/>
+            <field name="centre_id" ref="demo_centre_north"/>
+            <field name="farmer_id" ref="demo_farmer_2"/>
+            <field name="product_id" ref="demo_product_raw_milk"/>
+            <field name="quantity">8.0</field>
+        </record>
+        <record id="demo_collection_3" model="fp.farmer.collection">
+            <field name="shift_id" ref="collection_shift_morning"/>
+            <field name="centre_id" ref="demo_centre_south"/>
+            <field name="farmer_id" ref="demo_farmer_3"/>
+            <field name="product_id" ref="demo_product_raw_milk"/>
+            <field name="quantity">20.0</field>
+        </record>
+        <record id="demo_collection_4" model="fp.farmer.collection">
+            <field name="shift_sheet_id" ref="demo_shift_sheet_north_evening"/>
+            <field name="shift_id" ref="collection_shift_evening"/>
+            <field name="centre_id" ref="demo_centre_north"/>
+            <field name="farmer_id" ref="demo_farmer_1"/>
+            <field name="product_id" ref="demo_product_raw_milk"/>
+            <field name="quantity">10.0</field>
+        </record>
+        <function model="fp.farmer.collection" name="action_confirm"
+                  eval="[[ref('demo_collection_1'), ref('demo_collection_2'), ref('demo_collection_3')]]"/>
+
+        <!-- An advance recovered at 500 per settlement -->
+        <record id="demo_deduction_advance" model="fp.farmer.deduction">
+            <field name="farmer_id" ref="demo_farmer_1"/>
+            <field name="type_id" ref="deduction_type_advance"/>
+            <field name="description">Advance for cattle feed</field>
+            <field name="amount">1500</field>
+            <field name="instalment_amount">500</field>
+            <field name="state">approved</field>
+        </record>
+    </data>
+</odoo>

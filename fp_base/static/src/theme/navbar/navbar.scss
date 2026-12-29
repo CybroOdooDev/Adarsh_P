@@ -1,0 +1,514 @@
+// Navbar in three islands: app, menus, user tools. They float on the beige strip
+// that goes on below with the page title.
+
+$fp-island: $fp-cocoa-dark;
+$fp-island-height: 44px;
+$fp-island-gap: 14px; // sides of the page and between islands
+$fp-more-width: 74px; // the button of the menus that do not fit
+$fp-pill-inset: 5px; // from the edge of an island to a pill in it
+$fp-nav-text: #EBD3C2;
+$fp-nav-text-strong: #FFF3E8;
+$fp-nav-hover: rgba($fp-tangerine-light, .14);
+
+@mixin fp-nav-focus {
+    outline: 2px solid $fp-tangerine;
+    outline-offset: -2px;
+}
+
+.o_main_navbar {
+    --o-navbar-badge-bg: #{$fp-tangerine};
+    --o-navbar-badge-color: #{$fp-ink};
+    --o-navbar-badge-text-shadow: none;
+    --Navbar-entry-height: #{$fp-island-height - $fp-pill-inset * 2};
+    --NavBar-entry-color: #{$fp-nav-text};
+    --NavBar-entry-color--hover: #{$fp-nav-text-strong};
+    --NavBar-entry-color--active: #{$fp-nav-text-strong};
+    --NavBar-brand-color: #{$fp-nav-text-strong};
+
+    align-items: center;
+    gap: $fp-island-gap;
+    min-width: 0 !important;
+    max-width: 100%;
+    padding: 0 $fp-island-gap;
+    border-bottom: 0 !important;
+    background: $fp-strip !important;
+
+    // bg-inherit would paint a box behind each tool
+    .bg-inherit {
+        background: transparent !important;
+    }
+}
+
+.o_main_navbar .o_fp_nav_start,
+.o_main_navbar .o_menu_systray {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    height: $fp-island-height;
+    padding: 0 $fp-pill-inset;
+    border-radius: $fp-island-height * .5;
+    background: $fp-island !important;
+    box-shadow: none;
+}
+
+// ---------------------------------------------------------------- app
+.o_main_navbar .o_fp_nav_start {
+    flex: 0 0 auto;
+
+    .o_fp_home_toggle {
+        display: grid;
+        place-items: center;
+        width: $fp-island-height - $fp-pill-inset * 2;
+        height: $fp-island-height - $fp-pill-inset * 2;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        color: $fp-nav-text-strong;
+        background: transparent;
+        font-size: 1.15em;
+        transition: background-color .15s;
+
+        &:hover {
+            background: $fp-nav-hover;
+        }
+
+        &:focus-visible {
+            @include fp-nav-focus;
+        }
+    }
+
+    .o_fp_nav_icon {
+        width: 28px;
+        height: 28px;
+        margin-left: 4px;
+        padding: 3px;
+        border-radius: 9px;
+        background: #FFF8F1;
+        object-fit: contain;
+    }
+
+    .o_menu_brand {
+        margin: 0;
+        padding: 0 12px 0 10px;
+        font-size: 15px;
+        font-weight: 700;
+        white-space: nowrap;
+        background: transparent;
+    }
+
+    @include media-breakpoint-down(md) {
+        flex: 0 1 auto;
+        min-width: 0;
+        padding-right: 14px;
+        overflow: hidden;
+    }
+}
+
+// ---------------------------------------------------------------- menus
+// The row keeps the whole free width, because web measures it to know which
+// menus fit. The island is painted by the menus themselves, so it is only as
+// wide as they are; the pill of a menu is its ::before.
+.o_main_navbar .o_menu_sections {
+    flex: 1 1 0;
+    min-width: 0;
+    height: $fp-island-height;
+    align-items: center;
+    overflow: hidden;
+    justify-content: flex-start; // next to the island of the app
+    margin-right: $fp-more-width - 46px;
+    margin-left: 8px;
+
+    >* {
+        flex: 0 0 auto;
+    }
+
+    >*+* {
+        margin-left: -1px; // no hairline between two menus
+    }
+
+    .o_nav_entry,
+    .dropdown-toggle {
+        --Navbar-entry-height: #{$fp-island-height};
+        height: $fp-island-height !important;
+        display: flex;
+        align-items: center;
+        --NavBar-entry-borderRadius: 0;
+        --NavBar-entry-backgroundColor: #{$fp-island};
+        --NavBar-entry-backgroundColor--hover: #{$fp-island};
+        --NavBar-entry-backgroundColor--focus: #{$fp-island};
+        --NavBar-entry-backgroundColor--active: #{$fp-island};
+        --NavBar-entry-padding-left: 15px;
+        --NavBar-entry-padding-right: 15px;
+
+        // web leaves the background out while a button is disabled, which all are
+        // during a save: the island would vanish for that moment
+        &:disabled {
+            background: $fp-island;
+        }
+
+        isolation: isolate;
+        border: 0 !important;
+        font-weight: 500;
+        line-height: 1;
+        white-space: nowrap;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: $fp-pill-inset 2px;
+            z-index: -1;
+            border-radius: 17px;
+            transition: background-color .15s;
+        }
+
+        &:hover::before,
+        &.show::before {
+            background: $fp-nav-hover;
+        }
+
+        &[aria-current] {
+            --NavBar-entry-color: #{$fp-cocoa-dark};
+            --NavBar-entry-color--hover: #{$fp-cocoa-dark};
+            --NavBar-entry-color--active: #{$fp-cocoa-dark};
+
+            &::before {
+                background: $fp-tangerine-light;
+            }
+        }
+
+        &:focus-visible {
+            outline: 0;
+
+            &::before {
+                @include fp-nav-focus;
+            }
+        }
+    }
+
+    > :first-child,
+    >.o_menu_sections_more:first-child .dropdown-toggle {
+        --NavBar-entry-padding-left: 18px;
+        border-radius: ($fp-island-height * .5) 0 0 ($fp-island-height * .5);
+
+        &::before {
+            left: $fp-pill-inset;
+        }
+    }
+
+    > :last-child,
+    >.o_menu_sections_more .dropdown-toggle {
+        --NavBar-entry-padding-right: 18px;
+        border-radius: 0 ($fp-island-height * .5) ($fp-island-height * .5) 0;
+
+        &::before {
+            right: $fp-pill-inset;
+        }
+    }
+
+    > :first-child:last-child {
+        border-radius: $fp-island-height * .5;
+    }
+
+    // "More": web counts on 46px for this button, the margin of the row is the rest
+    >.o_menu_sections_more .dropdown-toggle {
+        --NavBar-entry-padding-left: 0;
+        --NavBar-entry-padding-right: 3px;
+        justify-content: center;
+        width: $fp-more-width;
+        font-weight: 700;
+
+        &:not([aria-current])::before {
+            background: $fp-nav-hover;
+        }
+
+        &:not([aria-current]):hover::before,
+        &:not([aria-current]).show::before {
+            background: rgba($fp-tangerine-light, .28);
+        }
+    }
+}
+
+// ---------------------------------------------------------------- user tools
+.o_main_navbar .o_menu_systray {
+
+    .dropdown-toggle,
+    .o_nav_entry,
+    >*>button,
+    >*>a {
+        height: $fp-island-height - $fp-pill-inset * 2 !important;
+        border-radius: 17px !important;
+        background: transparent !important;
+        --NavBar-entry-borderRadius: 17px;
+        --NavBar-entry-backgroundColor: transparent;
+        --NavBar-entry-backgroundColor--hover: #{$fp-nav-hover};
+        --NavBar-entry-backgroundColor--focus: #{$fp-nav-hover};
+        --NavBar-entry-backgroundColor--active: #{$fp-nav-hover};
+        --NavBar-entry-padding-left: 9px;
+        --NavBar-entry-padding-right: 9px;
+
+        &:hover,
+        &:focus-visible,
+        &.show {
+            background: $fp-nav-hover !important;
+        }
+    }
+
+    .badge {
+        font-weight: 700;
+    }
+
+    // a long company name must not push the menus out
+    .o_switch_company_menu .oe_topbar_name {
+        max-width: 180px;
+
+        @media (max-width: 1599.98px) {
+            max-width: 104px;
+        }
+    }
+
+    .o_user_menu {
+        --NavBar-entry-margin-right: 0;
+        --NavBar-entry-padding-left: 2px;
+        --NavBar-entry-padding-right: 2px;
+    }
+
+    .o_user_menu>* {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 !important;
+        height: 30px;
+        width: 30px;
+    }
+
+    .o_user_menu img {
+        display: block;
+        width: 30px;
+        height: 30px;
+        border-radius: 50% !important;
+        object-fit: cover;
+    }
+}
+
+// ---------------------------------------------------------------- website
+// The tools of the website preview (website switcher, Published, mobile
+// preview, New, Edit) are drawn by website as full-height blocks of the navbar.
+// In the island they are pills like the rest.
+.o_main_navbar .o_menu_systray.o_website_systray {
+
+    .o_nav_entry,
+    .o_menu_systray_item>a,
+    .o_menu_systray_item>button,
+    .o_user_menu {
+        height: $fp-island-height - $fp-pill-inset * 2;
+        margin-top: 0;
+        margin-bottom: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+    }
+
+    .o_menu_systray_item {
+        align-items: center;
+    }
+
+    // Published: the switch of the forms is cocoa, which does not show on the
+    // island. Tangerine when published, a pale track when not.
+    .o_website_publish_container .form-switch .form-check-input {
+        border-color: rgba($fp-tangerine-light, .55);
+        background-color: rgba($fp-tangerine-light, .22);
+        opacity: 1;
+
+        &:checked {
+            border-color: $fp-tangerine;
+            background-color: $fp-tangerine;
+        }
+    }
+
+    .o_website_systray_separator {
+        --border-color: #{rgba($fp-tangerine-light, .25)};
+        margin: 8px 4px;
+        align-self: stretch;
+    }
+
+    .o_new_content_container>button,
+    .o_new_content_container .dropdown-toggle,
+    .o_edit_website_container>button,
+    .o_edit_website_container .dropdown-toggle {
+        height: $fp-island-height - $fp-pill-inset * 2;
+        padding: 0 14px !important;
+        border-radius: 17px !important;
+        font-weight: 700;
+        box-shadow: none;
+    }
+
+    .o_new_content_container>button,
+    .o_new_content_container .dropdown-toggle {
+        margin-left: 4px;
+        color: $fp-nav-text-strong !important;
+        background: $fp-nav-hover !important;
+
+        &:hover,
+        &:focus-visible,
+        &.show {
+            background: rgba($fp-tangerine-light, .28) !important;
+        }
+    }
+
+    .o_edit_website_container>button,
+    .o_edit_website_container .dropdown-toggle {
+        margin-left: 4px;
+        color: $fp-ink !important;
+        background: $fp-tangerine !important;
+
+        &:hover,
+        &:focus-visible,
+        &.show {
+            background: $fp-tangerine-light !important;
+        }
+    }
+}
+
+// ---------------------------------------------------------------- menu panels
+$fp-column: 216px; // COLUMN_WIDTH in navbar.js
+
+.o-dropdown--menu.dropdown-menu.o_fp_nav_panel {
+    max-width: calc(100vw - 28px);
+    max-height: calc(100vh - 84px);
+    margin-top: 6px !important;
+    padding: 10px;
+    border: 1px solid rgba($fp-cocoa, .1);
+    border-radius: 18px;
+    background: #FFFDFB;
+    box-shadow: none;
+
+    .dropdown-item {
+        margin: 0;
+        padding: 7px 12px !important;
+        border-radius: 10px;
+        color: $fp-ink;
+        font-size: 14px;
+        line-height: 20px;
+        white-space: normal;
+        transition: background-color .12s, color .12s;
+
+        &:hover,
+        &.focus,
+        &:focus {
+            color: $fp-tangerine-ink;
+            background: mix($fp-tangerine, #FFF, 13%);
+        }
+
+        &[aria-current] {
+            font-weight: 700;
+            background: mix($fp-tangerine, #FFF, 24%);
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: o-fp-nav-panel .16s ease-out;
+    }
+}
+
+@keyframes o-fp-nav-panel {
+    from {
+        opacity: 0;
+    }
+}
+
+.o_fp_nav_blocks {
+    width: calc(var(--fp-columns) * #{$fp-column});
+    columns: var(--fp-columns);
+    column-gap: 0;
+}
+
+.o_fp_nav_block {
+    break-inside: avoid;
+    padding: 0 4px 12px;
+}
+
+.o-dropdown--menu.o_fp_nav_panel .o_fp_nav_block_title.dropdown-header {
+    padding: 8px 12px 6px;
+    color: $fp-tangerine-ink;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 18px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.o-dropdown--menu.o_fp_nav_panel .o_fp_nav_sub_title.dropdown-header {
+    padding: 8px 12px 2px;
+    color: $fp-muted;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.o-dropdown--menu.dropdown-menu.o_fp_nav_more {
+    padding: 0;
+
+    .o_fp_nav_more_body {
+        display: flex;
+        align-items: stretch;
+        min-height: 100%;
+    }
+
+    .o_fp_nav_tabs {
+        flex: 0 0 210px;
+        padding: 12px 10px;
+        background: mix($fp-beige, #FFF, 45%);
+    }
+
+    .o_fp_nav_tab {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 2px;
+        padding: 9px 12px !important;
+        font-weight: 500;
+        cursor: pointer;
+
+        .oi {
+            opacity: .45;
+        }
+
+        &.o_fp_nav_tab_open {
+            color: $fp-nav-text-strong;
+            background: $fp-cocoa-dark;
+
+            .oi {
+                opacity: 1;
+            }
+        }
+    }
+
+    .o_fp_nav_more_content {
+        flex: 1 1 auto;
+        padding: 14px 10px 4px;
+    }
+
+    .o_fp_nav_more_title {
+        padding: 0 16px 8px;
+        color: $fp-ink;
+        font-size: 17px;
+        font-weight: 700;
+    }
+}
+
+// ---------------------------------------------------------------- with the sidebar
+// The rail of the sidebar (theme/sidebar) has the home button; the one of the
+// navbar only shows over the home menu, where the sidebar is hidden.
+body.o_fp_sidebar_on:not(.o_fp_home_open) .o_main_navbar .o_navbar_apps_menu {
+    display: none;
+}
+// no app to name (a page that belongs to none): no empty island
+@include media-breakpoint-up(md) {
+    body.o_fp_sidebar_on:not(.o_fp_home_open) .o_main_navbar .o_fp_nav_start:not(:has(.o_menu_brand)) {
+        display: none;
+    }
+}
+body.o_fp_sidebar_on:not(.o_fp_home_open) .o_main_navbar .o_fp_nav_start .o_fp_nav_icon {
+    margin-left: 3px;
+}

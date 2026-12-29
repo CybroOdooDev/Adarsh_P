@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Production dashboard, cocoa and tangerine theme (shared parts: fp_base dashboard_kit) -->
+    <t t-name="fp_production.Dashboard">
+        <div class="o_action o_fpp o_fpp_production overflow-auto">
+            <t t-set="d" t-value="this.state.data"/>
+            <div class="o_fpp_page" t-att-class="this.state.loading ? 'o_fpp_loading' : ''">
+
+                <div t-if="d and d.no_access" class="o_fpp_card o_fpp_empty">
+                    You do not have access to the manufacturing orders.
+                </div>
+
+                <t t-if="d and !d.no_access">
+                <!-- ============================================ hero -->
+                <t t-call="fp_base.DashboardHero"/>
+
+                <!-- ============================================ filters -->
+                <div class="o_fpp_filters">
+                    <div class="o_fpp_periods" role="group" aria-label="Period">
+                        <t t-foreach="d.periods" t-as="p" t-key="p.key">
+                            <button type="button" t-att-class="p.key === d.period ? 'o_fpp_on' : ''"
+                                    t-att-aria-pressed="p.key === d.period ? 'true' : 'false'"
+                                    t-on-click="() => this.setPeriod(p.key)" t-out="p.label"/>
+                        </t>
+                    </div>
+                    <select t-if="d.plants.length > 1" class="o_fpp_select" aria-label="Plant"
+                            t-on-change="(ev) => this.setPlant(ev.target.value)">
+                        <option value="" t-att-selected="!d.plant_id">All plants</option>
+                        <t t-foreach="d.plants" t-as="plant" t-key="plant.id">
+                            <option t-att-value="plant.id" t-att-selected="plant.id === d.plant_id" t-out="plant.name"/>
+                        </t>
+                    </select>
+                    <select t-if="d.lines.length" class="o_fpp_select" aria-label="Production line"
+                            t-on-change="(ev) => this.setLine(ev.target.value)">
+                        <option value="" t-att-selected="!d.line_id">All production lines</option>
+                        <t t-foreach="d.lines" t-as="line" t-key="line.id">
+                            <option t-att-value="line.id" t-att-selected="line.id === d.line_id" t-out="line.name"/>
+                        </t>
+                    </select>
+                    <div class="o_fpp_range">
+                        <span t-out="this.rangeLabel"/>
+                        <button type="button" class="o_fpp_refresh" aria-label="Refresh" title="Refresh"
+                                t-on-click="() => this.load()">
+                            <FpIcon name="'refresh'"/>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ============================================ OEE, output and figures -->
+                <div class="o_fpp_grid o_fpp_grid_3">
+                    <section class="o_fpp_card o_fpp_dark o_fpp_oee">
+                        <div class="o_fpp_card_head">
+                            <div>
+                                <h3>Equipment effectiveness</h3>
+                                <p t-out="this.periodLabel"/>
+                            </div>
+                            <button t-if="d.kpis.oee.count" type="button" class="o_fpp_link" t-on-click="() => this.open(d.kpis.oee.action)">
+                                Stages <t t-out="d.kpis.oee.count"/><FpIcon name="'chevron'"/>
+                            </button>
+                        </div>
+                        <FpRings rings="this.oeeRings" value="this.pct(d.kpis.oee.value)" label="'OEE'"/>
+                        <div class="o_fpp_facts">
+                            <div t-foreach="this.oeeRings" t-as="ring" t-key="ring.key" t-att-data-key="ring.key">
+                                <span><i t-attf-class="o_fpp_ring_{{ring.tone}}"/><t t-out="ring.label"/></span>
+                                <b t-out="this.pct(ring.pct)"/>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="o_fpp_card o_fpp_chart">
+                        <h3>Started and produced</h3>
+                        <p t-if="d.chart.daily">Orders per day, last 7 days</p>
+                        <p t-else="">Orders, <t t-out="this.periodLabel.toLowerCase()"/></p>
+                        <div class="o_fpp_keys">
+                            <span><i class="o_fpp_key_value"/>Produced <b t-out="d.chart.total"/></span>
+                            <span><i class="o_fpp_key_compare"/>Started <b t-out="d.chart.started"/></span>
+                        </div>
+                        <FpColumns bars="d.chart.bars" daily="d.chart.daily" valueLabel.translate="Produced"
+                                   compareLabel.translate="Started" open="this.openAction"/>
+                    </section>
+
+                    <div class="o_fpp_tiles">
+                        <button t-foreach="this.tiles" t-as="tile" t-key="tile.key" type="button" class="o_fpp_tile"
+                                t-att-data-key="tile.key" t-on-click="() => this.open(tile.action)">
+                            <span class="o_fpp_tile_head"><FpIcon name="tile.key"/><t t-out="tile.label"/></span>
+                            <span class="o_fpp_figure" t-out="tile.value"/>
+                            <span t-if="tile.trend !== null and tile.trend !== undefined" class="o_fpp_badge"
+                                  t-att-class="this.trendClass(tile.trend)" t-out="this.trendText(tile.trend)"/>
+                            <small t-else="" t-out="tile.text"/>
+                            <FpSpark values="tile.spark"/>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ============================================ the floor now -->
+                <section t-if="d.floor.length" class="o_fpp_card o_fpp_floor">
+                    <div class="o_fpp_card_head">
+                        <div>
+                            <h3>Production lines now</h3>
+                            <p t-out="this.floorText"/>
+                        </div>
+                        <button t-if="d.lines_running.busy" type="button" class="o_fpp_link" t-on-click="() => this.open(d.lines_running.action)">
+                            Running stages<FpIcon name="'chevron'"/>
+                        </button>
+                    </div>
+                    <div class="o_fpp_stations">
+                        <t t-foreach="d.floor" t-as="tile" t-key="tile.id">
+                            <button type="button" t-attf-class="o_fpp_station o_fpp_station_{{tile.status}}" t-att-disabled="!tile.action"
+                                    t-att-data-status="tile.status" t-on-click="() => this.open(tile.action)">
+                                <span class="o_fpp_station_head">
+                                    <b t-out="tile.name"/>
+                                    <span class="o_fpp_state"><i/><t t-out="tile.status_label"/></span>
+                                </span>
+                                <t t-if="tile.status !== 'idle'">
+                                    <span class="o_fpp_station_product" t-out="tile.product"/>
+                                    <small><t t-out="tile.stage"/> · <t t-out="tile.order"/></small>
+                                    <span class="o_fpp_progress" t-att-class="tile.over ? 'o_fpp_over' : ''"><i t-att-style="'width: ' + tile.pct + '%'"/></span>
+                                    <small t-att-class="tile.over ? 'o_fpp_late' : ''"><t t-out="this.floorTime(tile)"/><t t-if="tile.over">, over time</t></small>
+                                </t>
+                                <t t-elif="tile.order">
+                                    <span class="o_fpp_station_product" t-out="tile.product"/>
+                                    <small>Next: <t t-out="tile.order"/></small>
+                                </t>
+                                <small t-else="">Nothing planned</small>
+                            </button>
+                        </t>
+                    </div>
+                </section>
+
+                <!-- ============================================ orders, control and products -->
+                <div class="o_fpp_grid o_fpp_grid_even">
+                    <section class="o_fpp_card o_fpp_orders">
+                        <h3>Orders now</h3>
+                        <p>Where the open orders stand</p>
+                        <FpDonut parts="this.orderParts" unit="this.orderUnit" open="this.openAction"/>
+                        <button t-if="this.heldCard" type="button" class="o_fpp_held"
+                                t-on-click="() => this.open(this.heldCard.action)">
+                            <FpIcon name="'hold'"/>
+                            <span t-out="this.heldCard.label"/>
+                            <b t-out="this.heldCard.value"/>
+                        </button>
+                    </section>
+                    <section class="o_fpp_card">
+                        <h3>Under control</h3>
+                        <p t-out="this.periodLabel"/>
+                        <FpGauges gauges="this.gauges" open="this.openAction"/>
+                    </section>
+                    <section class="o_fpp_card o_fpp_top">
+                        <h3>Top products</h3>
+                        <p>By quantity produced</p>
+                        <t t-foreach="d.top" t-as="product" t-key="product.id">
+                            <button type="button" class="o_fpp_rank" t-on-click="() => this.open(product.action)">
+                                <span class="o_fpp_rank_head">
+                                    <span class="o_fpp_rank_name" t-out="product.name"/>
+                                    <b><t t-out="this.formatNumber(product.qty, 1)"/> <t t-out="product.uom"/></b>
+                                </span>
+                                <span class="o_fpp_progress"><i t-att-style="this.rankWidth(product)"/></span>
+                            </button>
+                        </t>
+                        <div t-if="!d.top.length" class="o_fpp_empty">Nothing was produced in the period.</div>
+                    </section>
+                </div>
+
+                <!-- ============================================ running orders and what waits -->
+                <div class="o_fpp_grid">
+                    <section class="o_fpp_card o_fpp_running">
+                        <div class="o_fpp_card_head">
+                            <div>
+                                <h3>Running orders</h3>
+                                <p>In progress or in quality check</p>
+                            </div>
+                            <button t-if="d.running.total" type="button" class="o_fpp_link" t-on-click="() => this.open(d.running.action)">
+                                View all <t t-out="d.running.total"/><FpIcon name="'chevron'"/>
+                            </button>
+                        </div>
+                        <div t-if="d.running.rows.length" class="o_fpp_table_wrap">
+                            <table class="o_fpp_table">
+                                <thead>
+                                    <tr><th>Order</th><th>Production line</th><th>Stages</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="d.running.rows" t-as="row" t-key="row.id">
+                                        <tr tabindex="0" t-on-click="() => this.openOrder(row)"
+                                            t-on-keydown="(ev) => ev.key === 'Enter' and this.openOrder(row)">
+                                            <td class="o_fpp_cell_wide">
+                                                <t t-out="row.product"/>
+                                                <small t-out="row.name"/>
+                                            </td>
+                                            <td t-out="row.line or '–'"/>
+                                            <td>
+                                                <t t-if="row.stages_total">
+                                                    <t t-if="row.stage" t-out="row.stage"/>
+                                                    <t t-else="">All stages done</t>
+                                                    <span class="o_fpp_steps">
+                                                        <i t-foreach="row.stages" t-as="stage" t-key="stage.id" t-att-title="stage.name"
+                                                           t-attf-class="o_fpp_step_{{stage.state}}"/>
+                                                    </span>
+                                                </t>
+                                                <t t-else="">–</t>
+                                            </td>
+                                            <td><span class="o_fpp_badge" t-att-class="this.statusClass(row.status)" t-out="row.status_label"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div t-else="" class="o_fpp_empty">No order is running.</div>
+                    </section>
+
+                    <section class="o_fpp_card o_fpp_attention">
+                        <h3>Needs attention</h3>
+                        <p>Click a line to open it</p>
+                        <t t-call="fp_base.DashboardAttention"/>
+                    </section>
+                </div>
+                </t>
+            </div>
+        </div>
+    </t>
+</templates>

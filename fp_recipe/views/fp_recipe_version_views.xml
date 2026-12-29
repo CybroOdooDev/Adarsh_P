@@ -1,0 +1,332 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_recipe_version_view_list" model="ir.ui.view">
+        <field name="name">fp.recipe.version.list</field>
+        <field name="model">fp.recipe.version</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'active'"
+                  decoration-info="state in ('draft', 'trial')"
+                  decoration-warning="allergen_review_needed or open_substitute_warning"
+                  decoration-muted="state == 'obsolete'">
+                <field name="code"/>
+                <field name="recipe_id"/>
+                <field name="product_tmpl_id"/>
+                <field name="plant_id" optional="show"/>
+                <field name="version_number"/>
+                <field name="formulation_mode" optional="show"/>
+                <field name="batch_size"/>
+                <field name="uom_id"/>
+                <field name="target_yield_pct"/>
+                <field name="allergen_ids" widget="many2many_tags" optional="show" groups="fp_recipe.group_fp_recipe_allergen"/>
+                <field name="allergen_review_needed" optional="show" groups="fp_recipe.group_fp_recipe_allergen"/>
+                <field name="open_substitute_warning" column_invisible="1"/>
+                <field name="state" widget="badge"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_recipe_version_view_form" model="ir.ui.view">
+        <field name="name">fp.recipe.version.form</field>
+        <field name="model">fp.recipe.version</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_move_to_trial" type="object" string="Move to R&amp;D Trial"
+                            class="btn-primary" invisible="not recipe_id or state != 'draft'"
+                            groups="fp_recipe.group_fp_rnd_user,fp_base.group_fp_qa_manager"/>
+                    <button name="action_record_trial_pass" type="object" string="Mark Trial Passed"
+                            invisible="not recipe_id or (state != 'trial' or trial_result == 'passed')"
+                            groups="fp_recipe.group_fp_rnd_manager"/>
+                    <button name="%(fp_recipe_reason_action_trial_fail)d" type="action" string="Fail Trial"
+                            invisible="not recipe_id or state != 'trial'"
+                            groups="fp_recipe.group_fp_rnd_manager"/>
+                    <button name="action_approve" type="object" string="R&amp;D Approve"
+                            class="btn-primary" invisible="not recipe_id or state not in ('draft', 'trial')"
+                            groups="fp_recipe.group_fp_rnd_manager"/>
+                    <button name="action_activate" type="object" string="Set Active"
+                            class="btn-primary" invisible="not recipe_id or state != 'qa_approved'"
+                            groups="fp_recipe.group_fp_rnd_manager,fp_base.group_fp_qa_manager"/>
+                    <button name="action_sync_bom" type="object" string="Sync BoM"
+                            invisible="not recipe_id or state != 'active'"
+                            groups="fp_base.group_fp_qa_manager,mrp.group_mrp_manager"/>
+                    <button name="action_new_version" type="object" string="New Version" invisible="not recipe_id"
+                            groups="fp_recipe.group_fp_rnd_user,fp_base.group_fp_qa_manager"/>
+                    <button name="%(fp_recipe_reason_action_obsolete)d" type="action" string="Mark Obsolete"
+                            invisible="not recipe_id or state == 'obsolete'"
+                            groups="fp_base.group_fp_qa_manager"/>
+                    <button name="action_set_draft" type="object" string="Set to Draft"
+                            invisible="not recipe_id or state == 'draft'"
+                            groups="fp_recipe.group_fp_rnd_manager,fp_base.group_fp_qa_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,trial,qa_approved,active,obsolete"/>
+                </header>
+                <sheet>
+                    <field name="is_locked" invisible="1"/>
+                    <field name="percentage_warning" invisible="1"/>
+                    <field name="open_substitute_warning" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_scale_wizard" type="object" class="oe_stat_button" icon="fa-sliders">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Scale<br/>Recipe</span>
+                            </div>
+                        </button>
+                        <button name="action_compare_with_previous" type="object" class="oe_stat_button" icon="fa-exchange">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Compare<br/>Versions</span>
+                            </div>
+                        </button>
+                        <button name="action_open_bom" type="object" class="oe_stat_button" icon="fa-sitemap"
+                                invisible="not bom_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Bill of<br/>Materials</span>
+                            </div>
+                        </button>
+                        <button name="action_open_shelf_life_studies" type="object" class="oe_stat_button" icon="fa-flask"
+                                groups="fp_recipe.group_fp_recipe_shelf_life">
+                            <field name="shelf_life_study_count" widget="statinfo" string="Shelf-Life Studies"/>
+                        </button>
+                        <button name="action_view_audit_log" type="object" class="oe_stat_button" icon="fa-history"
+                                groups="fp_base.group_fp_qa_manager,fp_recipe.group_fp_rnd_user">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Audit Log</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not percentage_warning">
+                        <field name="percentage_warning_message" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="not open_substitute_warning"
+                         groups="fp_recipe.group_fp_recipe_substitute">
+                        One or more substitutes alter the allergen profile and require R&amp;D approval before activation.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not allergen_review_needed"
+                         groups="fp_recipe.group_fp_recipe_allergen">
+                        An ingredient's allergen profile changed after approval. QA review is required.
+                        <button name="action_clear_allergen_review" type="object" string="Mark Reviewed"
+                                class="btn btn-sm btn-secondary ms-2" groups="fp_base.group_fp_qa_manager"/>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'draft' or shelf_life_planned"
+                         groups="fp_recipe.group_fp_recipe_shelf_life">
+                        Before R&amp;D Trial: add a shelf-life study with its acceptance criteria and test days.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state != 'trial' or shelf_life_days"
+                         groups="fp_recipe.group_fp_recipe_shelf_life">
+                        Before R&amp;D Approve: finish the shelf-life study and get QA approval.
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="state not in ('qa_approved', 'active') or shelf_life_days"
+                         groups="fp_recipe.group_fp_recipe_shelf_life">
+                        This version has no approved shelf-life study.
+                    </div>
+                    <div class="oe_title">
+                        <h1 class="o_outlined">
+                            <field name="code" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="recipe_id" readonly="id or context.get('default_recipe_id')" force_save="1"/>
+                            <field name="product_tmpl_id"/>
+                            <field name="product_id" groups="product.group_product_variant"/>
+                            <field name="plant_id"/>
+                            <field name="version_number" readonly="1" force_save="1"/>
+                            <field name="parent_version_id"/>
+                        </group>
+                        <group>
+                            <field name="formulation_mode" readonly="is_locked"/>
+                            <label for="batch_size"/>
+                            <div class="o_row">
+                                <field name="batch_size" readonly="is_locked"/>
+                                <field name="uom_id" readonly="is_locked"/>
+                            </div>
+                            <field name="target_yield_pct" readonly="is_locked"/>
+                            <field name="expected_output_qty"/>
+                            <field name="total_ingredient_pct" invisible="formulation_mode != 'percentage'"/>
+                            <field name="total_ingredient_qty"/>
+                            <field name="bom_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Ingredients" name="lines">
+                            <field name="line_ids" nolabel="1" readonly="is_locked" context="{'default_version_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id" options="{'no_quick_create': True, 'no_open': True}"
+                                           context="{'default_fp_is_food': True, 'default_fp_is_ingredient': True, 'default_is_storable': True}"/>
+                                    <field name="formulation_mode" column_invisible="1"/>
+                                    <field name="percentage" column_invisible="parent.formulation_mode != 'percentage'"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id" options="{'no_open': True}"/>
+                                    <field name="tolerance_pct" optional="show"/>
+                                    <field name="operation_id" domain="[('fp_recipe_version_id', '=', parent.id)]" width="260px" options="{'no_open': True}" optional="show"/>
+                                    <field name="allergen_ids" widget="many2many_tags" optional="show"/>
+                                    <field name="may_contain_allergen_ids" widget="many2many_tags" optional="hide"/>
+                                    <field name="notes" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Allergen Roll-up" name="allergens" groups="fp_recipe.group_fp_recipe_allergen">
+                            <div class="mb-2">
+                                <button name="action_compute_allergens" type="object" string="Recompute Allergen Roll-up"
+                                        class="btn-secondary" invisible="is_locked or not recipe_id"/>
+                            </div>
+                            <field name="allergen_preview_html" nolabel="1" readonly="1"/>
+                        </page>
+                        <page string="Substitutes" name="substitutes" groups="fp_recipe.group_fp_recipe_substitute">
+                            <field name="ingredient_product_ids" invisible="1"/>
+                            <field name="substitute_ids" nolabel="1" context="{'default_version_id': id}">
+                                <list decoration-warning="open_allergen_warning" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'">
+                                    <field name="original_product_id" string="Original Ingredient"
+                                           domain="[('product_tmpl_id.fp_is_ingredient', '=', True)]"
+                                           options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="substitute_product_id" domain="[('product_tmpl_id.fp_is_ingredient', '=', True)]"/>
+                                    <field name="ratio"/>
+                                    <field name="uom_id" options="{'no_open': True}"/>
+                                    <field name="allergen_change"/>
+                                    <field name="allergen_warning" optional="show" invisible="state != 'pending'"/>
+                                    <field name="open_allergen_warning" column_invisible="1"/>
+                                    <field name="state" widget="badge"/>
+                                    <field name="approved_by" optional="show"/>
+                                </list>
+                                <form>
+                                    <header>
+                                        <button name="action_approve" type="object" string="R&amp;D Approve"
+                                                class="btn-primary" invisible="state == 'approved'" close="1"
+                                                groups="fp_recipe.group_fp_rnd_manager,fp_base.group_fp_qa_manager"/>
+                                        <button name="%(fp_recipe_reason_action_sub_reject)d" type="action" string="Reject"
+                                                invisible="not id or state == 'rejected'"
+                                                groups="fp_recipe.group_fp_rnd_manager,fp_base.group_fp_qa_manager"/>
+                                        <field name="state" widget="statusbar" force_save="1"/>
+                                    </header>
+                                    <sheet>
+                                        <field name="approve_on_create" invisible="1"/>
+                                        <field name="allergen_change" invisible="1"/>
+                                        <div class="alert alert-warning" role="alert" invisible="not allergen_change or state != 'pending'">
+                                            <strong>Allergen Change Warning:</strong>
+                                            <field name="allergen_warning" nolabel="1"/>
+                                        </div>
+                                        <group>
+                                            <group>
+                                                <field name="original_product_id" string="Original Ingredient"
+                                                       domain="[('product_tmpl_id.fp_is_ingredient', '=', True)]"
+                                                       options="{'no_create': True, 'no_open': True}" required="1"/>
+                                                <field name="version_id" readonly="1"/>
+                                                <field name="recipe_id"/>
+                                            </group>
+                                            <group>
+                                                <field name="substitute_product_id" domain="[('product_tmpl_id.fp_is_ingredient', '=', True)]"/>
+                                                <field name="ratio"/>
+                                                <field name="uom_id" options="{'no_open': True}"/>
+                                                <field name="active"/>
+                                                <field name="company_id" groups="base.group_multi_company"/>
+                                            </group>
+                                        </group>
+                                        <group string="Allergen Differences" invisible="not allergen_change">
+                                            <field name="added_allergen_ids" widget="many2many_tags"/>
+                                            <field name="removed_allergen_ids" widget="many2many_tags"/>
+                                        </group>
+                                    </sheet>
+                                </form>
+                            </field>
+                        </page>
+                        <page string="Shelf Life" name="shelf_life" groups="fp_recipe.group_fp_recipe_shelf_life">
+                            <group>
+                                <group>
+                                    <field name="shelf_life_days"/>
+                                    <field name="shelf_life_study_id"/>
+                                </group>
+                            </group>
+                            <button name="action_new_shelf_life_study" type="object" string="New Shelf-Life Study"
+                                    class="btn-secondary" invisible="not recipe_id or state in ('active', 'obsolete')"
+                                    groups="fp_recipe.group_fp_rnd_user"/>
+                        </page>
+                        <page string="R&amp;D Trial" name="trial">
+                            <group>
+                                <field name="trial_result" readonly="1"/>
+                                <field name="trial_sensory_notes" readonly="is_locked"/>
+                                <field name="trial_deviations" readonly="is_locked"/>
+                            </group>
+                        </page>
+                        <page string="Instructions &amp; Governance" name="governance">
+                            <group>
+                                <group string="R&amp;D Approval" invisible="not approved_by">
+                                    <field name="approved_by"/>
+                                    <field name="approved_date"/>
+                                    <field name="approval_reason"/>
+                                </group>
+                                <group string="Activation / Obsolescence" invisible="not activated_by and not obsolete_by">
+                                    <field name="activated_by" invisible="not activated_by"/>
+                                    <field name="activated_date" invisible="not activated_by"/>
+                                    <field name="activation_reason" invisible="not activated_by"/>
+                                    <field name="obsolete_by" invisible="not obsolete_by"/>
+                                    <field name="obsolete_date" invisible="not obsolete_by"/>
+                                    <field name="obsolete_reason" invisible="not obsolete_by"/>
+                                </group>
+                            </group>
+                            <field name="instructions" readonly="is_locked" placeholder="Preparation and compounding instructions..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_recipe_version_view_search" model="ir.ui.view">
+        <field name="name">fp.recipe.version.search</field>
+        <field name="model">fp.recipe.version</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="recipe_id"/>
+                <field name="product_tmpl_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="trial" string="R&amp;D Trial" domain="[('state', '=', 'trial')]"/>
+                <filter name="qa_approved" string="R&amp;D Approved" domain="[('state', '=', 'qa_approved')]"/>
+                <filter name="active_state" string="Active" domain="[('state', '=', 'active')]"/>
+                <filter name="obsolete" string="Obsolete" domain="[('state', '=', 'obsolete')]"/>
+                <separator/>
+                <filter name="allergen_review" string="Needs Allergen Review" domain="[('allergen_review_needed', '=', True)]"/>
+                <group>
+                    <filter name="group_recipe" string="Recipe" context="{'group_by': 'recipe_id'}"/>
+                    <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_recipe_version_action" model="ir.actions.act_window">
+        <field name="name">Recipe Versions</field>
+        <field name="res_model">fp.recipe.version</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="fp_recipe_line_view_list" model="ir.ui.view">
+        <field name="name">fp.recipe.line.list</field>
+        <field name="model">fp.recipe.line</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="product_id" string="Ingredient"/>
+                <field name="line_type"/>
+                <field name="quantity"/>
+                <field name="uom_id"/>
+                <field name="percentage" optional="hide"/>
+                <field name="version_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_recipe_line_view_search" model="ir.ui.view">
+        <field name="name">fp.recipe.line.search</field>
+        <field name="model">fp.recipe.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_id" string="Ingredient"/>
+                <field name="version_id"/>
+                <filter name="ingredients" string="Ingredients" domain="[('line_type', '=', 'ingredient')]"/>
+                <filter name="packaging" string="Packaging" domain="[('line_type', '=', 'packaging')]"/>
+            </search>
+        </field>
+    </record>
+</odoo>

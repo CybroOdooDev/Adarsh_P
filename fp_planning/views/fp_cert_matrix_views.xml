@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Skills & Certification Matrix reusing built-in hr.employee.skill (Certifications tab) -->
+    <record id="fp_cert_matrix_view_list" model="ir.ui.view">
+        <field name="name">hr.employee.skill.fp.cert.matrix.list</field>
+        <field name="model">hr.employee.skill</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <list string="Skills and Certification Matrix"
+                  decoration-danger="fp_cert_status == 'expired'"
+                  decoration-warning="fp_cert_status == 'expiring_soon'"
+                  decoration-success="fp_cert_status == 'valid'">
+                <field name="employee_id"/>
+                <field name="skill_id" string="Certification"/>
+                <field name="valid_from" string="From"/>
+                <field name="valid_to" string="To (Expiry)"/>
+                <field name="fp_cert_status" string="Certification Status" widget="badge"
+                       decoration-success="fp_cert_status == 'valid'"
+                       decoration-warning="fp_cert_status == 'expiring_soon'"
+                       decoration-danger="fp_cert_status == 'expired'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_cert_matrix_view_pivot" model="ir.ui.view">
+        <field name="name">hr.employee.skill.fp.cert.matrix.pivot</field>
+        <field name="model">hr.employee.skill</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <pivot string="Skills and Certification Matrix">
+                <field name="employee_id" type="row"/>
+                <field name="skill_id" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="fp_cert_matrix_view_search" model="ir.ui.view">
+        <field name="name">hr.employee.skill.fp.cert.matrix.search</field>
+        <field name="model">hr.employee.skill</field>
+        <field name="priority">95</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="skill_id"/>
+                <filter name="expired" string="Expired"
+                        domain="[('valid_to', '!=', False), ('valid_to', '&lt;', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="expiring_soon" string="Expiring Soon (30d)"
+                        domain="[('valid_to', '&gt;=', context_today().strftime('%Y-%m-%d')), ('valid_to', '&lt;=', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <filter name="valid" string="Valid"
+                        domain="['|', ('valid_to', '=', False), ('valid_to', '&gt;', (context_today() + relativedelta(days=30)).strftime('%Y-%m-%d'))]"/>
+                <separator/>
+                <group>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_skill" string="Certification" context="{'group_by': 'skill_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_cert_matrix_action" model="ir.actions.act_window">
+        <field name="name">Skills and Certification Matrix</field>
+        <field name="res_model">hr.employee.skill</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('skill_type_id.is_certification', '=', True)]</field>
+        <field name="search_view_id" ref="fp_cert_matrix_view_search"/>
+        <field name="view_ids" eval="[
+            (5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('fp_cert_matrix_view_list')}),
+        ]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No employee certifications found
+            </p>
+            <p>
+                Add certifications on each employee's built-in <strong>Certifications</strong> tab.
+                They automatically appear here and are checked on Shift Planning and Crew to Line Assignments.
+            </p>
+        </field>
+    </record>
+</odoo>
+

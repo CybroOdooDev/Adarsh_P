@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_purchase_carcass_wizard_form" model="ir.ui.view">
+        <field name="name">purchase.carcass.wizard.form</field>
+        <field name="model">purchase.carcass.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Carcass Inspection">
+                <field name="purchase_id" invisible="1"/>
+                <field name="before_receipt" invisible="1"/>
+                <div invisible="line_ids">
+                    <p>No carcass was created yet for <field name="meat_names" class="fw-bold oe_inline"/>. Is a carcass inspection needed before it is received?</p>
+                    <p class="text-muted">If it is, the goods can be received once the inspection of the carcass is done.</p>
+                </div>
+                <div invisible="not line_ids">
+                    <p>These products have no carcass yet. Tick the ones that need a carcass inspection.</p>
+                    <div class="alert alert-warning" role="alert" invisible="not missing_template_names">
+                        There is no carcass QC template for <field name="missing_template_names" class="fw-bold oe_inline"/>. Create it first, or remove the tick.
+                    </div>
+                    <field name="line_ids" nolabel="1">
+                        <list editable="bottom" create="0" delete="0" no_open="1" decoration-warning="create_carcass and not template_name">
+                            <field name="product_id" force_save="1"/>
+                            <field name="quantity" force_save="1"/>
+                            <field name="uom_id" groups="uom.group_uom"/>
+                            <field name="hot_weight" readonly="not create_carcass"/>
+                            <field name="template_name" placeholder="No template"/>
+                            <field name="create_carcass" widget="boolean_toggle" options="{'autosave': False}"/>
+                        </list>
+                    </field>
+                    <p class="text-muted">Products without a tick are received without a carcass inspection. This is not asked again.</p>
+                </div>
+                <footer>
+                    <button name="action_create_carcass" string="Yes, Create Carcass" type="object" class="btn-primary" invisible="line_ids"/>
+                    <button name="action_receive" string="No, Receive" type="object" class="btn-secondary" invisible="line_ids"/>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="not line_ids"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

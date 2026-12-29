@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_weigh_line_view_list" model="ir.ui.view">
+        <field name="name">fp.weigh.line.list</field>
+        <field name="model">fp.weigh.line</field>
+        <field name="arch" type="xml">
+            <list duplicate="0"
+                  decoration-success="state in ('weighed', 'approved')"
+                  decoration-warning="state == 'needs_approval'"
+                  decoration-danger="state == 'rejected'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="order_id"/>
+                <field name="stage_id" optional="show"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="target_qty"/>
+                <field name="min_qty" optional="show"/>
+                <field name="max_qty" optional="show"/>
+                <field name="actual_qty"/>
+                <field name="uom_id"/>
+                <field name="variance_pct" optional="show"/>
+                <field name="result" widget="badge" optional="show"
+                       decoration-success="result == 'pass'"
+                       decoration-warning="result in ('under', 'over')"/>
+                <field name="weighed_by_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="consumption_state" widget="badge" optional="show"
+                       decoration-success="consumption_state == 'consumed'"
+                       decoration-info="consumption_state == 'picked'"/>
+                <field name="state" widget="badge"
+                       decoration-success="state in ('weighed', 'approved')"
+                       decoration-warning="state == 'needs_approval'"
+                       decoration-danger="state == 'rejected'"
+                       decoration-info="state == 'pending'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_weigh_line_view_form" model="ir.ui.view">
+        <field name="name">fp.weigh.line.form</field>
+        <field name="model">fp.weigh.line</field>
+        <field name="arch" type="xml">
+            <form duplicate="0">
+                <header>
+                    <button name="action_confirm_weight" type="object" string="Confirm Weight"
+                            class="btn-primary" invisible="state != 'pending'"/>
+                    <button name="action_split_line" type="object" string="Split Lot"
+                            class="btn-secondary" invisible="state != 'pending'"/>
+                    <button name="action_open_approval" type="object" string="Supervisor Decision"
+                            class="btn-warning" invisible="state != 'needs_approval'"
+                            groups="fp_base.group_fp_manager"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="pending,weighed,needs_approval,approved"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Accepted" bg_color="text-bg-success"
+                            invisible="state != 'weighed'"/>
+                    <widget name="web_ribbon" title="Approved" bg_color="text-bg-success"
+                            invisible="state != 'approved'"/>
+                    <widget name="web_ribbon" title="Out of Tolerance" bg_color="text-bg-warning"
+                            invisible="state != 'needs_approval'"/>
+                    <widget name="web_ribbon" title="Rejected" bg_color="text-bg-danger"
+                            invisible="state != 'rejected'"/>
+                    <div class="alert alert-warning" role="alert" invisible="not fefo_warning">
+                        <field name="fefo_warning" readonly="1" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Material &amp; Lot">
+                            <field name="order_id" readonly="1"/>
+                            <field name="stage_id" readonly="1" invisible="not stage_id"/>
+                            <field name="product_id" readonly="1"/>
+                            <field name="tracking" invisible="1"/>
+                            <field name="lot_id" readonly="state != 'pending'"
+                                   required="tracking == 'lot'" options="{'no_create': True}"/>
+                            <field name="rejected_from_id" invisible="not rejected_from_id"/>
+                            <field name="split_from_id" invisible="not split_from_id"/>
+                            <field name="company_id" readonly="1" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Tolerance &amp; Weights">
+                            <field name="uom_id" readonly="1"/>
+                            <field name="target_qty"/>
+                            <field name="tolerance_pct" readonly="state != 'pending'"/>
+                            <field name="min_qty"/>
+                            <field name="max_qty"/>
+                            <field name="tare_weight" readonly="state != 'pending'"/>
+                            <field name="gross_weight" readonly="state != 'pending'"/>
+                            <field name="actual_qty" readonly="state != 'pending' or gross_weight &gt; 0"/>
+                            <field name="variance_qty" invisible="state == 'pending' and not actual_qty"/>
+                            <field name="variance_pct" invisible="state == 'pending' and not actual_qty"/>
+                            <field name="result" widget="badge"
+                                   decoration-success="result == 'pass'"
+                                   decoration-warning="result in ('under', 'over')"/>
+                        </group>
+                    </group>
+                    <group string="Sign-Off &amp; Audit" invisible="state == 'pending'">
+                        <group>
+                            <field name="weighed_by_id"/>
+                            <field name="weighed_date"/>
+                            <field name="consumption_state" widget="badge"
+                                   decoration-success="consumption_state == 'consumed'"
+                                   decoration-info="consumption_state == 'picked'"/>
+                        </group>
+                        <group invisible="not approved_by_id">
+                            <field name="approved_by_id"/>
+                            <field name="approved_date"/>
+                            <field name="approval_reason"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_weigh_line_view_search" model="ir.ui.view">
+        <field name="name">fp.weigh.line.search</field>
+        <field name="model">fp.weigh.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="order_id"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <filter name="to_weigh" string="To Weigh" domain="[('state', '=', 'pending')]"/>
+                <filter name="needs_approval" string="Awaiting Approval" domain="[('state', '=', 'needs_approval')]"/>
+                <filter name="out_of_tolerance" string="Out of Tolerance" domain="[('result', 'in', ('under', 'over'))]"/>
+                <filter name="rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+                <group>
+                    <filter name="group_order" string="Manufacturing Order" context="{'group_by': 'order_id'}"/>
+                    <filter name="group_stage" string="Process Stage" context="{'group_by': 'stage_id'}"/>
+                    <filter name="group_product" string="Ingredient" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_weigh_line_action" model="ir.actions.act_window">
+        <field name="name">Weigh-Up &amp; Dispensing</field>
+        <field name="res_model">fp.weigh.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_weigh': 1}</field>
+    </record>
+</odoo>
+

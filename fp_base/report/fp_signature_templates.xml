@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Placeholder for PDF reports. Stays empty until fp_esign inherits it to print signatures. -->
+    <template id="fp_signature_block">
+        <div class="fp_signature_block"/>
+    </template>
+</odoo>

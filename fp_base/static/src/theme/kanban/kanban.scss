@@ -1,0 +1,177 @@
+// Card views: tinted columns with a white head, white cards with a line above
+// their footer, and soft tags with a dot. The cards inside forms are left out.
+$fp-kanban-page: #FFF4E9;
+$fp-kanban-column: #FBE8D6;
+$fp-kanban-line: #F3DECB;
+$fp-kanban-gap: 10px;                 // between the cards, and around them in a column
+$fp-kanban-radius: 12px;
+// flags of the columns, in turn
+$fp-kanban-flags: $fp-tangerine-deep, $fp-cocoa, #2F8A57, #C98A12, #2E7D8C, $fp-brick;
+
+.o_web_client .o_action_manager > .o_action.o_kanban_view {
+    background: $fp-kanban-page;
+}
+
+.o_kanban_view .o_kanban_renderer:not(.o_form_view *) {
+    --Kanban-background: transparent;
+    --KanbanGroup-background: #{$fp-kanban-column};
+    --KanbanGroup-padding-h: #{$fp-kanban-gap};
+    --KanbanGroup-padding-bottom: #{$fp-kanban-gap};
+    --KanbanColumn__highlight-background: #FFDDBE;
+    --KanbanColumn__highlight-border: #{$fp-tangerine};
+    --Card-padding-v: 12px;
+    --Card-padding-h: 14px;
+
+    // ---------------------------------------------------- columns
+    &.o_kanban_grouped {
+        --Kanban-gap: 12px;
+        --Kanban-padding: 14px 16px 16px;
+
+        .o_kanban_group {
+            border-radius: $fp-kanban-radius + 4px;
+            background: var(--KanbanGroup-background);
+        }
+        .o_kanban_group:not(.o_column_folded) {
+            padding-top: $fp-kanban-gap;
+
+            > .o_kanban_header {
+                top: $fp-kanban-gap !important;
+                margin: 0 0 $fp-kanban-gap;
+                padding: 7px 6px 7px 12px !important;
+                border-radius: $fp-kanban-radius;
+                background: #FFF;
+                // hides the cards that scroll under the head
+                box-shadow: 0 0 0 $fp-kanban-gap var(--KanbanGroup-background);
+            }
+            &.o_kanban_hover > .o_kanban_header {
+                box-shadow: 0 0 0 1px $fp-tangerine;
+            }
+            .o_column_title {
+                align-items: center;
+                gap: 8px !important;
+                font-size: 1rem !important;
+            }
+            .o_kanban_counter {
+                padding: 2px 6px 3px 0;
+            }
+            .o_column_progress {
+                height: 6px;
+                border-radius: 999px;
+            }
+        }
+        .o_kanban_record {
+            margin: 0 0 $fp-kanban-gap;
+        }
+        .o_kanban_load_more .btn {
+            margin-top: 0 !important;
+        }
+        // the menu of a card is always there, as three dots in a row
+        .o_kanban_record:not(:has(> aside)) .o_dropdown_kanban {
+            visibility: visible;
+        }
+    }
+    .o_fp_column_icon {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background-color: $fp-tangerine-deep;
+        color: #FFF;
+        font-size: .72rem;
+        line-height: 1;
+    }
+    @for $i from 1 through length($fp-kanban-flags) {
+        .o_kanban_group:nth-child(#{length($fp-kanban-flags)}n + #{$i}) .o_fp_column_icon {
+            background-color: nth($fp-kanban-flags, $i);
+        }
+    }
+    .o_fp_column_count {
+        flex: 0 0 auto;
+        min-width: 24px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background-color: #F8EADD;
+        color: $fp-ink;
+        font-size: .76rem;
+        font-weight: 600;
+        line-height: 1.2;
+        text-align: center;
+    }
+
+    // ---------------------------------------------------- cards
+    .o_kanban_record:not(.o_kanban_ghost):not(.o_kanban_quick_create) {
+        border-color: $fp-kanban-line;
+        border-radius: $fp-kanban-radius;
+        box-shadow: none;
+
+        &:not(.o_record_selected) {
+            background-color: #FFF;
+        }
+        &:hover, &:focus-within {
+            border-color: mix($fp-tangerine, #FFF, 60%);
+            box-shadow: none;
+        }
+        // colour of a card: a short stripe clear of the round corners
+        &.o_kanban_record_colored::after {
+            top: 12px;
+            bottom: 12px;
+            left: 0;
+            border-radius: 0 3px 3px 0;
+        }
+        > footer, > .o_record_main > footer {
+            margin-top: auto !important;
+            padding-top: 8px !important;
+            border-top: 1px solid $fp-kanban-line;
+        }
+        // from edge to edge, unless a picture stands beside the text
+        > footer, &:not(:has(> aside)) > .o_record_main > footer {
+            margin-right: calc(-1 * var(--Card-padding-h)) !important;
+            margin-bottom: -4px !important;
+            margin-left: calc(-1 * var(--Card-padding-h)) !important;
+            padding-right: var(--Card-padding-h) !important;
+            padding-left: var(--Card-padding-h) !important;
+        }
+        // no line above a footer with nothing in it
+        > footer, > .o_record_main > footer {
+            &:not(:has(i, img, button, input, :not(:empty):not(:has(*)))) {
+                padding: 0 !important;
+                border-top: 0;
+            }
+        }
+        > :has(+ footer), > .o_record_main > :has(+ footer) {
+            margin-bottom: 10px;
+        }
+        footer .o_avatar img, footer img.o_avatar, footer .o_m2o_avatar img, footer img.o_m2m_avatar {
+            border-radius: 50% !important;
+        }
+    }
+    // white like the card: a long title ends before the dots
+    .o_kanban_record .o_dropdown_kanban .btn:not(:hover, .show) {
+        padding: 2px 4px !important;
+        background: #FFF;
+    }
+    .o_dropdown_kanban .btn .oi {
+        transform: rotate(90deg);
+    }
+
+    // ---------------------------------------------------- tags
+    @include fp-soft-badges;
+
+    .o_tag.o_badge {
+        padding: .38em .8em;
+        background-image: linear-gradient(rgba(#FFF, .5), rgba(#FFF, .5));
+
+        &::before {
+            flex: 0 0 auto;
+            width: 5px;
+            height: 5px;
+            margin-right: 5px;
+            border-radius: 50%;
+            background-color: currentColor;
+            content: "";
+        }
+    }
+}

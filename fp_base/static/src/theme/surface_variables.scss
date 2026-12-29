@@ -1,0 +1,10 @@
+// What web paints plain white in the backend: sheets, lists, cards, calendars,
+// dialogs, menus. Loaded first in the backend bundles only, so that the printed
+// documents, the website and the portal stay white.
+$fp-surface: #FFFAF3;
+$fp-surface-head: #FCEFDF;            // headers, groups and totals on it
+$fp-surface-line: #F1DFCD;
+
+$o-view-background-color: $fp-surface;
+$dropdown-bg: $fp-surface;
+$popover-bg: $fp-surface;

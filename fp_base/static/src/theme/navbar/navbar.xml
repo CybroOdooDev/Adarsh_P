@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Desktop: the apps button toggles the full-screen home menu. The small
+         screen sidebar of web is kept. -->
+    <t t-inherit="web.NavBar.AppsMenu" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_navbar_apps_menu')]" position="replace">
+            <div t-if="!this.isScopedApp" class="o_navbar_apps_menu">
+                <button type="button" class="o_fp_home_toggle" data-hotkey="h" title="Home Menu"
+                    data-available-offline="" t-on-click="() => this.onFpHomeToggle()">
+                    <i class="oi oi-apps"/>
+                </button>
+            </div>
+        </xpath>
+    </t>
+
+    <!-- Three islands: app, menus, user tools. -->
+    <t t-inherit="web.NavBar" t-inherit-mode="extension">
+        <xpath expr="//t[@t-call='web.NavBar.AppsMenu']" position="before">
+            <div class="o_fp_nav_start"/>
+        </xpath>
+        <xpath expr="//div[hasclass('o_fp_nav_start')]" position="inside">
+            <xpath expr="//t[@t-call='web.NavBar.AppsMenu']" position="move"/>
+            <img t-if="!env.isSmall and this.fpAppIcon" class="o_fp_nav_icon" t-att-src="this.fpAppIcon" alt=""/>
+            <xpath expr="//DropdownItem[contains(@class, 'o_menu_brand')]" position="move"/>
+            <xpath expr="//div[hasclass('o_navbar_breadcrumbs')]" position="move"/>
+        </xpath>
+    </t>
+
+    <!-- Mark the section of the page on screen. -->
+    <t t-inherit="web.NavBar.SectionsMenu" t-inherit-mode="extension">
+        <xpath expr="//DropdownItem" position="attributes">
+            <attribute name="attrs">{
+                href: this.getMenuItemHref(section),
+                'data-hotkey': hotkey,
+                'data-menu-xmlid': section.xmlid,
+                'data-section': section.id,
+                'aria-current': this.fpCurrent(section),
+            }</attribute>
+        </xpath>
+        <xpath expr="//Dropdown/button" position="attributes">
+            <attribute name="t-att-aria-current">this.fpCurrent(section)</attribute>
+        </xpath>
+        <xpath expr="//Dropdown" position="attributes">
+            <attribute name="menuClass">'o_fp_nav_panel'</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='web.NavBar.SectionsMenu.Dropdown.MenuSlot']" position="replace">
+            <t t-call="fp_base.NavBlocks">
+                <t t-set="section" t-value="section"/>
+                <t t-set="columns" t-value="this.fpColumns([section])"/>
+            </t>
+        </xpath>
+    </t>
+
+    <!-- Menus of a section, in columns. -->
+    <t t-name="fp_base.NavBlocks">
+        <div class="o_fp_nav_blocks" t-attf-style="--fp-columns: {{columns}};">
+            <div t-foreach="this.fpBlocks(section)" t-as="block" t-key="block.id" class="o_fp_nav_block">
+                <div t-if="block.name" class="o_fp_nav_block_title dropdown-header" t-out="block.name"/>
+                <t t-foreach="block.entries" t-as="entry" t-key="entry.menu.id">
+                    <div t-if="entry.isTitle" class="o_fp_nav_sub_title dropdown-header" t-out="entry.menu.name"/>
+                    <DropdownItem
+                        t-else=""
+                        onSelected="() => this.onNavBarDropdownItemSelection(entry.menu)"
+                        t-out="entry.menu.name"
+                        attrs="{
+                            href: this.getMenuItemHref(entry.menu),
+                            'data-menu-xmlid': entry.menu.xmlid,
+                            'data-section': entry.menu.id,
+                            'aria-current': entry.menu.id === this.fpNav.menuId ? 'page' : undefined,
+                        }"
+                    />
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <!-- Menus that do not fit: "More" opens a panel, the hidden menus as tabs on
+         the left and the entries of the chosen one on the right. The width comes
+         from the content: Dropdown reads menuClass only once. -->
+    <t t-inherit="web.NavBar.SectionsMenu.MoreDropdown" t-inherit-mode="extension">
+        <xpath expr="//Dropdown" position="attributes">
+            <attribute name="position">'bottom-end'</attribute>
+            <attribute name="menuClass">'o_fp_nav_panel o_fp_nav_more'</attribute>
+            <attribute name="onStateChanged">(isOpen) => this.onFpMoreToggled(isOpen)</attribute>
+        </xpath>
+        <xpath expr="//button" position="replace">
+            <button t-att-data-hotkey="hotkey" t-att-aria-current="this.fpCurrent(...sections)"
+                title="More menus">
+                <span>More</span>
+            </button>
+        </xpath>
+        <xpath expr="//t[@t-foreach='sections']" position="replace">
+            <t t-set="tab" t-value="this.fpTab(sections)"/>
+            <div class="o_fp_nav_more_body">
+                <div t-if="sections.length gt 1 or !tab" class="o_fp_nav_tabs">
+                    <t t-foreach="sections" t-as="section" t-key="section.id">
+                        <DropdownItem
+                            t-if="!section.childrenTree.length"
+                            class="{ o_fp_nav_tab: true }"
+                            onSelected="() => this.onNavBarDropdownItemSelection(section)"
+                            t-out="section.name"
+                            attrs="{ href: this.getMenuItemHref(section), 'data-menu-xmlid': section.xmlid, 'data-section': section.id }"
+                        />
+                        <div t-else="" t-on-mouseenter="() => this.onFpTabHover(section)"
+                            t-on-mouseleave="() => this.onFpTabLeave()" t-on-focusin="() => this.onFpTabHover(section)">
+                            <DropdownItem
+                                class="{ o_fp_nav_tab: true, o_fp_nav_tab_open: section === tab }"
+                                closingMode="'none'"
+                                onSelected="() => this.onFpTab(section)"
+                                attrs="{ 'data-menu-xmlid': section.xmlid, 'data-section': section.id }"
+                            >
+                                <span t-out="section.name"/>
+                                <i class="oi oi-chevron-right"/>
+                            </DropdownItem>
+                        </div>
+                    </t>
+                </div>
+                <div t-if="tab" class="o_fp_nav_more_content">
+                    <!-- with tabs, the open one already names it -->
+                    <div t-if="sections.length === 1" class="o_fp_nav_more_title" t-out="tab.name"/>
+                    <t t-call="fp_base.NavBlocks">
+                        <t t-set="section" t-value="tab"/>
+                        <t t-set="columns" t-value="this.fpColumns(sections.filter((s) => s.childrenTree.length), sections.length gt 1)"/>
+                    </t>
+                </div>
+            </div>
+        </xpath>
+    </t>
+
+</templates>

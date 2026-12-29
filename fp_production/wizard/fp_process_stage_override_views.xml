@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_process_stage_override_view_form" model="ir.ui.view">
+        <field name="name">fp.process.stage.override.form</field>
+        <field name="model">fp.process.stage.override</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="stage_id" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not blocking">
+                    <field name="blocking" nolabel="1" class="d-block"/>
+                </div>
+                <group>
+                    <field name="reason" placeholder="Why the stage may start anyway. The override is logged."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Start stage" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

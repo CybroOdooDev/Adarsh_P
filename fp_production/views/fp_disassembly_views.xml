@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_disassembly_view_list" model="ir.ui.view">
+        <field name="name">fp.disassembly.list</field>
+        <field name="model">fp.disassembly</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'done'" decoration-info="state == 'in_progress'"
+                  decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="input_qty"/>
+                <field name="total_output_qty"/>
+                <field name="total_byproduct_qty" optional="show"/>
+                <field name="uom_id"/>
+                <field name="mb_state" widget="badge" optional="show"
+                       decoration-success="mb_state in ('balanced', 'justified')"
+                       decoration-danger="mb_state == 'flagged'"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'in_progress'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_disassembly_view_form" model="ir.ui.view">
+        <field name="name">fp.disassembly.form</field>
+        <field name="model">fp.disassembly</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Complete" class="btn-primary"
+                            invisible="state not in ('draft', 'in_progress')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-list"
+                                invisible="not move_count">
+                            <field name="move_count" widget="statinfo" string="Stock Moves"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="mb_state != 'flagged'">
+                        <strong>Mass balance gap over limit.</strong>
+                        Unexplained gap (<field name="gap_pct" readonly="1" class="oe_inline"/>%) exceeds
+                        the <field name="limit_pct" readonly="1" class="oe_inline"/>% limit.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Source Input">
+                            <field name="product_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="tracking" invisible="1"/>
+                            <field name="lot_id" readonly="state in ('done', 'cancel') or not product_id"
+                                   required="tracking == 'lot'" options="{'no_create': True}"/>
+                            <field name="input_qty" readonly="state in ('done', 'cancel')"/>
+                            <field name="uom_id" readonly="state in ('done', 'cancel')"/>
+                        </group>
+                        <group string="Execution &amp; Locations">
+                            <field name="plant_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                            <field name="location_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                            <field name="dest_location_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                            <field name="date_disassembly" readonly="state in ('done', 'cancel')"/>
+                            <field name="operator_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                            <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Weighed Outputs" name="outputs">
+                            <field name="line_ids" nolabel="1" readonly="state in ('done', 'cancel')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="tracking" column_invisible="1"/>
+                                    <field name="output_type"/>
+                                    <field name="lot_name" optional="show" placeholder="Auto from input lot"/>
+                                    <field name="lot_id" options="{'no_create': True}"/>
+                                    <field name="tare_weight"/>
+                                    <field name="gross_weight"/>
+                                    <field name="net_weight" readonly="gross_weight &gt; 0"/>
+                                    <field name="uom_id"/>
+                                    <field name="note" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Mass Balance" name="mass_balance">
+                            <group>
+                                <group string="Totals">
+                                    <field name="input_qty" readonly="1"/>
+                                    <field name="total_output_qty"/>
+                                    <field name="total_byproduct_qty"/>
+                                    <field name="total_waste_qty"/>
+                                    <field name="loss_qty" readonly="state in ('done', 'cancel') or mb_state == 'justified'"/>
+                                </group>
+                                <group string="Reconciliation">
+                                    <field name="gap_qty"/>
+                                    <field name="gap_pct"/>
+                                    <field name="limit_pct" readonly="state in ('done', 'cancel')"/>
+                                    <field name="mb_state" widget="badge"
+                                           decoration-success="mb_state in ('balanced', 'justified')"
+                                           decoration-danger="mb_state == 'flagged'"
+                                           decoration-info="mb_state == 'pending'"/>
+                                    <field name="mb_reason" readonly="mb_state == 'justified'"
+                                           invisible="mb_state not in ('flagged', 'justified')"/>
+                                    <field name="mb_justified_by_id" invisible="not mb_justified_by_id"/>
+                                </group>
+                            </group>
+                            <button name="action_justify_gap" type="object" string="Acknowledge Gap"
+                                    class="btn-warning" invisible="mb_state != 'flagged'"
+                                    groups="fp_base.group_fp_manager"/>
+                        </page>
+                    </notebook>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_disassembly_view_search" model="ir.ui.view">
+        <field name="name">fp.disassembly.search</field>
+        <field name="model">fp.disassembly</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <filter name="in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="flagged" string="Gap Over Limit" domain="[('mb_state', '=', 'flagged')]"/>
+                <group>
+                    <filter name="group_product" string="Input Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_disassembly_action" model="ir.actions.act_window">
+        <field name="name">Disassembly Orders</field>
+        <field name="res_model">fp.disassembly</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
+

@@ -1,0 +1,476 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Procurement dashboard: same look as the Farmers and Collection dashboard (o_fcd_* styles),
+         plus a few o_fpd_* rules for the order and vehicle lists. -->
+    <t t-name="fp_procurement.ProcurementDashboard">
+        <div class="o_action o_fcd o_fpd overflow-auto">
+            <t t-set="d" t-value="this.state.data"/>
+            <div class="o_fcd_page" t-att-class="this.state.loading ? 'o_fcd_loading' : ''">
+
+                <!-- ============================================ header -->
+                <header class="o_fcd_header">
+                    <div class="o_fcd_heading">
+                        <h1>Procurement</h1>
+                        <p t-out="this.subtitle"/>
+                    </div>
+                    <div class="o_fcd_header_tools">
+                        <button type="button" class="o_fcd_round_dark" aria-label="Items needing attention"
+                                title="Items needing attention" t-on-click="() => this.open(d and d.alerts.action)">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                            <span t-if="d and d.alerts.count" class="o_fcd_dot_badge" t-out="d.alerts.count"/>
+                        </button>
+                        <button type="button" class="o_fcd_round_dark" aria-label="Reset filters" title="Reset filters"
+                                t-on-click="() => this.resetFilters()">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+                            <span t-if="this.activeFilterCount" class="o_fcd_dot_badge o_fcd_dot_badge_accent" t-out="this.activeFilterCount"/>
+                        </button>
+                        <button t-if="d and d.can_gate" type="button" class="o_fcd_round_dark" aria-label="New gate entry"
+                                title="New gate entry" t-on-click="() => this.open(d.gate.actions.new)">
+                            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h2l2-6h10l2 6h2"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/><path d="M6 11V7h12v4"/></svg>
+                        </button>
+                        <button t-if="d and d.can_purchase" type="button" class="o_fcd_primary" t-on-click="() => this.newRfq()">
+                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                            New RFQ
+                        </button>
+                    </div>
+                </header>
+
+                <t t-if="d">
+                <!-- ============================================ filters -->
+                <div class="o_fcd_filters">
+                    <div class="o_fpd_dd" t-on-click.stop="">
+                        <button type="button" class="o_fcd_chip o_fpd_dd_btn" t-att-class="this.state.partnerId ? 'o_fcd_chip_on' : ''"
+                                aria-haspopup="listbox" t-att-aria-expanded="this.state.menu === 'partner' ? 'true' : 'false'"
+                                t-on-click="() => this.toggleMenu('partner')">
+                            <span t-out="this.menuLabel('partner')"/><svg class="o_fpd_dd_chev" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <div t-if="this.state.menu === 'partner'" class="o_fpd_dd_menu" role="listbox">
+                            <div class="o_fpd_dd_search">
+                                <input type="search" placeholder="Search supplier" aria-label="Search supplier"
+                                       t-att-value="this.state.menuSearch" t-on-input="(ev) => this.state.menuSearch = ev.target.value"/>
+                            </div>
+                            <div class="o_fpd_dd_items">
+                                <t t-foreach="this.menuItems('partner')" t-as="it" t-key="it.key">
+                                    <button type="button" role="option" class="o_fpd_dd_item" t-att-class="it.on ? 'o_fpd_dd_on' : ''"
+                                            t-att-aria-selected="it.on ? 'true' : 'false'" t-on-click="() => this.pickMenu('partner', it.value)">
+                                        <span t-out="it.label"/><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                    </button>
+                                </t>
+                                <div t-if="!this.menuItems('partner').length" class="o_fpd_dd_empty">No match</div>
+                            </div>
+                        </div>
+                    </div>
+                    <t t-if="d.plants.length > 1">
+                    <div class="o_fpd_dd" t-on-click.stop="">
+                        <button type="button" class="o_fcd_chip o_fpd_dd_btn" t-att-class="this.state.plantId ? 'o_fcd_chip_on' : ''"
+                                aria-haspopup="listbox" t-att-aria-expanded="this.state.menu === 'plant' ? 'true' : 'false'"
+                                t-on-click="() => this.toggleMenu('plant')">
+                            <span t-out="this.menuLabel('plant')"/><svg class="o_fpd_dd_chev" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <div t-if="this.state.menu === 'plant'" class="o_fpd_dd_menu" role="listbox">
+                            <div class="o_fpd_dd_items">
+                                <t t-foreach="this.menuItems('plant')" t-as="it" t-key="it.key">
+                                    <button type="button" role="option" class="o_fpd_dd_item" t-att-class="it.on ? 'o_fpd_dd_on' : ''"
+                                            t-att-aria-selected="it.on ? 'true' : 'false'" t-on-click="() => this.pickMenu('plant', it.value)">
+                                        <span t-out="it.label"/><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                    </button>
+                                </t>
+                                <div t-if="!this.menuItems('plant').length" class="o_fpd_dd_empty">No match</div>
+                            </div>
+                        </div>
+                    </div>
+                    </t>
+                    <div class="o_fpd_dd" t-on-click.stop="">
+                        <button type="button" class="o_fcd_chip o_fpd_dd_btn" t-att-class="this.state.period !== 'custom' ? 'o_fcd_chip_on' : ''"
+                                aria-haspopup="listbox" t-att-aria-expanded="this.state.menu === 'period' ? 'true' : 'false'"
+                                t-on-click="() => this.toggleMenu('period')">
+                            <span t-out="this.menuLabel('period')"/><svg class="o_fpd_dd_chev" aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                        </button>
+                        <div t-if="this.state.menu === 'period'" class="o_fpd_dd_menu" role="listbox">
+                            <div class="o_fpd_dd_items">
+                                <t t-foreach="this.menuItems('period')" t-as="it" t-key="it.key">
+                                    <button type="button" role="option" class="o_fpd_dd_item" t-att-class="it.on ? 'o_fpd_dd_on' : ''"
+                                            t-att-aria-selected="it.on ? 'true' : 'false'" t-on-click="() => this.pickMenu('period', it.value)">
+                                        <span t-out="it.label"/><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                                    </button>
+                                </t>
+                                <div t-if="!this.menuItems('period').length" class="o_fpd_dd_empty">No match</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="o_fcd_dates">
+                        <button type="button" class="o_fcd_chip" aria-label="Choose dates"
+                                t-att-class="this.state.period === 'custom' ? 'o_fcd_chip_on' : ''"
+                                t-on-click="() => this.toggleDates()" t-out="this.dateChip"/>
+                        <div t-if="this.state.datesOpen" class="o_fcd_dates_pop">
+                            <label>From <input type="date" aria-label="From" t-att-value="this.state.dateFrom"
+                                               t-on-change="(ev) => this.setDate('dateFrom', ev.target.value)"/></label>
+                            <label>To <input type="date" aria-label="To" t-att-value="this.state.dateTo"
+                                             t-on-change="(ev) => this.setDate('dateTo', ev.target.value)"/></label>
+                        </div>
+                    </div>
+                    <div class="o_fcd_search" t-if="d.can_purchase">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#705B55" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                        <input type="search" placeholder="Search order or supplier" aria-label="Search purchase orders"
+                               t-att-value="this.state.search" t-on-input="(ev) => this.setSearch(ev.target.value)"/>
+                    </div>
+                </div>
+
+                <!-- ============================================ top band: ordered vs received + KPI tiles -->
+                    <t t-set="po" t-value="d.purchase.hero"/>
+                <t t-set="tp" t-value="d.top"/>
+                <div class="o_fpd_top">
+                    <section t-if="po and po.chart" class="o_fcd_card o_fpd_flow" data-key="flow">
+                        <t t-set="ch" t-value="po.chart"/>
+                        <div class="o_fcd_card_head">
+                            <div>
+                                <h2 class="o_fcd_h">Ordered vs received</h2>
+                                <p class="o_fcd_muted">Value of confirmed orders and of goods received · <t t-out="d.range_label"/></p>
+                            </div>
+                        </div>
+                        <div class="o_fpd_flow_totals">
+                            <button type="button" t-on-click="() => this.open(po.ordered.action)">
+                                <span><i class="o_fcd_swatch" style="background:#C25A10"/>Ordered</span>
+                                <b t-out="this.formatMoney(ch.ordered)"/>
+                            </button>
+                            <button type="button" t-on-click="() => this.open(d.purchase.receipts and d.purchase.receipts.received_action)">
+                                <span><i class="o_fcd_swatch" style="background:#3F1D15"/>Received</span>
+                                <b t-out="this.formatMoney(ch.received)"/>
+                            </button>
+                            <div class="o_fpd_flow_pct"><b><t t-out="ch.received_pct"/>%</b><span>of ordered value received</span></div>
+                        </div>
+                        <svg class="o_fpd_flow_chart" role="img" width="100%" viewBox="0 0 1100 196"
+                             t-att-aria-label="'Ordered ' + this.formatMoney(ch.ordered) + ', received ' + this.formatMoney(ch.received)">
+                            <t t-foreach="this.flowGrid(ch)" t-as="gl" t-key="gl_index">
+                                <line x1="62" x2="1096" t-att-y1="gl.y" t-att-y2="gl.y" class="o_fpd_grid"/>
+                                <text x="54" t-att-y="gl.y + 4" text-anchor="end" class="o_fpd_axis" t-out="gl.label"/>
+                            </t>
+                            <t t-foreach="this.flowBars(ch)" t-as="b" t-key="b_index">
+                                <rect t-att-x="b.x" t-att-y="b.oy" width="30" t-att-height="b.oh" rx="4" fill="#C25A10"
+                                      class="o_fpd_bar" t-on-click="() => this.open(b.ordered_action)">
+                                    <title><t t-out="b.label"/> · ordered <t t-out="this.formatMoney(b.ordered)"/></title>
+                                </rect>
+                                <rect t-att-x="b.x + 34" t-att-y="b.ry" width="30" t-att-height="b.rh" rx="4" fill="#3F1D15"
+                                      class="o_fpd_bar" t-on-click="() => this.open(b.received_action)">
+                                    <title><t t-out="b.label"/> · received <t t-out="this.formatMoney(b.received)"/></title>
+                                </rect>
+                                <text t-att-x="b.x + 32" y="190" text-anchor="middle" class="o_fpd_axis" t-out="b.label"/>
+                            </t>
+                        </svg>
+                    </section>
+                    <div class="o_fcd_kpis o_fpd_kpis">
+                        <section t-if="po" class="o_fcd_card o_fcd_kpi" data-key="ordered" t-on-click="() => this.open(po.ordered.action)">
+                            <h2>Purchased</h2>
+                            <div class="o_fcd_kpi_body">
+                                <div class="o_fcd_kpi_main">
+                                    <span class="o_fcd_icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 7H6"/></svg></span>
+                                    <div>
+                                        <div class="o_fcd_value" t-out="this.formatMoney(po.ordered.value)"/>
+                                        <div class="o_fcd_sub" t-att-class="this.trendClass(po.ordered.trend)" t-out="this.trendText(po.ordered.trend)"/>
+                                    </div>
+                                </div>
+                                <div class="o_fcd_pills">
+                                    <t t-foreach="po.ordered.bars" t-as="bar" t-key="bar_index">
+                                        <div class="o_fcd_pill" t-att-class="this.isTop(bar, po.ordered.bars, 'value') ? 'o_fcd_on' : ''"
+                                             t-att-title="bar.label + ': ' + this.formatMoney(bar.value)"
+                                             t-att-style="this.barStyle(bar, po.ordered.bars, 'value', 16, 60)"/>
+                                    </t>
+                                </div>
+                            </div>
+                        </section>
+                        <section t-if="po" class="o_fcd_card o_fcd_kpi" data-key="orders" t-on-click="() => this.open(po.ordered.action)">
+                            <h2>Purchase orders</h2>
+                            <div class="o_fcd_kpi_body">
+                                <div class="o_fcd_kpi_main">
+                                    <span class="o_fcd_icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg></span>
+                                    <div>
+                                        <div class="o_fcd_value" t-out="po.ordered.count"/>
+                                        <div class="o_fcd_sub">from <t t-out="po.ordered.suppliers"/> supplier(s)</div>
+                                    </div>
+                                </div>
+                                <div class="o_fcd_daybars">
+                                    <t t-foreach="po.ordered.bars" t-as="bar" t-key="bar_index">
+                                        <div class="o_fcd_daybar" t-att-title="bar.label + ': ' + bar.qty">
+                                            <div class="o_fcd_daybar_fill" t-att-class="this.isTop(bar, po.ordered.bars, 'qty') ? 'o_fcd_on' : ''"
+                                                 t-att-style="this.barStyle(bar, po.ordered.bars, 'qty', 6, 48)"/>
+                                            <span t-out="this.barLabel(bar)"/>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </section>
+                        <section t-if="po" class="o_fcd_card o_fcd_kpi" data-key="pipeline" t-on-click="() => this.open(po.pipeline.action)">
+                            <div class="o_fcd_kpi_head">
+                                <h2>Open requests</h2>
+                                <span t-if="po.pipeline.approve_count" class="o_fcd_badge o_fcd_badge_warn"><t t-out="po.pipeline.approve_count"/> to approve</span>
+                            </div>
+                            <div class="o_fcd_kpi_main">
+                                <span class="o_fcd_icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                                <div>
+                                    <div class="o_fcd_value" t-out="this.formatMoney(po.pipeline.rfq_amount + po.pipeline.approve_amount)"/>
+                                    <div class="o_fcd_sub"><t t-out="po.pipeline.rfq_count"/> RFQ(s) · <t t-out="po.pipeline.approve_count"/> waiting for approval</div>
+                                </div>
+                            </div>
+                        </section>
+                        <t t-set="rc" t-value="d.purchase.receipts"/>
+                        <section t-if="rc" class="o_fcd_card o_fcd_kpi" data-key="receipts" t-on-click="() => this.open(rc.open_action)">
+                            <div class="o_fcd_kpi_head">
+                                <h2>Receipts to receive</h2>
+                                <span t-if="rc.late" class="o_fcd_badge o_fcd_badge_warn"><t t-out="rc.late"/> late</span>
+                                <span t-else="" class="o_fcd_badge o_fcd_badge_ok">On schedule</span>
+                            </div>
+                            <div class="o_fcd_kpi_main">
+                                <span class="o_fcd_icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg></span>
+                                <div>
+                                    <div class="o_fcd_value" t-out="rc.open"/>
+                                    <div class="o_fcd_sub"><t t-out="rc.received"/> received in this period</div>
+                                </div>
+                            </div>
+                        </section>
+                        <section t-if="!po and d.gate" class="o_fcd_card o_fcd_kpi" data-key="gate" t-on-click="() => this.open(d.gate.actions.arrived)">
+                            <h2>Vehicles at the gate</h2>
+                            <div class="o_fcd_kpi_main">
+                                <span class="o_fcd_icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h2l2-6h10l2 6h2"/><circle cx="7.5" cy="17.5" r="2"/><circle cx="16.5" cy="17.5" r="2"/></svg></span>
+                                <div>
+                                    <div class="o_fcd_value" t-out="d.gate.arrived"/>
+                                    <div class="o_fcd_sub"><t t-out="d.gate.inside"/> inside now</div>
+                                </div>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- ============================================ main grid: top suppliers on the left, supplier control on the right -->
+                <div class="o_fcd_grid o_fpd_grid">
+                    <div class="o_fcd_col o_fpd_cola">
+                        <section class="o_fcd_card o_fcd_farmers" data-key="suppliers">
+                            <div class="o_fcd_card_head">
+                                <div>
+                                    <h2 class="o_fcd_h">Top suppliers</h2>
+                                    <p class="o_fcd_muted">By purchased value · <t t-out="d.range_label"/></p>
+                                </div>
+                            </div>
+                            <t t-if="tp.suppliers.length">
+                                <t t-set="lead" t-value="tp.suppliers[0]"/>
+                                <button type="button" class="o_fcd_leader" t-on-click="() => this.open(lead.action)">
+                                    <div class="o_fcd_leader_top">
+                                        <span class="o_fcd_leader_avatar" t-out="this.initials(lead.name)"/>
+                                        <div class="o_fcd_leader_name">
+                                            <div t-out="lead.name"/>
+                                            <small>
+                                                <t t-out="lead.city"/>
+                                                <t t-if="lead.city and lead.grade"> · </t>
+                                                <t t-if="lead.grade">Grade <t t-out="lead.grade"/></t>
+                                            </small>
+                                        </div>
+                                        <span class="o_fcd_leader_rank">#1</span>
+                                    </div>
+                                    <div class="o_fcd_leader_qty" t-out="this.formatMoney(lead.amount)"/>
+                                    <div class="o_fcd_track o_fcd_leader_track">
+                                        <div class="o_fcd_track_fill" t-att-style="'width: ' + lead.share + '%'"/>
+                                    </div>
+                                    <div class="o_fcd_leader_share"><t t-out="this.formatNumber(lead.share, 1)"/>% of all purchases</div>
+                                    <div class="o_fcd_leader_nums">
+                                        <div><span>Orders</span><b t-out="lead.orders"/></div>
+                                        <div><span>Score</span><b t-out="lead.score ? this.formatNumber(lead.score, 1) : '—'"/></div>
+                                        <div><span>Risk</span><b t-out="lead.risk_label or '—'"/></div>
+                                    </div>
+                                </button>
+                                <div class="o_fcd_rank_list">
+                                    <t t-foreach="tp.suppliers.slice(1, 10)" t-as="sup" t-key="sup.id">
+                                        <button type="button" class="o_fcd_rank" t-att-data-id="sup.id" t-on-click="() => this.open(sup.action)">
+                                            <span class="o_fcd_rank_no" t-out="sup_index + 2"/>
+                                            <span class="o_fcd_avatar o_fcd_avatar_sm" t-out="this.initials(sup.name)"/>
+                                            <div class="o_fcd_rank_text">
+                                                <div class="o_fcd_rank_line">
+                                                    <span class="o_fcd_rank_name" t-out="sup.name"/>
+                                                    <b t-out="this.formatMoney(sup.amount)"/>
+                                                </div>
+                                                <div class="o_fcd_rank_bar"><i t-att-style="this.rankWidth(sup, lead)"/></div>
+                                                <small>
+                                                    <t t-out="sup.orders"/> order(s)
+                                                    <t t-if="sup.grade"> · Grade <t t-out="sup.grade"/></t>
+                                                    <t t-if="sup.risk === 'high'"> · <span class="o_fpd_alert">High risk</span></t>
+                                                    <t t-if="!sup.approved"> · <span class="o_fpd_alert">Not approved</span></t>
+                                                </small>
+                                            </div>
+                                        </button>
+                                    </t>
+                                </div>
+                            </t>
+                            <div t-else="" class="o_fcd_empty">No confirmed purchase orders in this period.</div>
+                            <div class="o_fcd_status" t-if="tp.suppliers.length">
+                                <span class="o_fcd_status_sub">Top <t t-out="Math.min(10, tp.suppliers.length)"/> of <t t-out="tp.count"/> supplier(s) · <t t-out="d.control.approved"/> approved</span>
+                                <button type="button" class="o_fcd_dark_btn" t-on-click="() => this.open(tp.all_action)">Show all</button>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="o_fcd_col o_fpd_colb">
+                        <section t-if="d.can_purchase" class="o_fcd_card o_fcd_loads" data-key="orders">
+                            <div class="o_fcd_loads_head">
+                                <h2 class="o_fcd_h">Purchase orders</h2>
+                                <div class="o_fcd_tabs" role="tablist">
+                                    <t t-foreach="this.tabs" t-as="tab" t-key="tab.key">
+                                        <button type="button" role="tab" t-att-aria-selected="tab.key === this.state.tab ? 'true' : 'false'"
+                                                t-att-class="tab.key === this.state.tab ? 'o_fcd_tab_on' : ''"
+                                                t-on-click="() => this.setTab(tab.key)">
+                                            <t t-out="tab.label"/> <span t-out="tab.count"/>
+                                        </button>
+                                    </t>
+                                </div>
+                            </div>
+                            <div class="o_fpd_list">
+                                <t t-foreach="this.filteredOrders.slice(0, 5)" t-as="o" t-key="o.key">
+                                    <button type="button" class="o_fpd_row" t-att-data-id="o.id" t-on-click="() => this.openOrder(o)">
+                                        <span class="o_fcd_avatar o_fcd_avatar_sm" t-out="this.initials(o.partner)"/>
+                                        <span class="o_fpd_row_main">
+                                            <b><t t-out="o.name"/> · <t t-out="o.partner"/></b>
+                                            <small>
+                                                <t t-out="o.state_label"/>
+                                                <t t-if="o.receipt"> · <t t-out="o.receipt"/></t>
+                                                <t t-if="o.planned"> · expected <t t-out="this.formatDate(o.planned)"/></t>
+                                            </small>
+                                        </span>
+                                        <span class="o_fpd_row_side" t-att-class="o.late ? 'o_fpd_alert' : ''">
+                                            <b t-out="this.formatMoney(o.amount)"/>
+                                            <small t-if="o.late">Late</small>
+                                            <small t-else="" t-out="this.formatDate(o.date)"/>
+                                        </span>
+                                    </button>
+                                </t>
+                                <div t-if="!this.filteredOrders.length" class="o_fcd_empty">No purchase orders here.</div>
+                            </div>
+                            <div class="o_fcd_status">
+                                <span class="o_fcd_status_sub">Showing the latest <t t-out="Math.min(5, this.filteredOrders.length)"/> of <t t-out="d.purchase.counts[this.state.tab]"/><t t-if="this.state.tab === 'confirmed'"> · <t t-out="d.range_label"/></t></span>
+                                <button type="button" class="o_fcd_dark_btn" t-on-click="() => this.open(d.purchase.tab_actions[this.state.tab])">Show all</button>
+                            </div>
+                        </section>
+                        <section t-if="d.gate" class="o_fcd_card o_fcd_details" data-key="gate">
+                            <t t-set="g" t-value="d.gate"/>
+                            <div class="o_fcd_card_head">
+                                <div>
+                                    <h2 class="o_fcd_h">Gate</h2>
+                                    <p class="o_fcd_muted"><t t-out="g.arrived"/> arrival(s) · <t t-out="d.range_label"/></p>
+                                </div>
+                                <button type="button" class="o_fcd_round_light" aria-label="All gate entries" title="All gate entries"
+                                        t-on-click="() => this.open(g.actions.arrived)">
+                                    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F1710" stroke-width="2" stroke-linecap="round"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                                </button>
+                            </div>
+                            <div class="o_fcd_minis">
+                                <button type="button" class="o_fcd_mini" t-on-click="() => this.open(g.actions.expected)"><b t-out="g.expected"/><span>Expected</span></button>
+                                <button type="button" class="o_fcd_mini" t-on-click="() => this.open(g.actions.inside)"><b t-out="g.inside"/><span>Inside</span></button>
+                                <button type="button" class="o_fcd_mini" t-att-class="g.on_hold ? 'o_fcd_mini_alert' : ''" t-on-click="() => this.open(g.actions.on_hold)"><b t-out="g.on_hold"/><span>On hold</span></button>
+                            </div>
+                            <div class="o_fpd_list">
+                                <t t-foreach="g.vehicles.slice(0, 5)" t-as="v" t-key="v.id">
+                                    <button type="button" class="o_fpd_row" t-on-click="() => this.open(v.action)">
+                                        <span class="o_fcd_avatar o_fcd_avatar_sm" t-out="this.initials(v.partner or v.name)"/>
+                                        <span class="o_fpd_row_main">
+                                            <b><t t-out="v.vehicle or v.name"/></b>
+                                            <small><t t-out="v.partner or '-'"/> · <t t-out="v.state_label"/></small>
+                                        </span>
+                                        <span class="o_fpd_row_side" t-att-class="v.on_hold ? 'o_fpd_alert' : ''">
+                                            <t t-if="v.on_hold">On hold</t>
+                                            <t t-else="" t-out="this.waitText(v.minutes)"/>
+                                        </span>
+                                    </button>
+                                </t>
+                                <div t-if="!g.vehicles.length" class="o_fcd_empty">No vehicle inside the plant.</div>
+                            </div>
+                            <div class="o_fcd_status o_fpd_more" t-if="g.inside">
+                                <span class="o_fcd_status_sub">Showing <t t-out="Math.min(5, g.vehicles.length)"/> of <t t-out="g.inside"/> vehicle(s) inside</span>
+                                <button type="button" class="o_fcd_dark_btn" t-on-click="() => this.open(g.actions.inside)">Show all</button>
+                            </div>
+                            <div class="o_fpd_weigh" t-if="g.weigh.action">
+                                <button type="button" t-on-click="() => this.open(g.weigh.action)">
+                                    <span>Net weighed</span><b t-out="this.formatKg(g.weigh.net)"/>
+                                </button>
+                                <button type="button" t-on-click="() => this.open(g.weigh.action)">
+                                    <span>Tickets</span><b t-out="g.weigh.tickets"/>
+                                </button>
+                                <button type="button" t-att-class="g.weigh.open ? 'o_fpd_alert' : ''" t-on-click="() => this.open(g.weigh.open_action)">
+                                    <span>To finish</span><b t-out="g.weigh.open"/>
+                                </button>
+                            </div>
+                        </section>
+                    </div>
+                    <div class="o_fcd_col o_fpd_colc">
+                        <section t-if="d.purchase.receipts" class="o_fcd_card o_fcd_transit" data-key="delivery">
+                            <t t-set="rc" t-value="d.purchase.receipts"/>
+                            <div class="o_fcd_transit_head">
+                                <h2 class="o_fcd_h">Supplier delivery</h2>
+                            </div>
+                            <div class="o_fcd_gauge o_fpd_gauge">
+                                <svg role="img" width="100%" viewBox="-30 -18 360 182"
+                                     t-att-aria-label="'On time ' + this.deliveryPct(rc, 'ontime') + '%, received ' + this.deliveryPct(rc, 'received') + '%, late ' + this.deliveryPct(rc, 'late') + '%'">
+                                    <g class="o_fpd_ticks">
+                                        <t t-foreach="this.gaugeTicks" t-as="tk" t-key="tk_index">
+                                            <line t-att-x1="tk.x1" t-att-y1="tk.y1" t-att-x2="tk.x2" t-att-y2="tk.y2"
+                                                  t-att-class="tk.major ? 'o_fpd_tick_major' : ''"/>
+                                        </t>
+                                    </g>
+                                    <g class="o_fcd_gauge_labels" text-anchor="middle">
+                                        <t t-foreach="this.gaugeLabels" t-as="lb" t-key="lb.text">
+                                            <text t-att-x="lb.x" t-att-y="lb.y" t-out="lb.text"/>
+                                        </t>
+                                    </g>
+                                    <t t-foreach="this.deliveryRings" t-as="ring" t-key="ring.key">
+                                        <path t-att-d="this.ringPath(ring.r)" t-att-stroke="ring.track" t-att-stroke-width="ring.width"
+                                              stroke-linecap="round" fill="none"/>
+                                        <path t-if="this.deliveryPct(rc, ring.key)" t-att-d="this.ringPath(ring.r)" t-att-stroke="ring.color"
+                                              t-att-stroke-width="ring.width" stroke-linecap="round" fill="none"
+                                              t-att-stroke-dasharray="this.ringDash(ring.r, this.deliveryPct(rc, ring.key))"/>
+                                    </t>
+                                </svg>
+                                <div class="o_fcd_gauge_values o_fpd_gauge_values">
+                                    <t t-foreach="this.deliveryRings" t-as="ring" t-key="ring.key">
+                                        <div>
+                                            <b><t t-out="this.deliveryPct(rc, ring.key)"/>%</b>
+                                            <span><i class="o_fcd_swatch" t-att-style="'background:' + ring.color"/><t t-out="ring.label"/></span>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                            <div class="o_fcd_qbars">
+                                <t t-foreach="this.deliveryRings" t-as="ring" t-key="ring.key">
+                                    <t t-set="part" t-value="this.deliveryPart(rc, ring.key)"/>
+                                    <button type="button" class="o_fcd_qbar" t-on-click="() => this.open(rc[ring.action])">
+                                        <div t-att-class="'o_fcd_qbar_fill ' + ring.cls"
+                                             t-att-style="'width:' + Math.max(this.deliveryPct(rc, ring.key), 30) + '%'">
+                                            <span><t t-out="ring.title"/><t t-if="this.deliveryPct(rc, ring.key) &gt;= 70"> · <t t-out="part[0]"/> / <t t-out="part[1]"/> <t t-out="ring.unit"/></t></span><i/>
+                                        </div>
+                                        <span t-if="this.deliveryPct(rc, ring.key) &lt; 70" class="o_fcd_qbar_value"><t t-out="part[0]"/> / <t t-out="part[1]"/> <t t-out="ring.unit"/></span>
+                                    </button>
+                                </t>
+                            </div>
+                        </section>
+                        <section t-if="d.control.items.length" class="o_fcd_card o_fcd_payments" data-key="control">
+                            <div class="o_fcd_payments_head">
+                                <div>
+                                    <h2 class="o_fcd_h">Supplier control</h2>
+                                    <p><t t-out="d.control.approved"/> of <t t-out="d.control.vendors"/> suppliers approved · approvals, certificates, audits and risk</p>
+                                </div>
+                                <button type="button" class="o_fcd_white_btn" t-on-click="() => this.open(d.control.vendors_action)">Suppliers</button>
+                            </div>
+                            <div class="o_fcd_modes">
+                                <t t-foreach="d.control.items" t-as="item" t-key="item.key">
+                                    <button type="button" class="o_fcd_mode" t-att-data-key="item.key"
+                                            t-att-class="item.alert and item.value ? 'o_fpd_mode_alert' : ''"
+                                            t-on-click="() => this.open(item.action)">
+                                        <span t-out="item.name"/>
+                                        <b t-out="item.value"/>
+                                        <small t-out="item.sub"/>
+                                    </button>
+                                </t>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+</templates>

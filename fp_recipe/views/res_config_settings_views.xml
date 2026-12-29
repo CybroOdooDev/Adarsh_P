@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_fp_recipe" model="ir.ui.view">
+        <field name="name">res.config.settings.form.fp.recipe</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="fp_base.res_config_settings_view_form_fp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='fp_base']" position="inside">
+                <block title="Recipes and Formulation" name="fp_recipe_container">
+                    <setting string="Recipes and formulation"
+                             help="Enable the Recipes menu and formulation features (versions, scaling, changeover rules, and BoM sync).">
+                        <field name="group_fp_recipe"/>
+                    </setting>
+                    <setting string="Ingredient substitutes"
+                             help="Allow adding and approving ingredient substitutes on recipe versions and manufacturing orders."
+                             invisible="not group_fp_recipe">
+                        <field name="group_fp_recipe_substitute"/>
+                    </setting>
+                    <setting string="Allergen roll-up"
+                             help="Show the Allergen Roll-up menu, tab, and allergen review alerts on recipe versions."
+                             invisible="not group_fp_recipe">
+                        <field name="group_fp_recipe_allergen"/>
+                    </setting>
+                    <setting string="Shelf-life studies"
+                             help="Test recipe versions over time and set the product expiry from the approved result."
+                             invisible="not group_fp_recipe">
+                        <field name="group_fp_recipe_shelf_life"/>
+                    </setting>
+                    <field name="fp_recipe_full_quality_available" invisible="1"/>
+                    <setting string="Quality control"
+                             help="Show the Specifications and QC Templates menus, to set the tests and limits of your products."
+                             invisible="fp_recipe_full_quality_available">
+                        <field name="group_fp_recipe_quality"/>
+                    </setting>
+                    <setting string="Percentage recipe tolerance"
+                             help="Allowed deviation from 100% total ingredient percentage when approving percentage-based recipes."
+                             invisible="not group_fp_recipe">
+                        <div class="o_row">
+                            <field name="fp_recipe_percentage_tolerance" class="oe_inline"/>
+                            <span>%</span>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

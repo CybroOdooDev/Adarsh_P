@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_recipe_substitute_view_list" model="ir.ui.view">
+        <field name="name">fp.recipe.substitute.list</field>
+        <field name="model">fp.recipe.substitute</field>
+        <field name="arch" type="xml">
+            <list decoration-warning="open_allergen_warning"
+                  decoration-success="state == 'approved'"
+                  decoration-danger="state == 'rejected'">
+                <field name="recipe_id"/>
+                <field name="version_id"/>
+                <field name="original_product_id"/>
+                <field name="substitute_product_id"/>
+                <field name="ratio"/>
+                <field name="uom_id"/>
+                <field name="allergen_change"/>
+                <field name="allergen_warning" optional="show"/>
+                <field name="open_allergen_warning" column_invisible="1"/>
+                <field name="state" widget="badge"/>
+                <field name="approved_by" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_recipe_substitute_view_form" model="ir.ui.view">
+        <field name="name">fp.recipe.substitute.form</field>
+        <field name="model">fp.recipe.substitute</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_approve" type="object" string="R&amp;D Approve"
+                            class="btn-primary" invisible="state == 'approved'"
+                            groups="fp_recipe.group_fp_rnd_manager,fp_base.group_fp_qa_manager"/>
+                    <button name="%(fp_recipe_reason_action_sub_reject)d" type="action" string="Reject"
+                            invisible="state == 'rejected'"
+                            groups="fp_recipe.group_fp_rnd_manager,fp_base.group_fp_qa_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <field name="allergen_change" invisible="1"/>
+                    <div class="alert alert-warning" role="alert" invisible="not allergen_change or state != 'pending'">
+                        <strong>Allergen Change Warning:</strong>
+                        <field name="allergen_warning" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="original_product_id" string="Original Ingredient"
+                                   domain="[('product_tmpl_id.fp_is_ingredient', '=', True)]"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                            <field name="line_id" invisible="1"/>
+                            <field name="version_id"/>
+                            <field name="recipe_id"/>
+                        </group>
+                        <group>
+                            <field name="substitute_product_id" domain="[('product_tmpl_id.fp_is_ingredient', '=', True)]"/>
+                            <field name="ratio"/>
+                            <field name="uom_id"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Allergen Differences" invisible="not allergen_change">
+                        <field name="added_allergen_ids" widget="many2many_tags"/>
+                        <field name="removed_allergen_ids" widget="many2many_tags"/>
+                    </group>
+                    <group string="QA Review" invisible="not approved_by">
+                        <field name="approved_by"/>
+                        <field name="approved_date"/>
+                        <field name="approval_reason"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_recipe_substitute_view_search" model="ir.ui.view">
+        <field name="name">fp.recipe.substitute.search</field>
+        <field name="model">fp.recipe.substitute</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="recipe_id"/>
+                <field name="original_product_id"/>
+                <field name="substitute_product_id"/>
+                <filter name="pending" string="Pending R&amp;D Approval" domain="[('state', '=', 'pending')]"/>
+                <filter name="approved" string="R&amp;D Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="allergen_change" string="Changes Allergens" domain="[('allergen_change', '=', True)]"/>
+                <group>
+                    <filter name="group_state" string="State" context="{'group_by': 'state'}"/>
+                    <filter name="group_recipe" string="Recipe" context="{'group_by': 'recipe_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_recipe_substitute_action" model="ir.actions.act_window">
+        <field name="name">Approved Substitutes</field>
+        <field name="res_model">fp.recipe.substitute</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_fp_audit" model="ir.sequence">
+        <field name="name">Audit</field>
+        <field name="code">fp.audit</field>
+        <field name="prefix">AUD/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <!-- Its two switches decide whether a major or critical audit finding opens an NCR and a CAPA. -->
+    <record id="hold_reason_audit_finding" model="fp.hold.reason">
+        <field name="name">Audit finding</field>
+        <field name="code">audit_finding</field>
+        <field name="creates_ncr">True</field>
+        <field name="creates_capa">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+    <record id="alert_audit_due" model="fp.alert.event">
+        <field name="name">Audit planned</field>
+        <field name="code">audit_due</field>
+        <field name="critical">False</field>
+    </record>
+    <record id="alert_audit_due_group_fp_qa_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_audit_due"/>
+        <field name="group_id" ref="group_fp_qa_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_audit_overdue" model="fp.alert.event">
+        <field name="name">Audit overdue</field>
+        <field name="code">audit_overdue</field>
+        <field name="critical">False</field>
+    </record>
+    <record id="alert_audit_overdue_group_fp_qa_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_audit_overdue"/>
+        <field name="group_id" ref="group_fp_qa_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_audit_failed" model="fp.alert.event">
+        <field name="name">Audit failed</field>
+        <field name="code">audit_failed</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_audit_failed_group_fp_qa_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_audit_failed"/>
+        <field name="group_id" ref="group_fp_qa_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="ir_cron_fp_plan_audits" model="ir.cron">
+        <field name="name">Food Processing: plan audits</field>
+        <field name="model_id" ref="model_fp_audit_programme"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_fp_plan_audits()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+    <record id="ir_cron_fp_audit_overdue" model="ir.cron">
+        <field name="name">Food Processing: overdue audit alerts</field>
+        <field name="model_id" ref="model_fp_audit"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_fp_overdue_alerts()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+    <record id="kpi_overdue_audits" model="fp.kpi">
+        <field name="name">Overdue audits</field>
+        <field name="code">overdue_audits</field>
+        <field name="kind">tile</field>
+        <field name="section">quality</field>
+        <field name="sequence">120</field>
+        <field name="res_model">fp.audit</field>
+        <field name="domain">[('is_overdue', '=', True)]</field>
+        <field name="warn_above">1</field>
+        <field name="danger_above">3</field>
+        <field name="action_xmlid">fp_base.fp_audit_action</field>
+    </record>
+</odoo>

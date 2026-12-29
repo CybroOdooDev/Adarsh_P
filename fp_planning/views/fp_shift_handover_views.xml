@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_shift_handover_view_list" model="ir.ui.view">
+        <field name="name">fp.shift.handover.list</field>
+        <field name="model">fp.shift.handover</field>
+        <field name="arch" type="xml">
+            <list string="Shift Handover Log"
+                  decoration-info="state == 'submitted'"
+                  decoration-success="state == 'acknowledged'">
+                <field name="date"/>
+                <field name="line_id"/>
+                <field name="from_shift_id"/>
+                <field name="to_shift_id"/>
+                <field name="handed_over_by"/>
+                <field name="received_by" optional="show"/>
+                <field name="acknowledged_on" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'submitted'"
+                       decoration-success="state == 'acknowledged'"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_shift_handover_view_form" model="ir.ui.view">
+        <field name="name">fp.shift.handover.form</field>
+        <field name="model">fp.shift.handover</field>
+        <field name="arch" type="xml">
+            <form string="Shift Handover Log">
+                <header>
+                    <button name="action_submit" string="Submit" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_acknowledge" string="Acknowledge" type="object"
+                            class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object"
+                            invisible="state != 'submitted'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="line_id" readonly="state != 'draft'"/>
+                            <field name="from_shift_id" readonly="state != 'draft'"/>
+                            <field name="to_shift_id" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="handed_over_by" readonly="state != 'draft'"/>
+                            <field name="received_by" invisible="not received_by"/>
+                            <field name="acknowledged_on" invisible="not acknowledged_on"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Handover Notes" name="notes">
+                            <group>
+                                <field name="production_notes" readonly="state != 'draft'"
+                                       placeholder="e.g., WH/MO/00009 is halfway done; Carton Packing remaining..."/>
+                                <field name="issues_notes" readonly="state != 'draft'"
+                                       placeholder="e.g., Oven #2 heating slowly since 11:30 AM..."/>
+                                <field name="safety_notes" readonly="state != 'draft'"
+                                       placeholder="e.g., Line sanitized; pre-work checks cleared..."/>
+                                <field name="next_shift_instructions" readonly="state != 'draft'"
+                                       placeholder="e.g., Finish WH/MO/00009, then start WH/MO/00010..."/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_shift_handover_view_search" model="ir.ui.view">
+        <field name="name">fp.shift.handover.search</field>
+        <field name="model">fp.shift.handover</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="line_id"/>
+                <field name="from_shift_id"/>
+                <field name="to_shift_id"/>
+                <field name="handed_over_by"/>
+                <field name="received_by"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="submitted" string="Awaiting Acknowledgement" domain="[('state', '=', 'submitted')]"/>
+                <filter name="acknowledged" string="Acknowledged" domain="[('state', '=', 'acknowledged')]"/>
+                <group>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date:day'}"/>
+                    <filter name="group_line" string="Production Line" context="{'group_by': 'line_id'}"/>
+                    <filter name="group_from_shift" string="From Shift" context="{'group_by': 'from_shift_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_shift_handover_action" model="ir.actions.act_window">
+        <field name="name">Shift Handover</field>
+        <field name="res_model">fp.shift.handover</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No shift handover logs yet
+            </p>
+            <p>
+                Record pending orders, machine issues, safety notes, and instructions when
+                passing a production line from one shift to the next.
+            </p>
+        </field>
+    </record>
+</odoo>
+

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- The email that carries the inspection findings to the supplier -->
+        <record id="mail_template_livestock_findings" model="mail.template">
+            <field name="name">Inspection Findings: Animal Intake</field>
+            <field name="model_id" ref="model_livestock_intake"/>
+            <field name="subject">Inspection findings for your delivery {{ object.name }}</field>
+            <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="partner_to">{{ object.partner_id.id }}</field>
+            <field name="report_template_ids" eval="[(4, ref('action_report_livestock_findings'))]"/>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 13px;">
+    <p>Dear <t t-out="object.partner_id.name or ''">supplier</t>,</p>
+    <p>
+        Please find attached the inspection findings for your delivery <strong t-out="object.name or ''">LVS/2026/0001</strong>,
+        received on <t t-out="format_datetime(object.arrival_datetime, tz=user.tz, dt_format='medium') or ''">arrival</t>.
+        It lists the health check of the animals, the reasons for any that were rejected or held back, and the result
+        of the carcass inspection.
+    </p>
+    <p>Please contact us if you would like to discuss any of the findings.</p>
+    <p>Kind regards,<br/><t t-out="user.name or ''">Inspector</t></p>
+</div>
+            </field>
+        </record>
+
+        <record id="mail_template_carcass_findings" model="mail.template">
+            <field name="name">Inspection Findings: Carcass Intake</field>
+            <field name="model_id" ref="model_carcass_intake"/>
+            <field name="subject">Inspection findings for carcass {{ object.carcass_number }}</field>
+            <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="partner_to">{{ object.partner_id.id }}</field>
+            <field name="report_template_ids" eval="[(4, ref('action_report_carcass_findings'))]"/>
+            <field name="auto_delete" eval="True"/>
+            <field name="body_html" type="html">
+<div style="margin: 0px; padding: 0px; font-size: 13px;">
+    <p>Dear <t t-out="object.partner_id.name or ''">supplier</t>,</p>
+    <p>
+        Please find attached the inspection findings for carcass <strong t-out="object.carcass_number or ''">C-100</strong>
+        (<t t-out="object.name or ''">CAR/2026/0001</t>): the inspection result, the reason for any part that was
+        rejected, and how the rejected part was disposed of.
+    </p>
+    <p>Please contact us if you would like to discuss the findings.</p>
+    <p>Kind regards,<br/><t t-out="user.name or ''">Inspector</t></p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

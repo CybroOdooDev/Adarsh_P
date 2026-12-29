@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_fp_em_report_action" model="ir.actions.report">
+        <field name="name">Environmental Monitoring Report</field>
+        <field name="model">fp.em.sample</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_safety.report_em_document</field>
+        <field name="print_report_name">'EM - %s' % (object.name or '').replace('/', '_')</field>
+        <field name="binding_model_id" ref="model_fp_em_sample"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_em_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2 class="text-center">Environmental Monitoring Report</h2>
+                    <h5 class="text-center">Sampling plan and results summary</h5>
+                    <table class="table table-sm table-bordered mt-4">
+                        <thead>
+                            <tr>
+                                <th>Sample</th><th>Sampling Point</th><th>Area</th><th>Zone</th>
+                                <th>Type</th><th>Planned</th><th>Sampled</th><th>Status</th><th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="docs" t-as="o">
+                                <td><span t-field="o.name"/></td>
+                                <td><span t-field="o.site_id.display_name"/></td>
+                                <td><span t-field="o.line_id"/></td>
+                                <td><span t-field="o.zone"/></td>
+                                <td><span t-field="o.sample_type"/></td>
+                                <td><span t-field="o.planned_date"/></td>
+                                <td><span t-field="o.sampled_date"/></td>
+                                <td><span t-field="o.state"/></td>
+                                <td><span t-field="o.result"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <t t-foreach="docs" t-as="o">
+                        <h5 class="mt-4"><span t-field="o.name"/> - <span t-field="o.site_id.display_name"/></h5>
+                        <div class="row mb-2">
+                            <div class="col-6">
+                                <div t-if="o.sample_label"><strong>Sample ID:</strong> <span t-field="o.sample_label"/></div>
+                                <div t-if="o.production_status"><strong>Production status:</strong> <span t-field="o.production_status"/></div>
+                                <div t-if="o.shift"><strong>Shift:</strong> <span t-field="o.shift"/></div>
+                            </div>
+                            <div class="col-6">
+                                <div><strong>Sampled by:</strong> <span t-field="o.responsible_id"/></div>
+                                <div t-if="o.analyst_id"><strong>Analyst:</strong> <span t-field="o.analyst_id"/></div>
+                                <div t-if="o.verified_by_id"><strong>Verified by:</strong> <span t-field="o.verified_by_id"/> (<span t-field="o.verified_date"/>)</div>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Organism / Test</th><th>Unit</th><th>Alert Limit</th>
+                                    <th>Action Limit</th><th>Result</th><th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="l">
+                                    <td><span t-field="l.organism_id"/></td>
+                                    <td><span t-field="l.unit"/></td>
+                                    <td><span t-field="l.alert_limit"/></td>
+                                    <td><span t-field="l.action_limit"/></td>
+                                    <td><span t-field="l.count"/></td>
+                                    <td><span t-field="l.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </t>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

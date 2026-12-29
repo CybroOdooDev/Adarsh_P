@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Sequences -->
+        <record id="seq_fp_farmer" model="ir.sequence">
+            <field name="name">Farmer Code</field>
+            <field name="code">fp.farmer</field>
+            <field name="prefix">FRM</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_fp_farmer_collection" model="ir.sequence">
+            <field name="name">Farmer Collection</field>
+            <field name="code">fp.farmer.collection</field>
+            <field name="prefix">COL/%(year)s/</field>
+            <field name="padding">6</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_fp_collection_shift_sheet" model="ir.sequence">
+            <field name="name">Collection Shift Sheet</field>
+            <field name="code">fp.collection.shift.sheet</field>
+            <field name="prefix">SHS/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_fp_farmer_deduction" model="ir.sequence">
+            <field name="name">Farmer Deduction</field>
+            <field name="code">fp.farmer.deduction</field>
+            <field name="prefix">FDD/%(year)s/</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_fp_farmer_settlement" model="ir.sequence">
+            <field name="name">Farmer Settlement</field>
+            <field name="code">fp.farmer.settlement</field>
+            <field name="prefix">FST/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_fp_shrinkage" model="ir.sequence">
+            <field name="name">Shrinkage</field>
+            <field name="code">fp.shrinkage</field>
+            <field name="prefix">SHR/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+        <record id="seq_fp_farmer_payment_run" model="ir.sequence">
+            <field name="name">Farmer Payment Run</field>
+            <field name="code">fp.farmer.payment.run</field>
+            <field name="prefix">FPR/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Shrinkage tolerance (percent) from centre to plant -->
+        <record id="param_collection_shrinkage_tolerance" model="ir.config_parameter">
+            <field name="key">fp_procurement.collection_shrinkage_tolerance</field>
+            <field name="value">0.5</field>
+        </record>
+        <!-- Allowed difference (percent) between the shift's recorded deliveries and the measured bulk -->
+        <record id="param_shift_variance_tolerance" model="ir.config_parameter">
+            <field name="key">fp_procurement.shift_variance_tolerance</field>
+            <field name="value">0.5</field>
+        </record>
+
+        <!-- Shifts -->
+        <record id="collection_shift_morning" model="fp.collection.shift">
+            <field name="name">Morning</field>
+            <field name="code">AM</field>
+            <field name="sequence">10</field>
+            <field name="start_hour">5.0</field>
+            <field name="end_hour">9.0</field>
+        </record>
+        <record id="collection_shift_evening" model="fp.collection.shift">
+            <field name="name">Evening</field>
+            <field name="code">PM</field>
+            <field name="sequence">20</field>
+            <field name="start_hour">16.0</field>
+            <field name="end_hour">20.0</field>
+        </record>
+
+
+        <!-- Deduction types and their bill-line service products -->
+        <record id="product_deduction_advance" model="product.product">
+            <field name="name">Farmer Advance Recovery</field>
+            <field name="type">service</field>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+            <field name="taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+        <record id="product_deduction_input" model="product.product">
+            <field name="name">Farm Input Recovery</field>
+            <field name="type">service</field>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+            <field name="taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+        <record id="product_deduction_loan" model="product.product">
+            <field name="name">Farmer Loan Instalment</field>
+            <field name="type">service</field>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+            <field name="taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+        <record id="product_deduction_fee" model="product.product">
+            <field name="name">Farmer Fee / Levy</field>
+            <field name="type">service</field>
+            <field name="purchase_ok" eval="True"/>
+            <field name="sale_ok" eval="False"/>
+            <field name="supplier_taxes_id" eval="[(6, 0, [])]"/>
+            <field name="taxes_id" eval="[(6, 0, [])]"/>
+        </record>
+
+        <record id="deduction_type_advance" model="fp.farmer.deduction.type">
+            <field name="name">Cash Advance</field>
+            <field name="code">ADV</field>
+            <field name="kind">advance</field>
+            <field name="sequence">10</field>
+            <field name="product_id" ref="product_deduction_advance"/>
+        </record>
+        <record id="deduction_type_input" model="fp.farmer.deduction.type">
+            <field name="name">Feed / Seed / Inputs</field>
+            <field name="code">INP</field>
+            <field name="kind">input</field>
+            <field name="sequence">20</field>
+            <field name="product_id" ref="product_deduction_input"/>
+        </record>
+        <record id="deduction_type_loan" model="fp.farmer.deduction.type">
+            <field name="name">Loan Instalment</field>
+            <field name="code">LOAN</field>
+            <field name="kind">loan</field>
+            <field name="sequence">30</field>
+            <field name="product_id" ref="product_deduction_loan"/>
+        </record>
+        <record id="deduction_type_fee" model="fp.farmer.deduction.type">
+            <field name="name">Membership Fee / Levy</field>
+            <field name="code">FEE</field>
+            <field name="kind">fee</field>
+            <field name="sequence">40</field>
+            <field name="product_id" ref="product_deduction_fee"/>
+        </record>
+
+        <!-- Dashboard cards (fp_base registry) -->
+        <record id="kpi_collection_today_qty" model="fp.kpi">
+            <field name="name">Collected today</field>
+            <field name="code">collection_today_qty</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">60</field>
+            <field name="res_model">fp.farmer.collection</field>
+            <field name="domain">[('state', 'in', ('confirmed', 'settled')), ('collection_date', '=', context_today().strftime('%Y-%m-%d'))]</field>
+            <field name="measure">sum</field>
+            <field name="measure_field">quantity</field>
+            <field name="action_xmlid">fp_procurement.action_fp_farmer_collection</field>
+        </record>
+        <record id="kpi_collection_rejected_today" model="fp.kpi">
+            <field name="name">Deliveries rejected today</field>
+            <field name="code">collection_rejected_today</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">61</field>
+            <field name="res_model">fp.farmer.collection</field>
+            <field name="domain">[('state', '=', 'rejected'), ('collection_date', '=', context_today().strftime('%Y-%m-%d'))]</field>
+            <field name="warn_above">1</field>
+            <field name="danger_above">5</field>
+            <field name="action_xmlid">fp_procurement.action_fp_farmer_collection</field>
+        </record>
+        <record id="kpi_collection_in_transit" model="fp.kpi">
+            <field name="name">Centre loads in transit</field>
+            <field name="code">collection_in_transit</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">62</field>
+            <field name="res_model">stock.picking</field>
+            <field name="domain">[('fp_collection_role', '=', 'dispatch'), ('fp_load_state', '=', 'dispatched')]</field>
+            <field name="action_xmlid">fp_procurement.action_fp_collection_dispatch</field>
+        </record>
+        <record id="kpi_collection_over_tolerance" model="fp.kpi">
+            <field name="name">Loads over shrinkage tolerance (30 days)</field>
+            <field name="code">collection_over_tolerance</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">63</field>
+            <field name="res_model">stock.picking</field>
+            <field name="domain">[('fp_collection_role', '=', 'dispatch'), ('fp_load_state', '=', 'received'), ('fp_over_tolerance', '=', True), ('fp_received_date', '&gt;=', (context_today() - relativedelta(days=30)).strftime('%Y-%m-%d'))]</field>
+            <field name="warn_above">1</field>
+            <field name="danger_above">3</field>
+            <field name="action_xmlid">fp_procurement.action_fp_shrinkage_analysis</field>
+        </record>
+        <record id="kpi_collection_by_centre" model="fp.kpi">
+            <field name="name">Collection by centre</field>
+            <field name="code">collection_by_centre</field>
+            <field name="kind">chart</field>
+            <field name="section">procurement</field>
+            <field name="sequence">64</field>
+            <field name="res_model">fp.farmer.collection</field>
+            <field name="domain">[('state', 'in', ('confirmed', 'settled'))]</field>
+            <field name="date_field">collection_date</field>
+            <field name="measure">sum</field>
+            <field name="measure_field">quantity</field>
+            <field name="group_by">centre_id</field>
+            <field name="chart_type">bar</field>
+            <field name="action_xmlid">fp_procurement.action_fp_collection_analysis</field>
+        </record>
+        <record id="kpi_settlement_to_bill" model="fp.kpi">
+            <field name="name">Farmer settlements to bill</field>
+            <field name="code">settlement_to_bill</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">65</field>
+            <field name="res_model">fp.farmer.settlement</field>
+            <field name="domain">[('state', '=', 'computed')]</field>
+            <field name="warn_above">1</field>
+            <field name="action_xmlid">fp_procurement.action_fp_farmer_settlement</field>
+        </record>
+        <record id="kpi_shift_sheets_open" model="fp.kpi">
+            <field name="name">Shift sheets still open</field>
+            <field name="code">shift_sheets_open</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">59</field>
+            <field name="res_model">fp.collection.shift.sheet</field>
+            <field name="domain">[('state', '=', 'open'), ('collection_date', '&lt;', context_today().strftime('%Y-%m-%d'))]</field>
+            <field name="warn_above">1</field>
+            <field name="danger_above">3</field>
+            <field name="action_xmlid">fp_procurement.action_fp_collection_shift_sheet</field>
+        </record>
+        <record id="kpi_farmer_bills_unpaid" model="fp.kpi">
+            <field name="name">Farmer bills awaiting payment</field>
+            <field name="code">farmer_bills_unpaid</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">66</field>
+            <field name="res_model">account.move</field>
+            <field name="domain">[('move_type', '=', 'in_invoice'), ('state', '=', 'posted'), ('partner_id.is_farmer', '=', True), ('payment_state', 'in', ('not_paid', 'partial'))]</field>
+            <field name="measure">sum</field>
+            <field name="measure_field">amount_residual</field>
+            <field name="action_xmlid">fp_procurement.action_fp_farmer_bills_unpaid</field>
+        </record>
+        <record id="kpi_payment_run_to_pay" model="fp.kpi">
+            <field name="name">Approved payment runs to pay</field>
+            <field name="code">payment_run_to_pay</field>
+            <field name="kind">tile</field>
+            <field name="section">procurement</field>
+            <field name="sequence">67</field>
+            <field name="res_model">fp.farmer.payment.run</field>
+            <field name="domain">[('state', '=', 'approved')]</field>
+            <field name="warn_above">1</field>
+            <field name="action_xmlid">fp_procurement.action_fp_farmer_payment_run</field>
+        </record>
+    </data>
+
+    <!-- Cards are shown to collection roles (outside noupdate so a role change is applied on update) -->
+    <record id="kpi_collection_today_qty" model="fp.kpi">
+        <field name="group_id" ref="group_collection_clerk"/>
+    </record>
+    <record id="kpi_collection_rejected_today" model="fp.kpi">
+        <field name="group_id" ref="group_collection_clerk"/>
+    </record>
+    <record id="kpi_collection_in_transit" model="fp.kpi">
+        <field name="group_id" ref="group_collection_supervisor"/>
+    </record>
+    <record id="kpi_collection_over_tolerance" model="fp.kpi">
+        <field name="group_id" ref="group_collection_supervisor"/>
+    </record>
+    <record id="kpi_collection_by_centre" model="fp.kpi">
+        <field name="group_id" ref="group_collection_supervisor"/>
+    </record>
+    <record id="kpi_settlement_to_bill" model="fp.kpi">
+        <field name="group_id" ref="group_collection_manager"/>
+    </record>
+    <record id="kpi_farmer_bills_unpaid" model="fp.kpi">
+        <field name="group_id" ref="group_collection_manager"/>
+    </record>
+    <record id="kpi_shift_sheets_open" model="fp.kpi">
+        <field name="group_id" ref="group_collection_supervisor"/>
+    </record>
+    <record id="kpi_payment_run_to_pay" model="fp.kpi">
+        <field name="group_id" ref="group_collection_manager"/>
+    </record>
+    <!-- Centre Dispatch / Centre Arrival operation types for the warehouses of the centres (also archives
+         the operation types of the old dispatch flow). Runs on every install and upgrade. -->
+    <function model="fp.collection.stock" name="_setup_transfer_types"/>
+</odoo>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_hazard_view_list" model="ir.ui.view">
+        <field name="name">fp.hazard.list</field>
+        <field name="model">fp.hazard</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="hazard_type" widget="badge"/>
+                <field name="source" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_hazard_view_form" model="ir.ui.view">
+        <field name="name">fp.hazard.form</field>
+        <field name="model">fp.hazard</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="hazard_type"/>
+                            <field name="sequence"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="source"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="control_measure"/>
+                        <field name="description" placeholder="Description"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_hazard_view_search" model="ir.ui.view">
+        <field name="name">fp.hazard.search</field>
+        <field name="model">fp.hazard</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Name or code" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <filter name="biological" string="Biological" domain="[('hazard_type', '=', 'biological')]"/>
+                <filter name="chemical" string="Chemical" domain="[('hazard_type', '=', 'chemical')]"/>
+                <filter name="physical" string="Physical" domain="[('hazard_type', '=', 'physical')]"/>
+                <filter name="allergen" string="Allergen" domain="[('hazard_type', '=', 'allergen')]"/>
+                <separator/>
+                <filter name="inactive" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_type" string="Type" context="{'group_by': 'hazard_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_hazard_action" model="ir.actions.act_window">
+        <field name="name">Hazards</field>
+        <field name="res_model">fp.hazard</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first hazard</p>
+        </field>
+    </record>
+</odoo>

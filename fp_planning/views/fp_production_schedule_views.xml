@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_production_schedule_view_list" model="ir.ui.view">
+        <field name="name">fp.production.schedule.list</field>
+        <field name="model">fp.production.schedule</field>
+        <field name="arch" type="xml">
+            <list string="Production Schedule" decoration-muted="is_past">
+                <field name="display_name" string="Week"/>
+                <field name="product_count" string="Products"/>
+                <field name="to_make_count" decoration-warning="to_make_count &gt; 0"/>
+                <field name="order_count"/>
+                <field name="load" widget="percentage" decoration-danger="load &gt; 1"/>
+                <field name="is_past" column_invisible="True"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_production_schedule_view_form" model="ir.ui.view">
+        <field name="name">fp.production.schedule.form</field>
+        <field name="model">fp.production.schedule</field>
+        <field name="arch" type="xml">
+            <form string="Production Schedule">
+                <header>
+                    <button name="action_create_orders" string="Create Orders" type="object" class="btn-primary"
+                            groups="mrp.group_mrp_user" invisible="is_past or not to_make_count"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_orders" type="object" class="oe_stat_button" icon="fa-industry"
+                                invisible="not order_count">
+                            <field name="order_count" widget="statinfo"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="display_name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="week_start" readonly="order_count" options="{'min_date': 'today'}"/>
+                        </group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company" readonly="order_count"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="is_past">
+                        Type how much you need. To Make = Needed<span invisible="not has_carried"> + Carried Over</span>
+                        - In Stock - Being Made.<br/>
+                        Line Load = how much of the line's working hours is taken this week. Above 100% there is more
+                        work than time.
+                        <span invisible="not has_left_out"><br/>Left Out = stock that is too old for this week: it has
+                        fewer days left than Min. Days Left.</span>
+                    </p>
+                    <field name="is_past" invisible="1"/>
+                    <field name="to_make_count" invisible="1"/>
+                    <field name="has_early" invisible="1"/>
+                    <field name="has_carried" invisible="1"/>
+                    <field name="has_left_out" invisible="1"/>
+                    <field name="line_ids" readonly="is_past">
+                        <list editable="bottom">
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="need_qty"/>
+                            <field name="min_days_left" optional="show" width="130px"/>
+                            <field name="carried_qty" column_invisible="parent.is_past or not parent.has_carried"/>
+                            <field name="stock_qty" column_invisible="parent.is_past"/>
+                            <field name="left_out_qty" column_invisible="parent.is_past or not parent.has_left_out"
+                                   decoration-warning="left_out_qty &gt; 0"/>
+                            <field name="making_qty" column_invisible="parent.is_past"/>
+                            <field name="made_qty" column_invisible="not parent.is_past"/>
+                            <field name="to_make_qty" column_invisible="parent.is_past" decoration-bf="to_make_qty &gt; 0"/>
+                            <field name="early_qty" column_invisible="parent.is_past or not parent.has_early"
+                                   decoration-danger="early_qty &gt; 0"/>
+                            <field name="uom_id" groups="uom.group_uom"/>
+                            <field name="company_id" column_invisible="True"/>
+                            <field name="workcenter_id" column_invisible="parent.is_past" placeholder="As in the recipe"
+                                   options="{'no_create': True}"/>
+                            <field name="load" widget="percentage" column_invisible="parent.is_past"
+                                   decoration-danger="load &gt; 1"/>
+                            <field name="status" widget="badge" column_invisible="parent.is_past"
+                                   decoration-success="status == 'covered'" decoration-info="status == 'to_make'"
+                                   decoration-warning="status == 'early'" decoration-danger="status == 'no_recipe'"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_production_schedule_view_search" model="ir.ui.view">
+        <field name="name">fp.production.schedule.search</field>
+        <field name="model">fp.production.schedule</field>
+        <field name="arch" type="xml">
+            <search string="Production Schedule">
+                <field name="line_ids" string="Product" filter_domain="[('line_ids.product_id', 'ilike', self)]"/>
+                <filter name="coming" string="This Week and Later" domain="[('week_start', '&gt;', 'today -7d')]"/>
+                <filter name="past" string="Past Weeks" domain="[('week_start', '&lt;=', 'today -7d')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="product_template_view_form_fp_schedule" model="ir.ui.view">
+        <field name="name">product.template.form.fp.schedule</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product_expiry.view_product_form_expiry"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='expiry_and_lots']" position="inside">
+                <label for="fp_min_days_left" invisible="not fp_is_food"/>
+                <div invisible="not fp_is_food">
+                    <field name="fp_min_days_left" class="oe_inline"/>
+                    <span> days when it leaves the factory</span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_production_schedule_action" model="ir.actions.act_window">
+        <field name="name">Production Schedule</field>
+        <field name="res_model">fp.production.schedule</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_coming': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Plan what to make in the coming weeks</p>
+            <p>Add a week, type how much of each product you need, and create the manufacturing orders with one click.</p>
+        </field>
+    </record>
+</odoo>

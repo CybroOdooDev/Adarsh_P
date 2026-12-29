@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Common reasons for retaining, trimming, restricting or rejecting a carcass. Plants can add their own. -->
+        <record id="reason_disease" model="carcass.rejection.reason">
+            <field name="name">Disease or infection</field>
+            <field name="sequence">10</field>
+        </record>
+        <record id="reason_localized_lesion" model="carcass.rejection.reason">
+            <field name="name">Localized lesion or abscess</field>
+            <field name="applies_to">carcass</field>
+            <field name="sequence">20</field>
+        </record>
+        <record id="reason_parasite" model="carcass.rejection.reason">
+            <field name="name">Parasites</field>
+            <field name="sequence">30</field>
+        </record>
+        <record id="reason_contamination" model="carcass.rejection.reason">
+            <field name="name">Contamination (faecal, bile or foreign matter)</field>
+            <field name="applies_to">carcass</field>
+            <field name="sequence">40</field>
+        </record>
+        <record id="reason_injury" model="carcass.rejection.reason">
+            <field name="name">Injury or bruising</field>
+            <field name="sequence">50</field>
+        </record>
+        <record id="reason_abnormal_condition" model="carcass.rejection.reason">
+            <field name="name">Abnormal colour, odour or condition</field>
+            <field name="applies_to">carcass</field>
+            <field name="sequence">60</field>
+        </record>
+        <record id="reason_other" model="carcass.rejection.reason">
+            <field name="name">Other</field>
+            <field name="sequence">100</field>
+        </record>
+        <!-- Animal health check -->
+        <record id="reason_animal_lameness" model="carcass.rejection.reason">
+            <field name="name">Lame or unable to walk</field>
+            <field name="applies_to">animal</field>
+            <field name="sequence">110</field>
+        </record>
+        <record id="reason_animal_illness" model="carcass.rejection.reason">
+            <field name="name">Signs of illness (fever, laboured breathing, discharge)</field>
+            <field name="applies_to">animal</field>
+            <field name="sequence">120</field>
+        </record>
+        <record id="reason_animal_condition" model="carcass.rejection.reason">
+            <field name="name">Poor body condition or exhaustion</field>
+            <field name="applies_to">animal</field>
+            <field name="sequence">130</field>
+        </record>
+        <record id="reason_animal_identification" model="carcass.rejection.reason">
+            <field name="name">Missing identification or movement papers</field>
+            <field name="applies_to">animal</field>
+            <field name="sequence">140</field>
+        </record>
+        <record id="reason_animal_transit" model="carcass.rejection.reason">
+            <field name="name">Died or injured in transit</field>
+            <field name="applies_to">animal</field>
+            <field name="sequence">150</field>
+        </record>
+    </data>
+</odoo>

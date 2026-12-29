@@ -1,0 +1,424 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Incidents -->
+    <record id="fp_incident_view_list" model="ir.ui.view">
+        <field name="name">fp.incident.list</field>
+        <field name="model">fp.incident</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="severity == 'critical' and state not in ('closed', 'cancelled')"
+                  decoration-muted="state in ('closed', 'cancelled')">
+                <field name="name"/>
+                <field name="discovered_on"/>
+                <field name="title"/>
+                <field name="plant_id" optional="show"/>
+                <field name="production_area_id" optional="show"/>
+                <field name="production_line_id" optional="hide"/>
+                <field name="source" optional="show"/>
+                <field name="visit_incident_type" optional="hide"/>
+                <field name="category" optional="show"/>
+                <field name="severity" widget="badge" decoration-danger="severity == 'critical'"
+                       decoration-warning="severity == 'major'"/>
+                <field name="market_action" optional="show"/>
+                <field name="lead_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'closed'"
+                       decoration-danger="state == 'recall'" decoration-warning="state == 'investigating'"
+                       decoration-info="state in ('reported', 'contained')"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_incident_view_kanban" model="ir.ui.view">
+        <field name="name">fp.incident.kanban</field>
+        <field name="model">fp.incident</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" group_create="0" group_delete="0" records_draggable="0">
+                <field name="severity"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <field name="severity" widget="badge" decoration-danger="severity == 'critical'"
+                                   decoration-warning="severity == 'major'"/>
+                        </div>
+                        <field name="title"/>
+                        <div class="text-muted small">
+                            <field name="discovered_on"/> · <field name="plant_id"/>
+                        </div>
+                        <footer>
+                            <field name="category"/>
+                            <field name="lead_id" widget="many2one_avatar_user" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="fp_incident_view_form" model="ir.ui.view">
+        <field name="name">fp.incident.form</field>
+        <field name="model">fp.incident</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start_investigation" type="object" string="Start Investigation" class="btn-primary"
+                            invisible="state != 'reported'" groups="fp_safety.group_fp_incident_manager"/>
+                    <button name="action_hold_lots" type="object" string="Hold Lots"
+                            invisible="state not in ('investigating', 'contained', 'recall') or not lot_ids"
+                            groups="fp_safety.group_fp_incident_manager"/>
+                    <button name="action_trace" type="object" string="Trace Lots"
+                            invisible="state not in ('investigating', 'contained', 'recall') or not lot_ids"
+                            groups="fp_safety.group_fp_incident_manager"/>
+                    <button name="action_mark_contained" type="object" string="Mark Contained" class="btn-primary"
+                            invisible="state != 'investigating'" groups="fp_safety.group_fp_incident_manager"/>
+                    <button name="action_start_recall" type="object" string="Start Withdrawal / Recall" class="btn-danger"
+                            invisible="state not in ('investigating', 'contained') or market_action == 'none'"
+                            groups="fp_base.group_fp_manager"
+                            confirm="Start the withdrawal or recall? The affected customers must then be contacted."/>
+                    <button name="action_close" type="object" string="Close Incident" class="btn-primary"
+                            invisible="state not in ('contained', 'recall')" groups="fp_safety.group_fp_incident_manager"/>
+                    <button name="action_print" type="object" string="Print"/>
+                    <button name="action_print_recall" type="object" string="Print Recall List"
+                            invisible="not recall_line_ids"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('closed', 'cancelled')" groups="fp_safety.group_fp_incident_manager"/>
+                    <button name="action_reopen" type="object" string="Reopen"
+                            invisible="state != 'cancelled'" groups="fp_safety.group_fp_incident_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="reported,investigating,contained,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <field name="source_model" invisible="1"/>
+                        <field name="source_res_id" invisible="1"/>
+                        <button name="action_open_source" type="object" class="oe_stat_button" icon="fa-external-link"
+                                invisible="not source_model">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Raised from</span>
+                                <field name="source_name" class="o_stat_value"/>
+                            </div>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Critical" bg_color="text-bg-danger"
+                            invisible="severity != 'critical' or state in ('closed', 'cancelled')"/>
+                    <widget name="web_ribbon" title="Closed" bg_color="text-bg-success" invisible="state != 'closed'"/>
+                    <div class="oe_title">
+                        <field name="name" class="text-muted"/>
+                        <h1><field name="title" placeholder="e.g. Metal fragment found in packed biscuits"/></h1>
+                    </div>
+                    <group>
+                        <group string="What happened">
+                            <field name="discovered_on"/>
+                            <field name="plant_id"/>
+                            <field name="production_area_id" options="{'no_create': True}"/>
+                            <field name="production_line_id" options="{'no_create': True}"/>
+                            <field name="area" placeholder="e.g. Metal detector, packing table 3"/>
+                            <field name="source"/>
+                            <field name="visit_incident_type" invisible="source != 'visit'"/>
+                            <field name="reported_by"/>
+                        </group>
+                        <group string="Assessment">
+                            <field name="category" required="state != 'reported'"/>
+                            <field name="severity" required="state != 'reported'"/>
+                            <field name="consumer_risk"/>
+                            <field name="lead_id"/>
+                            <field name="team_ids" widget="many2many_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="description" placeholder="What was found, how, how much product may be affected"/>
+                        <field name="immediate_action" placeholder="What was done straight away, for example line stopped, product segregated"/>
+                    </group>
+                    <notebook>
+                        <page string="Affected Lots" name="lots">
+                            <group col="4" invisible="not lot_ids">
+                                <field name="lot_count" string="Lots"/>
+                                <field name="held_count" string="On hold"/>
+                                <field name="delivered_qty" string="Delivered"/>
+                            </group>
+                            <field name="lot_ids">
+                                <list editable="bottom" decoration-warning="in_stock_qty &gt; 0 and hold_state != 'open' and not disposition">
+                                    <field name="lot_id"/>
+                                    <field name="product_id"/>
+                                    <field name="derived_from_id" optional="show"/>
+                                    <field name="in_stock_qty"/>
+                                    <field name="delivered_qty"/>
+                                    <field name="uom_id" optional="show"/>
+                                    <field name="hold_id" optional="show"/>
+                                    <field name="hold_state" widget="badge" decoration-danger="hold_state == 'open'"/>
+                                    <field name="disposition"/>
+                                    <field name="note" optional="show"/>
+                                </list>
+                            </field>
+                            <div class="text-muted">
+                                <b>Hold Lots</b> puts every listed lot on hold. <b>Trace Lots</b> adds the lots made from them and lists the customers who received them.
+                                The disposition is applied to the hold when the incident closes.
+                            </div>
+                        </page>
+                        <page string="Investigation" name="investigation">
+                            <group>
+                                <group>
+                                    <field name="ncr_id"/>
+                                    <field name="capa_id"/>
+                                    <field name="capa_state"/>
+                                </group>
+                            </group>
+                            <group>
+                                <field name="root_cause" placeholder="Why it happened, once known"/>
+                                <field name="lessons_learned" placeholder="What changes so it does not happen again"/>
+                            </group>
+                        </page>
+                        <page string="Withdrawal / Recall" name="recall">
+                            <group>
+                                <group>
+                                    <field name="market_action" readonly="state in ('recall', 'closed', 'cancelled')"/>
+                                    <field name="recall_approved_by" invisible="not recall_approved_by"/>
+                                    <field name="recall_approved_on" invisible="not recall_approved_on"/>
+                                </group>
+                                <group invisible="not recall_line_ids">
+                                    <field name="recall_confirmed_count" string="Customers confirmed"/>
+                                    <field name="recall_effectiveness" widget="progressbar"/>
+                                </group>
+                            </group>
+                            <field name="recall_line_ids">
+                                <list editable="bottom" decoration-success="confirmed" decoration-warning="not confirmed and contacted_on">
+                                    <field name="partner_id"/>
+                                    <field name="lot_id"/>
+                                    <field name="product_id" optional="show"/>
+                                    <field name="picking_id" optional="show"/>
+                                    <field name="delivered_qty" sum="Delivered"/>
+                                    <field name="contacted_on"/>
+                                    <button name="action_mark_contacted" type="object" icon="fa-phone" title="Contacted now"
+                                            invisible="contacted_on"/>
+                                    <field name="confirmed"/>
+                                    <field name="confirmed_on" optional="hide"/>
+                                    <field name="returned_qty" sum="Returned"/>
+                                    <field name="note" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Timeline" name="timeline">
+                            <field name="log_ids">
+                                <list editable="top" default_order="date desc">
+                                    <field name="date"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="kind"/>
+                                    <field name="text"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Cancel" name="cancel" invisible="state in ('closed',)" groups="fp_safety.group_fp_incident_manager">
+                            <group>
+                                <field name="cancel_reason" placeholder="Required to cancel, for example: false alarm"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fp_incident_view_search" model="ir.ui.view">
+        <field name="name">fp.incident.search</field>
+        <field name="model">fp.incident</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="lot_ids" string="Lot" filter_domain="[('lot_ids.lot_id', 'ilike', self)]"/>
+                <field name="plant_id"/>
+                <field name="production_area_id"/>
+                <field name="production_line_id"/>
+                <field name="lead_id"/>
+                <filter name="open" string="Open" domain="[('state', 'not in', ('closed', 'cancelled'))]"/>
+                <filter name="critical" string="Critical" domain="[('severity', '=', 'critical')]"/>
+                <filter name="recall" string="Withdrawal / Recall" domain="[('market_action', '!=', 'none')]"/>
+                <filter name="source_visit" string="Visitor / Contractor" domain="[('source', '=', 'visit')]"/>
+                <filter name="mine" string="I lead" domain="[('lead_id', '=', uid)]"/>
+                <filter name="reported_by_me" string="Reported by me" domain="[('reported_by', '=', uid)]"/>
+                <separator/>
+                <filter name="discovered_on" string="Discovered" date="discovered_on"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_category" string="Category" context="{'group_by': 'category'}"/>
+                    <filter name="group_severity" string="Severity" context="{'group_by': 'severity'}"/>
+                    <filter name="group_source" string="Source" context="{'group_by': 'source'}"/>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                    <filter name="group_area" string="Production Area" context="{'group_by': 'production_area_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'discovered_on:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_incident_view_pivot" model="ir.ui.view">
+        <field name="name">fp.incident.pivot</field>
+        <field name="model">fp.incident</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="category" type="row"/>
+                <field name="severity" type="col"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="fp_incident_view_graph" model="ir.ui.view">
+        <field name="name">fp.incident.graph</field>
+        <field name="model">fp.incident</field>
+        <field name="arch" type="xml">
+            <graph type="bar" stacked="1">
+                <field name="discovered_on" interval="month"/>
+                <field name="category"/>
+            </graph>
+        </field>
+    </record>
+    <record id="fp_incident_action" model="ir.actions.act_window">
+        <field name="name">Incidents</field>
+        <field name="res_model">fp.incident</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="context">{'search_default_open': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No food safety incidents</p>
+            <p>Report anything that could make food unsafe: a foreign body, allergen, pathogen, contamination or a consumer illness.</p>
+        </field>
+    </record>
+    <record id="fp_incident_action_report" model="ir.actions.act_window">
+        <field name="name">Report an Incident</field>
+        <field name="res_model">fp.incident</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+    <record id="fp_incident_action_recall" model="ir.actions.act_window">
+        <field name="name">Withdrawals and Recalls</field>
+        <field name="res_model">fp.incident</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('market_action', '!=', 'none')]</field>
+    </record>
+    <record id="fp_incident_action_analysis" model="ir.actions.act_window">
+        <field name="name">Incident Analysis</field>
+        <field name="res_model">fp.incident</field>
+        <field name="view_mode">pivot,graph,list</field>
+    </record>
+    <record id="fp_incident_action_visit" model="ir.actions.act_window">
+        <field name="name">Visitor Incidents</field>
+        <field name="res_model">fp.incident</field>
+        <field name="view_mode">list,kanban,form,pivot,graph</field>
+        <field name="domain">[('source', '=', 'visit')]</field>
+        <field name="context">{'default_source': 'visit'}</field>
+    </record>
+
+    <!-- Raise Incident on the source records -->
+    <record id="fp_complaint_view_form_incident" model="ir.ui.view">
+        <field name="name">fp.complaint.form.incident</field>
+        <field name="model">fp.complaint</field>
+        <field name="inherit_id" ref="fp_base.fp_complaint_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="fp_incident_count" invisible="1"/>
+                <button name="action_raise_incident" type="object" string="Raise Incident" class="btn-danger"
+                        invisible="fp_incident_count or not id" groups="fp_safety.group_fp_safety_incident"/>
+            </xpath>
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_incidents" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
+                        invisible="not fp_incident_count" groups="fp_safety.group_fp_safety_incident">
+                    <field name="fp_incident_count" widget="statinfo" string="Incident"/>
+                </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="fp_ccp_log_view_form_incident" model="ir.ui.view">
+        <field name="name">fp.ccp.log.form.incident</field>
+        <field name="model">fp.ccp.log</field>
+        <field name="inherit_id" ref="fp_safety.fp_ccp_log_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='result']" position="before">
+                <field name="fp_incident_count" invisible="1"/>
+                <button name="action_raise_incident" type="object" string="Raise Incident" class="btn-danger"
+                        invisible="fp_incident_count or not id or result != 'fail'" groups="fp_safety.group_fp_safety_incident"/>
+            </xpath>
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_incidents" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
+                        invisible="not fp_incident_count" groups="fp_safety.group_fp_safety_incident">
+                    <field name="fp_incident_count" widget="statinfo" string="Incident"/>
+                </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="fp_foreign_body_view_form_incident" model="ir.ui.view">
+        <field name="name">fp.foreign.body.form.incident</field>
+        <field name="model">fp.foreign.body</field>
+        <field name="inherit_id" ref="fp_safety.fp_foreign_body_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="fp_incident_count" invisible="1"/>
+                <button name="action_raise_incident" type="object" string="Raise Incident" class="btn-danger"
+                        invisible="fp_incident_count or not id" groups="fp_safety.group_fp_safety_incident"/>
+            </xpath>
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_incidents" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
+                        invisible="not fp_incident_count" groups="fp_safety.group_fp_safety_incident">
+                    <field name="fp_incident_count" widget="statinfo" string="Incident"/>
+                </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="fp_pest_record_view_form_incident" model="ir.ui.view">
+        <field name="name">fp.pest.record.form.incident</field>
+        <field name="model">fp.pest.record</field>
+        <field name="inherit_id" ref="fp_safety.fp_pest_record_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="fp_incident_count" invisible="1"/>
+                <button name="action_raise_incident" type="object" string="Raise Incident" class="btn-danger"
+                        invisible="fp_incident_count or not id" groups="fp_safety.group_fp_safety_incident"/>
+            </xpath>
+            <xpath expr="//sheet/*[1]" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_view_incidents" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
+                        invisible="not fp_incident_count" groups="fp_safety.group_fp_safety_incident">
+                    <field name="fp_incident_count" widget="statinfo" string="Incident"/>
+                </button>
+                </div>
+            </xpath>
+        </field>
+    </record>
+    <record id="fp_prework_inspection_view_form_incident" model="ir.ui.view">
+        <field name="name">fp.prework.inspection.form.incident</field>
+        <field name="model">fp.prework.inspection</field>
+        <field name="inherit_id" ref="fp_safety.fp_prework_inspection_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="fp_incident_count" invisible="1"/>
+                <button name="action_raise_incident" type="object" string="Raise Incident" class="btn-danger"
+                        invisible="fp_incident_count or not id or not issue_count" groups="fp_safety.group_fp_safety_incident"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_incidents" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
+                        invisible="not fp_incident_count" groups="fp_safety.group_fp_safety_incident">
+                    <field name="fp_incident_count" widget="statinfo" string="Incident"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+    <record id="fp_visit_view_form_incident" model="ir.ui.view">
+        <field name="name">fp.visit.form.incident</field>
+        <field name="model">fp.visit</field>
+        <field name="inherit_id" ref="fp_safety.fp_visit_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='state']" position="before">
+                <field name="fp_incident_count" invisible="1"/>
+                <button name="action_raise_incident" type="object" string="Raise Incident" class="btn-danger"
+                        invisible="state not in ('checked_in', 'incident_reported')"
+                        groups="fp_safety.group_fp_safety_incident"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_incidents" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
+                        invisible="not fp_incident_count" groups="fp_safety.group_fp_safety_incident">
+                    <field name="fp_incident_count" widget="statinfo" string="Incidents"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

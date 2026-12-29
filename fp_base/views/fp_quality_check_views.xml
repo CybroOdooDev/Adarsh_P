@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fp_quality_check_list" model="ir.ui.view">
+        <field name="name">fp.quality.check.list</field>
+        <field name="model">fp.quality.check</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="state == 'fail'" decoration-success="state == 'pass'"
+                  decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="create_date" string="Created" optional="show"/>
+                <field name="check_type"/>
+                <field name="product_id"/>
+                <field name="lot_id" optional="hide"/>
+                <field name="lot_names" string="Lot/Serial" optional="show"/>
+                <field name="picking_id" optional="show"/>
+                <field name="template_id" optional="hide"/>
+                <field name="user_id" widget="many2one_avatar_user" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'pass'"
+                       decoration-danger="state == 'fail'" decoration-info="state == 'in_progress'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_check_form" model="ir.ui.view">
+        <field name="name">fp.quality.check.form</field>
+        <field name="model">fp.quality.check</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" string="Start" type="object"
+                            invisible="state != 'draft'"/>
+                    <button name="action_validate" string="Validate" type="object" context="{'fp_ask_closure': True}" class="btn-primary"
+                            invisible="state not in ('draft', 'in_progress')"/>
+                    <field name="lines_template_id" invisible="1"/>
+                    <button name="action_generate_lines" string="Regenerate Tests" type="object"
+                            invisible="state != 'draft' or template_id == lines_template_id"
+                            confirm="Existing results will be replaced."/>
+                    <button name="action_create_coa" string="Create CoA" type="object"
+                            invisible="state != 'pass' or not lot_id"/>
+                    <button name="action_create_retest" string="Create Retest" type="object" class="btn-primary"
+                            invisible="not can_retest or retest_count > 0"/>
+                    <field name="can_retest" invisible="1"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('pass', 'fail', 'cancel')"
+                            groups="fp_base.group_fp_qa_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,pass"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_ncr" type="object" class="oe_stat_button"
+                                icon="fa-exclamation-circle" invisible="not ncr_id">
+                            <div class="o_stat_info"><span class="o_stat_text">NCR</span></div>
+                        </button>
+                        <button name="action_view_capa" type="object" class="oe_stat_button"
+                                icon="fa-wrench" invisible="capa_count == 0"
+                                groups="fp_base.group_fp_user">
+                            <field name="capa_count" widget="statinfo" string="CAPA"/>
+                        </button>
+                        <button name="action_view_retests" type="object" class="oe_stat_button"
+                                icon="fa-repeat" invisible="retest_count == 0">
+                            <field name="retest_count" widget="statinfo" string="Retests"/>
+                        </button>
+                        <button name="action_view_oos" type="object" class="oe_stat_button"
+                                icon="fa-exclamation-triangle" invisible="oos_count == 0">
+                            <field name="oos_count" widget="statinfo" string="OOS"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Failed" bg_color="text-bg-danger" invisible="state != 'fail'"/>
+                    <widget name="web_ribbon" title="Passed" bg_color="text-bg-success" invisible="state != 'pass'"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="check_type" readonly="state not in ('draft', 'in_progress')"/>
+                            <field name="product_id" readonly="state not in ('draft', 'in_progress') or picking_id"/>
+                            <field name="lot_id" readonly="state in ('pass', 'fail', 'cancel')"/>
+                            <field name="lot_names" string="Lot/Serial on Receipt" invisible="not lot_names"/>
+                            <field name="retest_of_id" invisible="not retest_of_id"/>
+                            <field name="template_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="spec_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="picking_id"/>
+                            <field name="origin"/>
+                            <field name="stage" invisible="check_type != 'in_process'"/>
+                            <field name="user_id"/>
+                            <field name="blocking" invisible="not picking_id"
+                                   groups="fp_base.group_fp_qa_manager"/>
+                            <field name="blocking" invisible="not picking_id" readonly="1"
+                                   groups="!fp_base.group_fp_qa_manager"/>
+                            <field name="ncr_id" invisible="1"/>
+                            <field name="date_done" invisible="not date_done"/>
+                            <field name="done_by_id" invisible="not done_by_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Sampling" name="sampling">
+                        <group>
+                            <field name="lot_qty"/>
+                        </group>
+                        <group>
+                            <label for="sample_size"/>
+                            <div class="o_row">
+                                <field name="sample_size" readonly="state in ('pass', 'fail', 'cancel')"/>
+                                <field name="sample_uom_id"/>
+                            </div>
+                            <field name="sampled_by_id"
+                                   readonly="state in ('pass', 'fail', 'cancel')"/>
+                            <field name="sampled_date"
+                                   readonly="state in ('pass', 'fail', 'cancel')"/>
+                            <field name="sample_location"
+                                   readonly="state in ('pass', 'fail', 'cancel')"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Test Results" name="results">
+                            <field name="line_ids" readonly="state in ('pass', 'fail', 'cancel')">
+                                <list editable="bottom" create="1"
+                                      decoration-danger="state == 'fail'" decoration-success="state == 'pass'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="parameter_id" optional="hide"/>
+                                    <field name="name"/>
+                                    <field name="test_type"/>
+                                    <field name="limit_display"/>
+                                    <field name="measured_value" readonly="test_type != 'numeric'"/>
+                                    <field name="unit"/>
+                                    <field name="result_select" readonly="test_type == 'numeric'"/>
+                                    <field name="result_text" readonly="test_type != 'text'"/>
+                                    <field name="method" optional="hide"/>
+                                    <field name="lab_name" optional="show"/>
+                                    <field name="analyst_id" optional="hide"/>
+                                    <field name="tested_date" optional="hide"/>
+                                    <field name="has_min" optional="hide"/>
+                                    <field name="min_value" optional="hide"/>
+                                    <field name="has_max" optional="hide"/>
+                                    <field name="max_value" optional="hide"/>
+                                    <field name="defect_class" optional="show"/>
+                                    <field name="value_entered" column_invisible="True"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'pass'"
+                                           decoration-danger="state == 'fail'" decoration-muted="state == 'cancel'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="note"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_check_search" model="ir.ui.view">
+        <field name="name">fp.quality.check.search</field>
+        <field name="model">fp.quality.check</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="picking_id"/>
+                <filter name="todo" string="To Do" domain="[('state', 'in', ('draft', 'in_progress'))]"/>
+                <filter name="passed" string="Passed" domain="[('state', '=', 'pass')]"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'fail')]"/>
+                <separator/>
+                <filter name="my" string="My Checks" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="receipt" string="Receipt" domain="[('check_type', '=', 'receipt')]"/>
+                <filter name="in_process" string="In-process" domain="[('check_type', '=', 'in_process')]"/>
+                <filter name="finished" string="Finished Goods" domain="[('check_type', '=', 'finished')]"/>
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_type" string="Type" context="{'group_by': 'check_type'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_date" string="Month" context="{'group_by': 'create_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fp_quality_check" model="ir.actions.act_window">
+        <field name="name">QC Checks</field>
+        <field name="res_model">fp.quality.check</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_todo': 1}</field>
+    </record>
+</odoo>

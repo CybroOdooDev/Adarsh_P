@@ -1,0 +1,428 @@
+// Sign-in, sign-up and password pages (web.login_layout), "refined split":
+// the dark cocoa brand panel with the batch flow on the left, the form on white on the right.
+
+@font-face {
+    font-family: 'FP Ubuntu';
+    font-style: normal;
+    font-weight: 300 700;
+    font-display: swap;
+    src: url('/fp_base/static/src/fonts/ubuntu-latin-var.woff2') format('woff2');
+}
+
+$fp-login-font: 'FP Ubuntu', Ubuntu, sans-serif;
+$fp-login-cocoa: #281a15;
+$fp-login-cocoa-grid: #32221c;
+$fp-login-cocoa-card: #31211b;
+$fp-login-cocoa-line: #4a342b;
+$fp-login-cocoa-tile: #6b4a3c;
+$fp-login-cream: #fff6ee;
+$fp-login-sand: #d9c4b6;
+$fp-login-sand-light: #e6d5c9;
+$fp-login-tangerine: #ff9243;
+$fp-login-brown: #643a31;
+$fp-login-ink: #2b1c17;
+$fp-login-muted: #76625a;
+$fp-login-icon: #8a7067;
+$fp-login-border: #dccfc7;
+$fp-login-divider: #efe6e0;
+
+// field icons, drawn like the design (envelope, padlock)
+$fp-login-icon-mail: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238a7067' stroke-width='1.7'%3E%3Cpath d='M3 6h18v12H3zM3 7l9 7 9-7'/%3E%3C/svg%3E");
+$fp-login-icon-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%238a7067' stroke-width='1.7'%3E%3Cpath d='M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4'/%3E%3C/svg%3E");
+$fp-login-icon-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23ff9243' stroke-width='2.2'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E");
+
+body.o_fp_login_body {
+    margin: 0;
+    background: #ffffff;
+}
+
+.o_fp_login {
+    display: flex;
+    flex-wrap: wrap;
+    min-height: 100vh;
+    background: #ffffff;
+    font-family: $fp-login-font;
+    color: $fp-login-ink;
+
+    a {
+        color: $fp-login-brown;
+        text-decoration: none;
+
+        &:hover {
+            color: $fp-login-cocoa;
+            text-decoration: underline;
+        }
+    }
+    button:focus-visible,
+    a:focus-visible {
+        outline: 2px solid $fp-login-tangerine;
+        outline-offset: 2px;
+    }
+}
+
+// ---------------------------------------------------------------- brand panel
+.o_fp_login_brand {
+    flex: 1.25 1 520px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 48px;
+    padding: 56px 64px;
+    color: $fp-login-cream;
+    background-color: $fp-login-cocoa;
+    background-image:
+        linear-gradient($fp-login-cocoa-grid 1px, transparent 1px),
+        linear-gradient(90deg, $fp-login-cocoa-grid 1px, transparent 1px);
+    background-size: 64px 64px;
+
+    @media (max-width: 991.98px) {
+        flex-basis: 100%;
+        gap: 32px;
+        padding: 32px 24px;
+    }
+}
+
+.o_fp_login_logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 18px;
+    font-weight: 500;
+
+    img {
+        width: 40px;
+        height: 40px;
+        padding: 4px;
+        border-radius: 10px;
+        background: $fp-login-cream;
+        object-fit: contain;
+    }
+}
+
+.o_fp_login_pitch {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 560px;
+
+    p {
+        margin: 0;
+    }
+}
+
+.o_fp_login_headline {
+    font-size: 52px;
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+
+    @media (max-width: 991.98px) {
+        font-size: 34px;
+    }
+}
+
+.o_fp_login_lead {
+    font-size: 18px;
+    line-height: 1.6;
+    font-weight: 300;
+    color: $fp-login-sand;
+}
+
+.o_fp_login_flow {
+    padding: 24px 16px 20px;
+    border: 1px solid $fp-login-cocoa-line;
+    border-radius: 16px;
+    background: $fp-login-cocoa-card;
+
+    ol {
+        display: flex;
+        flex-wrap: wrap;
+        row-gap: 20px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        flex: 1 1 84px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+    }
+
+    @media (max-width: 575.98px) {
+        display: none;
+    }
+}
+
+.o_fp_login_flow_icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid $fp-login-cocoa-tile;
+    border-radius: 12px;
+    color: $fp-login-tangerine;
+    background: $fp-login-cocoa;
+}
+
+.o_fp_login_flow_label {
+    font-size: 12px;
+    text-align: center;
+    color: $fp-login-sand-light;
+}
+
+// ---------------------------------------------------------------- form side
+.o_fp_login_main {
+    // portal paints buttons and links with the company colour (!important): use the design's brown here
+    --portal-primary-color: #{$fp-login-brown};
+
+    flex: 1 1 440px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 48px 32px 28px;
+
+    @media (max-width: 575.98px) {
+        padding: 32px 20px 20px;
+    }
+}
+
+.o_fp_login_center {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.o_fp_login_powered {
+    font-size: 12px;
+
+    a,
+    a:hover {
+        color: $fp-login-muted;
+    }
+}
+
+.o_fp_login_card {
+    width: 100%;
+    max-width: 384px;
+    font-size: 15px;
+    animation: fp-login-in .4s cubic-bezier(.2, .8, .2, 1) both;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+
+    // the card sets the width and the room around the forms
+    .oe_login_form,
+    .oe_signup_form,
+    .oe_reset_password_form {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+    }
+
+    h1, h2, h3, h4, h5 {
+        color: $fp-login-ink;
+    }
+    .text-muted {
+        color: $fp-login-muted !important;
+    }
+
+    .form-label,
+    .col-form-label {
+        margin-bottom: 8px;
+        padding: 0;
+        font-size: 13px;
+        font-weight: 500;
+        color: $fp-login-ink;
+    }
+    .mb-3 {
+        margin-bottom: 20px !important;
+    }
+
+    // fields: 50 px, sand border, 10 px corners; the password field and its Show button share one box
+    .form-control,
+    .input-group {
+        border: 1px solid $fp-login-border;
+        border-radius: 10px;
+        background: #ffffff;
+    }
+    .form-control {
+        height: 50px;
+        padding: 0 14px;
+        font: inherit;
+        font-size: 15px;
+        color: $fp-login-ink;
+        box-shadow: none;
+
+        &::placeholder {
+            color: $fp-login-icon;
+            opacity: 1;
+        }
+        &:-webkit-autofill {
+            -webkit-text-fill-color: $fp-login-ink;
+            box-shadow: inset 0 0 0 50px #ffffff;
+        }
+    }
+    .form-control:focus,
+    .input-group:focus-within {
+        border-color: $fp-login-brown;
+        box-shadow: 0 0 0 3px rgba($fp-login-tangerine, .25);
+    }
+    // e-mail and password fields carry their icon
+    #login,
+    .input-group #password,
+    .field-password .form-control,
+    .field-confirm_password .form-control {
+        padding-left: 44px;
+        background-repeat: no-repeat;
+        background-position: 14px center;
+    }
+    #login {
+        background-image: $fp-login-icon-mail;
+    }
+    .input-group #password,
+    .field-password .form-control,
+    .field-confirm_password .form-control {
+        background-image: $fp-login-icon-lock;
+    }
+    .input-group {
+        flex-wrap: nowrap;
+        height: 50px;
+        overflow: hidden;
+
+        .form-control {
+            height: 100%;
+            border: 0;
+            border-radius: 0;
+            background-color: transparent;
+        }
+        .form-control:focus {
+            box-shadow: none;
+        }
+        .btn {
+            border: 0 !important;
+            background: transparent;
+        }
+    }
+
+    // Show / Hide in words instead of the eye
+    .o_show_password {
+        min-width: 56px;
+        margin-right: 4px;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        color: $fp-login-brown;
+
+        > i {
+            font-style: normal;
+
+            &::before {
+                font-family: $fp-login-font;
+                content: "Show";
+            }
+            &.fa-eye-slash::before {
+                content: "Hide";
+            }
+        }
+    }
+
+    // label row: "Password" on the left, "Reset password" on the right
+    .o_caps_lock_warning > .d-flex {
+        align-items: baseline !important;
+
+        .btn-link {
+            padding: 0;
+            border: 0;
+            font-size: 13px;
+            font-weight: 400;
+        }
+    }
+
+    .alert {
+        margin: 16px 0 0;
+        border-radius: 10px;
+        font-size: 14px;
+    }
+
+    .oe_login_buttons {
+        padding-top: 28px !important;
+    }
+    .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        height: 50px;
+        border: 0;
+        border-radius: 10px;
+        font: inherit;
+        font-size: 15px;
+        font-weight: 500;
+        color: #ffffff;
+        background: $fp-login-brown;
+
+        &::after {
+            content: "";
+            width: 18px;
+            height: 18px;
+            background: $fp-login-icon-arrow no-repeat center;
+        }
+        &:hover,
+        &:focus,
+        &:active {
+            color: #ffffff;
+            background: $fp-login-cocoa;
+        }
+    }
+    .btn-link {
+        color: $fp-login-brown;
+    }
+
+    // a list of accounts to pick (user switch) and the database selector
+    .list-group-item {
+        border-color: $fp-login-divider;
+    }
+}
+
+.o_fp_login_title {
+    h2 {
+        margin: 0 0 8px;
+        font-size: 30px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+    }
+    p {
+        margin: 0 0 36px;
+        font-size: 15px;
+        color: $fp-login-muted;
+    }
+}
+
+.o_fp_login_links {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid $fp-login-divider;
+    text-align: center;
+    font-size: 13px;
+}
+
+@keyframes fp-login-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}

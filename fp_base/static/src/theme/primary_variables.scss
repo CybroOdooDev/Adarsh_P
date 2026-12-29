@@ -1,0 +1,68 @@
+// Food Processing ERP palette "Cocoa and tangerine" (module_icons_final/html/4_cocoa_tangerine.html).
+// Prepended to web._assets_primary_variables so these values win over the
+// !default ones of web: every backend page (lists, forms, kanban, dialogs...)
+// takes the palette from here, the scss in theme/views only refines shapes.
+$fp-cocoa: #64352A;
+$fp-cocoa-dark: #3F1D15;
+$fp-tangerine: #FF9440;
+$fp-tangerine-deep: #EB7420;
+$fp-tangerine-ink: #A64B16;     // tangerine dark enough for text on white (AA)
+$fp-tangerine-light: #FFCDA3;
+$fp-bg: #F8F3EF;
+$fp-line: #E3D5CB;
+$fp-soft: #EDDFD6;
+$fp-ink: #2F1710;
+$fp-muted: #705B55;
+$fp-beige: #F0E2CF;
+// strip with the navbar, the page title and the search
+$fp-strip: #FFEBD8;
+$fp-strip-line: #F3C9A0;
+
+// room for the floating islands of the navbar; the home menu is drawn for the same height
+$o-navbar-height: 60px;
+$o-navbar-background: $fp-beige;
+$o-navbar-border-bottom: 0;
+$fp-home-navbar-height: $o-navbar-height;
+
+// warm greys instead of the blue-ish Bootstrap ones
+$o-gray-100: #FAF7F5;
+$o-gray-200: #F3EDE9;
+$o-gray-300: #E6DDD7;
+$o-gray-400: #D2C6BE;
+$o-gray-500: #B1A39A;
+$o-gray-600: #85746B;
+$o-gray-700: #5C4B43;
+$o-gray-800: #3E312B;
+$o-gray-900: #2A1E19;
+
+$o-community-color: $fp-cocoa;
+$o-enterprise-color: $fp-cocoa;
+$o-enterprise-action-color: $fp-tangerine-ink;
+$o-brand-odoo: $fp-cocoa;
+$o-brand-primary: $fp-cocoa;
+$o-action: $fp-tangerine-ink;
+$o-main-link-color: $fp-tangerine-ink;
+$o-info: #2E7D8C;
+$o-success: #2F8A57;
+$o-warning: #E59A1A;
+$o-danger: #C8433A;
+
+$o-main-text-color: $o-gray-900;
+$o-main-headings-color: $fp-ink;
+$o-component-active-bg: mix($fp-tangerine, #FFFFFF, 14%);
+$o-component-active-border: $fp-tangerine-deep;
+$o-input-border-required: $fp-tangerine-deep;
+$o-form-check-input-border-color: $o-gray-500;
+
+// text of decorated rows and fields (decoration-info...), muted to sit with the palette
+$o-theme-text-colors: (
+    "success": #2C7A45,
+    "info": #2B6A80,
+    "warning": #8F5E06,
+    "danger": #B83A32,
+);
+
+// more of the palette, for buttons and dashboards
+$fp-brick: #A33A22;                   // reject, block, fail, danger: a red out of the cocoa family
+$fp-cocoa-soft: #8A5647;              // neutral coloured buttons
+$fp-cream: #FFF8EF;                   // inside of the smart buttons

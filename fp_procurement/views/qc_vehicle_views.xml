@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- QC parameter: flag the conditions of the vehicle & container inspection -->
+    <record id="fp_qc_parameter_view_form_vehicle" model="ir.ui.view">
+        <field name="name">fp.qc_parameter.form.vehicle</field>
+        <field name="model">fp.qc.parameter</field>
+        <field name="inherit_id" ref="fp_base.fp_qc_parameter_view_form"/>
+        <field name="arch" type="xml">
+            <field name="uom_name" position="after">
+                <field name="is_vehicle_inspection"/>
+                <field name="is_livestock_check"/>
+                <field name="is_carcass_check"/>
+            </field>
+        </field>
+    </record>
+    <record id="fp_qc_parameter_view_list_vehicle" model="ir.ui.view">
+        <field name="name">fp.qc_parameter.list.vehicle</field>
+        <field name="model">fp.qc.parameter</field>
+        <field name="inherit_id" ref="fp_base.fp_qc_parameter_view_list"/>
+        <field name="arch" type="xml">
+            <field name="uom_name" position="after">
+                <field name="is_vehicle_inspection" optional="show"/>
+                <field name="is_livestock_check" optional="show"/>
+                <field name="is_carcass_check" optional="show"/>
+            </field>
+        </field>
+    </record>
+    <record id="fp_qc_parameter_view_search_vehicle" model="ir.ui.view">
+        <field name="name">fp.qc_parameter.search.vehicle</field>
+        <field name="model">fp.qc.parameter</field>
+        <field name="inherit_id" ref="fp_base.fp_qc_parameter_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="inactive" position="before">
+                <filter name="vehicle_inspection" string="Vehicle Inspection" domain="[('is_vehicle_inspection', '=', True)]"/>
+            </filter>
+        </field>
+    </record>
+
+    <!-- Specification: a vehicle has no product; an animal or carcass one without product is for all of them -->
+    <record id="view_fp_quality_spec_form_vehicle" model="ir.ui.view">
+        <field name="name">fp.quality.spec.form.vehicle</field>
+        <field name="model">fp.quality.spec</field>
+        <field name="inherit_id" ref="fp_base.view_fp_quality_spec_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//field[@name='product_id']" position="attributes">
+                <attribute name="invisible">spec_type == 'vehicle'</attribute>
+                <!-- without product: for every matching product that has no template of its own -->
+                <attribute name="required">False</attribute>
+                <attribute name="placeholder">All matching products</attribute>
+                <!-- animals and meat: health check (animals only), carcass inspection and raw material -->
+                <attribute name="domain">spec_type == 'livestock' and [('product_tmpl_id.fp_is_animal', '=', True)] or spec_type == 'carcass' and ['|', ('product_tmpl_id.fp_is_animal', '=', True), ('product_tmpl_id.fp_is_meat', '=', True)] or spec_type == 'receipt' and ['|', '|', ('product_tmpl_id.fp_is_ingredient', '=', True), ('product_tmpl_id.fp_is_animal', '=', True), ('product_tmpl_id.fp_is_meat', '=', True)] or ['|', ('product_tmpl_id.fp_is_food', '=', True), ('product_tmpl_id.fp_is_ingredient', '=', True), ('product_tmpl_id.fp_is_animal', '=', False), ('product_tmpl_id.fp_is_meat', '=', False)]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='parameter_id']" position="attributes">
+                <attribute name="domain">[('is_vehicle_inspection', '=', parent.spec_type == 'vehicle'), ('is_livestock_check', '=', parent.spec_type == 'livestock'), ('is_carcass_check', '=', parent.spec_type == 'carcass')]</attribute>
+            </xpath>
+            <xpath expr="//page[@name='shelf_life']" position="attributes">
+                <attribute name="invisible">spec_type in ('vehicle', 'livestock', 'carcass')</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Template -->
+    <record id="view_fp_quality_template_form_vehicle" model="ir.ui.view">
+        <field name="name">fp.quality.test.template.form.vehicle</field>
+        <field name="model">fp.quality.test.template</field>
+        <field name="inherit_id" ref="fp_base.view_fp_quality_template_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//field[@name='product_id']" position="attributes">
+                <attribute name="invisible">check_type == 'vehicle'</attribute>
+                <attribute name="placeholder">All matching products</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='parameter_id']" position="attributes">
+                <attribute name="domain">[('is_vehicle_inspection', '=', parent.check_type == 'vehicle'), ('is_livestock_check', '=', parent.check_type == 'livestock'), ('is_carcass_check', '=', parent.check_type == 'carcass')]</attribute>
+            </xpath>
+            <!-- options of a transfer and its lots: a vehicle, animal or carcass check has neither -->
+            <xpath expr="//field[@name='blocking']" position="attributes">
+                <attribute name="invisible">check_type in ('vehicle', 'livestock', 'carcass')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='auto_create_lot']" position="attributes">
+                <attribute name="invisible">check_type in ('vehicle', 'livestock', 'carcass')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='release_on_pass']" position="attributes">
+                <attribute name="invisible">check_type in ('vehicle', 'livestock', 'carcass')</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Check -->
+    <record id="view_fp_quality_check_form_vehicle" model="ir.ui.view">
+        <field name="name">fp.quality.check.form.vehicle</field>
+        <field name="model">fp.quality.check</field>
+        <field name="inherit_id" ref="fp_base.view_fp_quality_check_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//field[@name='product_id']" position="attributes">
+                <attribute name="invisible">check_type == 'vehicle' or (check_type in ('livestock', 'carcass') and not product_id)</attribute>
+                <!-- the product of a health or carcass check is the one of the animal line or carcass -->
+                <attribute name="readonly">state not in ('draft', 'in_progress') or picking_id or check_type in ('livestock', 'carcass')</attribute>
+                <attribute name="required">check_type not in ('vehicle', 'livestock', 'carcass')</attribute>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_retry_entry" type="object" class="oe_stat_button" icon="fa-truck"
+                        invisible="not retry_entry_id">
+                    <field name="retry_entry_id" invisible="1"/>
+                    <div class="o_stat_info"><span class="o_stat_text">New Gate Entry</span></div>
+                </button>
+            </xpath>
+            <xpath expr="//header/button[@name='action_start']" position="before">
+                <button name="action_replace_template" string="Replace Template" type="object" class="btn-primary"
+                        invisible="check_type != 'vehicle' or state not in ('draft', 'in_progress') or template_id == lines_template_id"
+                        confirm="The checklist is rebuilt from the chosen template. Results already entered are removed."/>
+            </xpath>
+            <!-- for a vehicle inspection, Replace Template does what Regenerate Tests does -->
+            <xpath expr="//header/button[@name='action_generate_lines']" position="attributes">
+                <attribute name="invisible">state != 'draft' or template_id == lines_template_id or check_type == 'vehicle'</attribute>
+            </xpath>
+            <!-- a vehicle, animal or carcass is not sampled, is on no transfer, and its reference is the record below -->
+            <xpath expr="//group[@name='sampling']" position="attributes">
+                <attribute name="invisible">check_type in ('vehicle', 'livestock', 'carcass')</attribute>
+            </xpath>
+            <xpath expr="//sheet//field[@name='picking_id']" position="attributes">
+                <attribute name="invisible">check_type in ('vehicle', 'livestock', 'carcass')</attribute>
+            </xpath>
+            <xpath expr="//sheet//field[@name='origin']" position="attributes">
+                <attribute name="invisible">check_type in ('livestock', 'carcass')</attribute>
+            </xpath>
+            <xpath expr="//sheet//field[@name='lot_id']" position="attributes">
+                <attribute name="invisible">check_type in ('vehicle', 'livestock') or (check_type == 'carcass' and not lot_id)</attribute>
+                <attribute name="readonly">state in ('pass', 'fail', 'cancel') or check_type == 'carcass'</attribute>
+            </xpath>
+            <xpath expr="//sheet//field[@name='check_type']" position="attributes">
+                <attribute name="readonly">state not in ('draft', 'in_progress') or check_type in ('vehicle', 'livestock', 'carcass')</attribute>
+            </xpath>
+            <xpath expr="//field[@name='line_ids']/list/field[@name='lab_name']" position="attributes">
+                <attribute name="column_invisible">parent.check_type in ('vehicle', 'livestock', 'carcass')</attribute>
+            </xpath>
+            <!-- no Create CoA on the checks of a receipt (or of a vehicle); the base button stays for other checks -->
+            <xpath expr="//header/button[@name='action_create_coa']" position="attributes">
+                <attribute name="invisible">state != 'pass' or not lot_id or check_type in ('receipt', 'vehicle', 'carcass')</attribute>
+            </xpath>
+            <xpath expr="//sheet//field[@name='template_id']" position="attributes">
+                <attribute name="readonly">(check_type in ('vehicle', 'livestock', 'carcass') and state not in ('draft', 'in_progress')) or (check_type not in ('vehicle', 'livestock', 'carcass') and state != 'draft')</attribute>
+                <attribute name="domain">check_type == 'vehicle' and [('check_type', '=', check_type)] or check_type in ('livestock', 'carcass') and [('check_type', '=', check_type), '|', ('product_id', '=', False), ('product_id', 'in', fp_template_product_ids)] or ['|', ('product_id', '=', product_id), '&amp;', ('product_id', '=', False), ('check_type', '=', check_type)]</attribute>
+            </xpath>
+            <xpath expr="//sheet//field[@name='template_id']" position="before">
+                <field name="fp_template_product_ids" invisible="1"/>
+            </xpath>
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="fp_purchase_id" invisible="not fp_purchase_id"/>
+                <field name="livestock_intake_id" invisible="not livestock_intake_id"/>
+                <field name="livestock_line_id" invisible="not livestock_line_id"/>
+                <field name="health_result" invisible="check_type != 'livestock' or health_result == 'pending'"/>
+                <field name="rejection_reason_id" invisible="not rejection_reason_id"/>
+                <field name="outcome" invisible="not outcome"/>
+                <field name="carcass_id" invisible="not carcass_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

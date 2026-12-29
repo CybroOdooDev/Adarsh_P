@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Product claims: sequence, label marks, alerts and the daily reassessment. -->
+    <record id="seq_fp_product_claim" model="ir.sequence">
+        <field name="name">Product Claim</field>
+        <field name="code">fp.product.claim</field>
+        <field name="prefix">CLM/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+
+    <record id="mark_sugar_free" model="fp.dietary.mark">
+        <field name="name">Sugar free</field>
+        <field name="code">sugar_free</field>
+        <field name="mark_type">dietary</field>
+    </record>
+    <record id="mark_non_gmo" model="fp.dietary.mark">
+        <field name="name">Non-GMO</field>
+        <field name="code">non_gmo</field>
+        <field name="mark_type">certification</field>
+    </record>
+    <record id="mark_low_fat" model="fp.dietary.mark">
+        <field name="name">Low fat</field>
+        <field name="code">low_fat</field>
+        <field name="mark_type">dietary</field>
+    </record>
+
+    <!-- Alerts -->
+    <record id="alert_claim_submitted" model="fp.alert.event">
+        <field name="name">Claim waiting for review</field>
+        <field name="code">claim_submitted</field>
+        <field name="critical">False</field>
+    </record>
+    <record id="alert_claim_submitted_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_submitted"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">activity</field>
+    </record>
+    <record id="alert_claim_submitted_group_qa_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_submitted"/>
+        <field name="group_id" ref="fp_base.group_fp_qa_manager"/>
+        <field name="channel">activity</field>
+    </record>
+    <record id="alert_claim_suspended" model="fp.alert.event">
+        <field name="name">Claim suspended</field>
+        <field name="code">claim_suspended</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_claim_suspended_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_suspended"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_claim_suspended_group_fp_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_suspended"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_claim_review_due" model="fp.alert.event">
+        <field name="name">Claim review due</field>
+        <field name="code">claim_review_due</field>
+        <field name="critical">False</field>
+    </record>
+    <record id="alert_claim_review_due_group_food_safety" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_review_due"/>
+        <field name="group_id" ref="fp_safety.group_fp_food_safety"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_claim_review_due_group_qa_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_claim_review_due"/>
+        <field name="group_id" ref="fp_base.group_fp_qa_manager"/>
+        <field name="channel">both</field>
+    </record>
+
+    <record id="ir_cron_fp_reassess_claims" model="ir.cron">
+        <field name="name">Food Processing: reassess product claims</field>
+        <field name="model_id" ref="model_fp_product_claim"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_fp_reassess_claims()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

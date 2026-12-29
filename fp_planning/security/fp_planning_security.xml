@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="privilege_fp_planning" model="res.groups.privilege">
+        <field name="name">Workforce Planning</field>
+        <field name="sequence">50</field>
+        <field name="category_id" ref="fp_base.module_category_food_processing"/>
+    </record>
+
+    <record id="group_fp_planning_supervisor" model="res.groups">
+        <field name="name">Shift Supervisor</field>
+        <field name="privilege_id" ref="privilege_fp_planning"/>
+        <field name="implied_ids" eval="[(4, ref('fp_base.group_fp_user'))]"/>
+    </record>
+
+    <record id="group_fp_planning_manager" model="res.groups">
+        <field name="name">Workforce Manager</field>
+        <field name="privilege_id" ref="privilege_fp_planning"/>
+        <field name="implied_ids" eval="[(4, ref('group_fp_planning_supervisor')), (4, ref('fp_base.group_fp_manager'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Optional feature flags toggled from Food Processing Settings -->
+    <record id="group_fp_planning_handover" model="res.groups">
+        <field name="name">Shift Handover Log</field>
+    </record>
+
+    <record id="group_fp_planning_certifications" model="res.groups">
+        <field name="name">Skills and Certifications</field>
+    </record>
+
+    <record id="group_fp_planning_training" model="res.groups">
+        <field name="name">Training Plans and Sessions</field>
+    </record>
+</odoo>
+

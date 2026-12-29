@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inspection findings for the supplier. Printed or emailed from the intake forms, when the company has
+         switched the findings report on. There is no Print menu entry, so the switch cannot be bypassed. -->
+    <record id="action_report_livestock_findings" model="ir.actions.report">
+        <field name="name">Inspection Findings</field>
+        <field name="model">livestock.intake</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_procurement.report_livestock_findings</field>
+        <field name="print_report_name">'Inspection Findings - %s' % (object.name)</field>
+    </record>
+
+    <record id="action_report_carcass_findings" model="ir.actions.report">
+        <field name="name">Inspection Findings</field>
+        <field name="model">carcass.intake</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_procurement.report_carcass_findings</field>
+        <field name="print_report_name">'Inspection Findings - %s' % (object.name)</field>
+    </record>
+
+    <template id="report_livestock_findings">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="s" t-value="summaries[o.id]"/>
+                    <div class="page">
+                        <h2>Inspection Findings: <span t-field="o.name"/></h2>
+                        <div class="row mt-3 mb-3">
+                            <div class="col-6">
+                                <strong>Supplier:</strong> <span t-field="o.partner_id.name"/><br/>
+                                <strong>Species:</strong> <span t-field="o.species"/><br/>
+                                <strong>Farm / holding no.:</strong> <span t-field="o.holding_reference"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Arrived:</strong> <span t-field="o.arrival_datetime"/><br/>
+                                <t t-if="o.gate_entry_id">
+                                    <strong>Gate entry:</strong> <span t-field="o.gate_entry_id.name"/><br/>
+                                </t>
+                                <strong>Health check completed:</strong> <span t-field="o.lairage_end"/><br/>
+                                <strong>Inspector:</strong> <span t-field="o.inspector_id.name"/>
+                            </div>
+                        </div>
+
+                        <h4>Animals</h4>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Received</th><th>Fit</th><th>Rejected</th><th>Held back</th>
+                                    <th>Dead on arrival</th><th>Dead on arrival (%)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><t t-out="s['received']"/></td>
+                                    <td><t t-out="s['fit']"/></td>
+                                    <td><t t-out="s['rejected']"/> (<t t-out="s['rejected_percent']"/>%)</td>
+                                    <td><t t-out="s['held']"/></td>
+                                    <td><t t-out="s['dead']"/></td>
+                                    <td><t t-out="s['dead_percent']"/>%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Tag / batch</th><th>Count</th><th>Dead on arrival</th>
+                                    <th>Health check</th><th>Reason</th><th>Outcome</th><th>Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.tag_number"/></td>
+                                    <td><span t-field="line.animal_count"/></td>
+                                    <td><span t-field="line.dead_count"/></td>
+                                    <td><span t-field="line.health_check_result"/></td>
+                                    <td><span t-field="line.rejection_reason_id.name"/></td>
+                                    <td><span t-if="line.health_check_result == 'rejected'" t-field="line.outcome"/></td>
+                                    <td><span t-field="line.note"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-if="s['carcasses']">
+                            <h4 class="mt-4">Carcasses</h4>
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Carcass</th><th>Result</th><th>Reason</th>
+                                        <th class="text-end">Weight (kg)</th>
+                                        <th class="text-end">Rejected (kg)</th>
+                                        <th class="text-end">Accepted (kg)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="s['carcasses']" t-as="c">
+                                        <td style="white-space: nowrap;"><span t-field="c.carcass_number"/></td>
+                                        <td><span t-field="c.inspection_result"/></td>
+                                        <td>
+                                            <span t-field="c.rejection_reason_id.name"/>
+                                            <t t-if="c.rejection_reason"> - <span t-field="c.rejection_reason"/></t>
+                                        </td>
+                                        <td class="text-end"><t t-out="'%.3f' % c._carcass_weight()"/></td>
+                                        <td class="text-end"><t t-out="'%.3f' % c.rejected_weight"/></td>
+                                        <td class="text-end"><t t-out="'%.3f' % c.accepted_weight"/></td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th colspan="3">Total</th>
+                                        <th class="text-end"><t t-out="'%.3f' % s['carcass_weight']"/></th>
+                                        <th class="text-end">
+                                            <t t-out="'%.3f' % s['rejected_weight']"/>
+                                            (<t t-out="s['rejected_weight_percent']"/>%)
+                                        </th>
+                                        <th class="text-end"><t t-out="'%.3f' % s['accepted_weight']"/></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_carcass_findings">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Inspection Findings: <span t-field="o.carcass_number"/></h2>
+                        <div class="row mt-3 mb-3">
+                            <div class="col-6">
+                                <strong>Supplier:</strong> <span t-field="o.partner_id.name"/><br/>
+                                <strong>Species:</strong> <span t-field="o.species"/><br/>
+                                <strong>Reference:</strong> <span t-field="o.name"/><br/>
+                                <strong>Farm / holding no.:</strong> <span t-field="o.holding_reference"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Grade:</strong> <span t-field="o.grade"/><br/>
+                                <strong>Inspected:</strong> <span t-field="o.inspected_datetime"/><br/>
+                                <strong>Inspector:</strong> <span t-field="o.inspector_id.name"/>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Result</th>
+                                    <th class="text-end">Carcass weight (kg)</th>
+                                    <th class="text-end">Rejected (kg)</th>
+                                    <th class="text-end">Rejected (%)</th>
+                                    <th class="text-end">Accepted (kg)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span t-field="o.inspection_result"/></td>
+                                    <td class="text-end"><t t-out="'%.3f' % weights[o.id]"/></td>
+                                    <td class="text-end"><t t-out="'%.3f' % o.rejected_weight"/></td>
+                                    <td class="text-end"><t t-out="rejected_percent[o.id]"/>%</td>
+                                    <td class="text-end"><t t-out="'%.3f' % o.accepted_weight"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-if="o.rejection_reason_id or o.rejection_reason">
+                            <p>
+                                <strong>Reason:</strong> <span t-field="o.rejection_reason_id.name"/>
+                                <t t-if="o.rejection_reason"> - <span t-field="o.rejection_reason"/></t>
+                            </p>
+                        </t>
+
+                        <t t-if="o.disposal_ids">
+                            <h4 class="mt-4">Disposal of the rejected part</h4>
+                            <table class="table table-sm table-bordered">
+                                <thead>
+                                    <tr><th>Method</th><th class="text-end">Weight (kg)</th><th>Date</th><th>Note</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="o.disposal_ids" t-as="d">
+                                        <td><span t-field="d.method"/></td>
+                                        <td class="text-end"><t t-out="'%.3f' % d.weight"/></td>
+                                        <td><span t-field="d.disposed_datetime"/></td>
+                                        <td><span t-field="d.note"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

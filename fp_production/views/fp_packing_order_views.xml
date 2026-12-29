@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_packing_order_view_list" model="ir.ui.view">
+        <field name="name">fp.packing.order.list</field>
+        <field name="model">fp.packing.order</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'done'" decoration-info="state == 'in_progress'"
+                  decoration-muted="state == 'cancel'">
+                <field name="name"/>
+                <field name="bulk_product_id"/>
+                <field name="bulk_lot_id"/>
+                <field name="bulk_qty"/>
+                <field name="bulk_uom_id"/>
+                <field name="packed_product_id"/>
+                <field name="packed_lot_id"/>
+                <field name="packed_qty"/>
+                <field name="packed_uom_id"/>
+                <field name="package_id" optional="show"/>
+                <field name="mb_state" widget="badge" optional="show"
+                       decoration-success="mb_state in ('balanced', 'justified')"
+                       decoration-danger="mb_state == 'flagged'"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'done'"
+                       decoration-info="state == 'in_progress'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_packing_order_view_form" model="ir.ui.view">
+        <field name="name">fp.packing.order.form</field>
+        <field name="model">fp.packing.order</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start" type="object" string="Start" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Complete" class="btn-primary"
+                            invisible="state != 'in_progress'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('done', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_moves" type="object" class="oe_stat_button" icon="fa-list"
+                                invisible="not move_count">
+                            <field name="move_count" widget="statinfo" string="Stock Moves"/>
+                        </button>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="mb_state != 'flagged'">
+                        <strong>Mass balance gap over limit.</strong>
+                        Unexplained gap (<field name="gap_pct" readonly="1" class="oe_inline"/>%) exceeds
+                        the <field name="limit_pct" readonly="1" class="oe_inline"/>% limit.
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Bulk Input">
+                            <field name="bulk_product_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="bulk_tracking" invisible="1"/>
+                            <field name="bulk_lot_id" readonly="state in ('done', 'cancel') or not bulk_product_id"
+                                   required="bulk_tracking == 'lot'" options="{'no_create': True}"/>
+                            <field name="bulk_qty" readonly="state in ('done', 'cancel')"/>
+                            <field name="bulk_uom_id" readonly="state in ('done', 'cancel')"/>
+                        </group>
+                        <group string="Packed Output &amp; Package">
+                            <field name="packed_product_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="packed_tracking" invisible="1"/>
+                            <field name="packed_qty" readonly="state in ('done', 'cancel')"/>
+                            <field name="packed_uom_id" readonly="state in ('done', 'cancel')"/>
+                            <field name="packed_lot_name" readonly="state in ('done', 'cancel')"
+                                   invisible="packed_lot_id" placeholder="Auto from bulk lot"/>
+                            <field name="packed_lot_id" readonly="state in ('done', 'cancel') or not packed_product_id"
+                                   options="{'no_create': True}"/>
+                            <field name="package_type_id" readonly="state in ('done', 'cancel')"
+                                   options="{'no_create': True}"/>
+                            <field name="package_id" readonly="state in ('done', 'cancel')"
+                                   invisible="not package_id and not package_type_id"/>
+                        </group>
+                    </group>
+                    <group string="Execution &amp; Locations">
+                        <group>
+                            <field name="plant_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                            <field name="location_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                            <field name="dest_location_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="date_packing" readonly="state in ('done', 'cancel')"/>
+                            <field name="operator_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                            <field name="company_id" readonly="state != 'draft'" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Packaging Materials" name="packaging">
+                            <field name="packaging_line_ids" nolabel="1" readonly="state in ('done', 'cancel')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="tracking" column_invisible="1"/>
+                                    <field name="lot_id" required="tracking == 'lot'" options="{'no_create': True}"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="note" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Mass Balance" name="mass_balance">
+                            <group>
+                                <group string="Totals">
+                                    <field name="bulk_qty" readonly="1"/>
+                                    <field name="packed_equiv_qty"/>
+                                    <field name="waste_qty" readonly="state in ('done', 'cancel') or mb_state == 'justified'"/>
+                                    <field name="loss_qty" readonly="state in ('done', 'cancel') or mb_state == 'justified'"/>
+                                </group>
+                                <group string="Reconciliation">
+                                    <field name="gap_qty"/>
+                                    <field name="gap_pct"/>
+                                    <field name="limit_pct" readonly="state in ('done', 'cancel')"/>
+                                    <field name="mb_state" widget="badge"
+                                           decoration-success="mb_state in ('balanced', 'justified')"
+                                           decoration-danger="mb_state == 'flagged'"
+                                           decoration-info="mb_state == 'pending'"/>
+                                    <field name="mb_reason" readonly="mb_state == 'justified'"
+                                           invisible="mb_state not in ('flagged', 'justified')"/>
+                                    <field name="mb_justified_by_id" invisible="not mb_justified_by_id"/>
+                                </group>
+                            </group>
+                            <button name="action_justify_gap" type="object" string="Acknowledge Gap"
+                                    class="btn-warning" invisible="mb_state != 'flagged'"
+                                    groups="fp_base.group_fp_manager"/>
+                        </page>
+                    </notebook>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_packing_order_view_search" model="ir.ui.view">
+        <field name="name">fp.packing.order.search</field>
+        <field name="model">fp.packing.order</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="bulk_product_id"/>
+                <field name="bulk_lot_id"/>
+                <field name="packed_product_id"/>
+                <field name="packed_lot_id"/>
+                <filter name="in_progress" string="In Progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="flagged" string="Gap Over Limit" domain="[('mb_state', '=', 'flagged')]"/>
+                <group>
+                    <filter name="group_bulk" string="Bulk Product" context="{'group_by': 'bulk_product_id'}"/>
+                    <filter name="group_packed" string="Packed Product" context="{'group_by': 'packed_product_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_packing_order_action" model="ir.actions.act_window">
+        <field name="name">Packing Orders</field>
+        <field name="res_model">fp.packing.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Stock Lot: link packed lot to bulk lot + smart button -->
+    <record id="stock_lot_view_form_fp_packing" model="ir.ui.view">
+        <field name="name">stock.lot.form.fp.packing</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_fp_view_packed_lots" type="object" class="oe_stat_button" icon="fa-cubes"
+                        invisible="not fp_packed_lot_count" groups="fp_production.group_fp_packing">
+                    <field name="fp_packed_lot_count" widget="statinfo" string="Packed Lots"/>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="fp_bulk_lot_id" readonly="1" invisible="not fp_bulk_lot_id"
+                       groups="fp_production.group_fp_packing"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

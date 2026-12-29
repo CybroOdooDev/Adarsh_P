@@ -1,0 +1,163 @@
+// Procurement dashboard: uses the Farmers and Collection dashboard styles (.o_fcd), plus these lists.
+.o_fcd.o_fpd {
+    .o_fpd_list { display: flex; flex-direction: column; gap: 6px; }
+    .o_fpd_row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #EADCCD;
+        border-radius: 16px;
+        background: #fff;
+        text-align: left;
+        color: #2F1710;
+        &:hover { background: #FAF3EA; }
+    }
+    .o_fpd_row_main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .o_fpd_row_main b, .o_fpd_row_main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .o_fpd_row_main b { font-size: 13px; font-weight: 600; }
+    .o_fpd_row_main small { font-size: 11px; color: #705B55; }
+    .o_fpd_row_side {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        font-size: 12px;
+        color: #705B55;
+        b { font-size: 13px; color: #2F1710; }
+    }
+    .o_fpd_alert, .o_fpd_row_side.o_fpd_alert small { color: #A33A22; font-weight: 600; }
+    button.o_fcd_mini { border: none; cursor: pointer; text-align: left; &:hover { filter: brightness(0.97); } }
+    .o_fpd_weigh {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        button {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 10px 12px;
+            border: none;
+            border-radius: 14px;
+            background: #3F1D15;
+            color: #fff;
+            text-align: left;
+            &:hover { background: #54281E; }
+            span { font-size: 11px; color: #D9BFAF; }
+            b { font-size: 16px; }
+            &.o_fpd_alert b { color: #FFB59A; }
+        }
+    }
+    .o_fcd_mode.o_fpd_mode_alert b { color: #FFB59A; }
+
+    .o_fpd_gauge { max-width: 360px; }
+    .o_fpd_ticks line { stroke: #D9BFAF; stroke-width: 1.2; stroke-linecap: round; }
+    .o_fpd_ticks line.o_fpd_tick_major { stroke: #8F7A72; stroke-width: 1.6; }
+    .o_fpd_gauge_values { gap: 28px; b { font-size: 26px; } }
+
+    .o_fpd_flow { gap: 14px; }
+    .o_fpd_flow_totals {
+        display: flex; gap: 8px; align-items: stretch;
+        > button, > div {
+            flex: 1; border: none; text-align: left; border-radius: 16px; padding: 10px 12px;
+            background: #FAF3EA; display: flex; flex-direction: column; gap: 4px;
+        }
+        span { font-size: 11px; color: #705B55; display: flex; align-items: center; gap: 5px; }
+        b { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+        .o_fpd_flow_pct { background: #3F1D15; span { color: #D9BFAF; } b { color: #fff; } }
+    }
+    .o_fpd_flow_chart {
+        display: block;
+        .o_fpd_grid { stroke: #EADCCD; stroke-width: 1; }
+        .o_fpd_axis { font-size: 13px; fill: #8F7A72; font-family: inherit; }
+        .o_fpd_bar { cursor: pointer; &:hover { opacity: 0.8; } }
+    }
+
+    // filter dropdowns
+    .o_fpd_dd { position: relative; }
+    .o_fpd_dd_btn {
+        gap: 8px;
+        cursor: pointer;
+        max-width: 240px;
+        > span { overflow: hidden; text-overflow: ellipsis; }
+        .o_fpd_dd_chev { flex-shrink: 0; color: #705B55; transition: transform 0.15s; }
+        &[aria-expanded="true"] .o_fpd_dd_chev { transform: rotate(180deg); }
+        &:hover { background: #FAF3EA; }
+    }
+    .o_fpd_dd_menu {
+        position: absolute;
+        z-index: 20;
+        top: 46px;
+        left: 0;
+        min-width: 100%;
+        width: max-content;
+        max-width: 300px;
+        padding: 6px;
+        border-radius: 18px;
+        background: #fff;
+        box-shadow: none;
+        border: 1px solid #EADCCD;
+    }
+    .o_fpd_dd_search {
+        padding: 4px 4px 6px;
+        input {
+            width: 100%;
+            height: 34px;
+            padding: 0 12px;
+            border-radius: 12px;
+            border: 1px solid #EADCCD;
+            background: #FAF3EA;
+            font-size: 13px;
+            outline: none;
+            &:focus { border-color: #C25A10; background: #fff; }
+        }
+    }
+    .o_fpd_dd_items { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+    .o_fpd_dd_item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        width: 100%;
+        padding: 9px 12px;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: #3F1D15;
+        font-size: 13px;
+        font-weight: 500;
+        text-align: left;
+        white-space: nowrap;
+        svg { visibility: hidden; color: #C25A10; flex-shrink: 0; }
+        &:hover { background: #FAF3EA; }
+        &.o_fpd_dd_on { background: #FFE6D0; color: #A64B16; font-weight: 600; svg { visibility: visible; } }
+    }
+    .o_fpd_dd_empty { padding: 10px 12px; font-size: 12px; color: #8F7A72; }
+
+    // ---- layout of its own (differs from the Farmers dashboard at a glance)
+    // top band: wide "ordered vs received" chart + 2 x 2 KPI tiles
+    .o_fpd_top {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: stretch;
+    }
+    .o_fpd_kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        .o_fcd_kpi { padding: 18px; justify-content: center; }
+    }
+    .o_fpd_flow .o_fpd_flow_chart { margin-top: auto; }
+    // main grid: dark supplier control on the left, orders + gate in the middle, suppliers + delivery on the right
+    .o_fpd_cola { flex: 1.05 1 340px; }
+    .o_fpd_colb { flex: 1.35 1 420px; }
+    .o_fpd_colc { flex: 1.1 1 360px; }
+    .o_fpd_cola .o_fcd_farmers { flex: 1; }
+    .o_fpd_colc .o_fcd_transit { flex: 0 0 auto; }
+    .o_fpd_colc .o_fcd_payments { flex: 1; }
+    .o_fpd_colb .o_fcd_details { flex: 1; }
+    .o_fpd_colc .o_fcd_modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 1200px) {
+        .o_fpd_top { grid-template-columns: minmax(0, 1fr); }
+    }
+}

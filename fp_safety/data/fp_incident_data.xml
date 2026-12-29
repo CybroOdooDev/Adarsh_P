@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_fp_incident" model="ir.sequence">
+            <field name="name">Food Safety Incident</field>
+            <field name="code">fp.incident</field>
+            <field name="prefix">INC/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="hold_reason_food_safety_incident" model="fp.hold.reason">
+            <field name="name">Food safety incident</field>
+            <field name="code">food_safety_incident</field>
+            <field name="creates_ncr">True</field>
+            <field name="release_rule">manual</field>
+        </record>
+
+        <record id="alert_incident_critical" model="fp.alert.event">
+            <field name="name">Critical food safety incident</field>
+            <field name="code">incident_critical</field>
+            <field name="critical">True</field>
+        </record>
+        <record id="alert_incident_critical_group_food_safety" model="fp.alert.rule">
+            <field name="event_id" ref="alert_incident_critical"/>
+            <field name="group_id" ref="fp_safety.group_fp_incident_manager"/>
+            <field name="channel">both</field>
+        </record>
+        <record id="alert_incident_critical_group_fp_manager" model="fp.alert.rule">
+            <field name="event_id" ref="alert_incident_critical"/>
+            <field name="group_id" ref="fp_base.group_fp_manager"/>
+            <field name="channel">message</field>
+        </record>
+        <record id="alert_incident_recall" model="fp.alert.event">
+            <field name="name">Withdrawal or recall started</field>
+            <field name="code">incident_recall</field>
+            <field name="critical">True</field>
+        </record>
+        <record id="alert_incident_recall_group_fp_manager" model="fp.alert.rule">
+            <field name="event_id" ref="alert_incident_recall"/>
+            <field name="group_id" ref="fp_base.group_fp_manager"/>
+            <field name="channel">both</field>
+        </record>
+    </data>
+
+</odoo>

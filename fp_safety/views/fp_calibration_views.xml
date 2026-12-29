@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_calibration_view_list" model="ir.ui.view">
+        <field name="name">fp.calibration.list</field>
+        <field name="model">fp.calibration</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="result == 'fail'">
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="calibration_date"/>
+                <field name="certificate_ref" optional="show"/>
+                <field name="performed_by" optional="show"/>
+                <field name="result" widget="badge" decoration-success="result == 'pass'" decoration-danger="result == 'fail'"/>
+                <field name="next_due_date"/>
+                <field name="plant_id" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_calibration_view_form" model="ir.ui.view">
+        <field name="name">fp.calibration.form</field>
+        <field name="model">fp.calibration</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="equipment_id" readonly="id"/>
+                            <field name="calibration_date" readonly="id"/>
+                            <field name="result" readonly="id"/>
+                            <field name="deviation_found"/>
+                        </group>
+                        <group>
+                            <field name="performed_by" readonly="id"/>
+                            <field name="certificate_ref" readonly="id"/>
+                            <field name="reference_standard" readonly="id"/>
+                            <field name="next_due_date" readonly="id" invisible="result == 'fail'"/>
+                            <field name="plant_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group invisible="result != 'fail'">
+                        <field name="hold_id"/>
+                        <field name="ncr_id"/>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_calibration_view_search" model="ir.ui.view">
+        <field name="name">fp.calibration.search</field>
+        <field name="model">fp.calibration</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="certificate_ref"/>
+                <filter name="failed" string="Failed" domain="[('result', '=', 'fail')]"/>
+                <filter name="passed" string="Passed" domain="[('result', '=', 'pass')]"/>
+                <group>
+                    <filter name="group_equipment" string="Equipment" context="{'group_by': 'equipment_id'}"/>
+                    <filter name="group_result" string="Result" context="{'group_by': 'result'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_calibration_action" model="ir.actions.act_window">
+        <field name="name">Calibrations</field>
+        <field name="res_model">fp.calibration</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No calibration yet</p>
+            <p>Record each calibration with its certificate. A failed one opens an NCR.</p>
+        </field>
+    </record>
+
+    <!-- Equipment due list: what must be calibrated, by status -->
+    <record id="fp_equipment_calibration_view_list" model="ir.ui.view">
+        <field name="name">maintenance.equipment.fp.calibration.list</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="fp_calibration_state in ('overdue', 'failed', 'never')"
+                  decoration-warning="fp_calibration_state == 'due_soon'" create="0">
+                <field name="name"/>
+                <field name="category_id" optional="show"/>
+                <field name="fp_plant_id" optional="show"/>
+                <field name="fp_last_calibration_date"/>
+                <field name="fp_next_calibration_date"/>
+                <field name="fp_calibration_state" widget="badge"
+                       decoration-success="fp_calibration_state == 'valid'"
+                       decoration-warning="fp_calibration_state == 'due_soon'"
+                       decoration-danger="fp_calibration_state in ('overdue', 'failed', 'never')"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_equipment_calibration_view_search" model="ir.ui.view">
+        <field name="name">maintenance.equipment.fp.calibration.search</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="fp_plant_id"/>
+                <filter name="attention" string="Needs attention"
+                        domain="[('fp_calibration_state', 'in', ['due_soon', 'overdue', 'failed', 'never'])]"/>
+                <filter name="overdue" string="Overdue or failed"
+                        domain="[('fp_calibration_state', 'in', ['overdue', 'failed', 'never'])]"/>
+                <filter name="valid" string="Valid" domain="[('fp_calibration_state', '=', 'valid')]"/>
+                <group>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'fp_plant_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_equipment_calibration_action" model="ir.actions.act_window">
+        <field name="name">Equipment Calibration</field>
+        <field name="res_model">maintenance.equipment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('fp_calibration_required', '=', True)]</field>
+        <field name="context">{'default_fp_calibration_required': True, 'search_default_attention': 1}</field>
+        <field name="search_view_id" ref="fp_equipment_calibration_view_search"/>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('fp_equipment_calibration_view_list')}), (0, 0, {'view_mode': 'form'})]"/>
+    </record>
+
+    <record id="maintenance_equipment_view_form_fp" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.fp.safety</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Food safety calibration" name="fp_calibration"
+                      groups="fp_safety.group_fp_safety_equipment">
+                    <group>
+                        <group>
+                            <field name="fp_calibration_required"/>
+                            <field name="fp_calibration_interval" invisible="not fp_calibration_required"/>
+                            <field name="fp_plant_id"/>
+                        </group>
+                        <group invisible="not fp_calibration_required">
+                            <field name="fp_calibration_state" widget="badge"
+                                   decoration-success="fp_calibration_state == 'valid'"
+                                   decoration-warning="fp_calibration_state == 'due_soon'"
+                                   decoration-danger="fp_calibration_state in ('overdue', 'failed', 'never')"/>
+                            <field name="fp_last_calibration_date"/>
+                            <field name="fp_next_calibration_date"/>
+                        </group>
+                    </group>
+                    <button name="action_fp_new_calibration" type="object" string="Record a calibration"
+                            class="btn-primary" invisible="not fp_calibration_required or not id"/>
+                    <field name="fp_calibration_ids" invisible="not fp_calibration_required">
+                        <list>
+                            <field name="calibration_date"/>
+                            <field name="name"/>
+                            <field name="certificate_ref"/>
+                            <field name="result" widget="badge" decoration-success="result == 'pass'" decoration-danger="result == 'fail'"/>
+                            <field name="next_due_date"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

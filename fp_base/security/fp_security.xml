@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Own section in the user form (Access Rights tab). fp_base defines only the two roles its
+         own screens need: User (read) and Manager (maintain masters, release holds, close NCRs,
+         settings). Area roles (QC Analyst, QA Manager, Shift Supervisor, Production Manager, Food
+         Safety Admin, Planner, ...) are added by their own modules when installed. Each of them
+         adds its own access rows for fp_base models in its own ir.access.csv. -->
+    <record id="module_category_food_processing" model="ir.module.category">
+        <field name="name">Food Processing</field>
+        <field name="sequence">30</field>
+    </record>
+
+    <record id="privilege_food_processing" model="res.groups.privilege">
+        <field name="name">Food Processing</field>
+        <field name="sequence">10</field>
+        <field name="category_id" ref="module_category_food_processing"/>
+    </record>
+    <record id="group_fp_user" model="res.groups">
+        <field name="name">Food Processing User</field>
+        <field name="privilege_id" ref="privilege_food_processing"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+
+    <record id="group_fp_manager" model="res.groups">
+        <field name="name">Food Processing Manager</field>
+        <field name="privilege_id" ref="privilege_food_processing"/>
+        <field name="implied_ids" eval="[(4, ref('group_fp_user'))]"/>
+    </record>
+
+    <!-- Carries out audits, and only reads the quality records that are audited. -->
+    <record id="group_fp_auditor" model="res.groups">
+        <field name="name">Auditor</field>
+        <field name="privilege_id" ref="privilege_food_processing"/>
+        <field name="implied_ids" eval="[(4, ref('group_fp_user'))]"/>
+    </record>
+
+    <!-- Quality roles. QC Analyst enters and validates checks, CoA, OOS and CAPA work; QA Manager
+         approves specs, closes OOS / CAPA, releases or rejects lots and closes NCRs. -->
+    <record id="group_fp_qc" model="res.groups">
+        <field name="name">QC Analyst</field>
+        <field name="privilege_id" ref="privilege_food_processing"/>
+        <field name="implied_ids" eval="[(4, ref('group_fp_user')), (4, ref('group_fp_auditor'))]"/>
+    </record>
+    <record id="group_fp_qa_manager" model="res.groups">
+        <field name="name">QA Manager</field>
+        <field name="privilege_id" ref="privilege_food_processing"/>
+        <field name="implied_ids" eval="[(4, ref('group_fp_qc')), (4, ref('group_fp_manager'))]"/>
+        <!-- Given to the main administrator directly (not through the Administrator group), so the
+             role stays selectable on the user form. -->
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- One technical group per optional feature. The Settings switch adds or removes it;
+         menus and views of the feature are bound to it. On by default for every internal user,
+         who only see the Food Processing app when they hold a Food Processing role. -->
+    <record id="group_fp_equipment" model="res.groups">
+        <field name="name">Food Processing: Equipment and calibration</field>
+    </record>
+    <record id="group_fp_compliance" model="res.groups">
+        <field name="name">Food Processing: Renewal calendar</field>
+    </record>
+    <!-- Given to internal users from this side, once: base.group_user is noupdate, so an upgrade
+         would skip the implied_ids below, and a later switch-off in Settings must be kept. -->
+    <data noupdate="1">
+        <record id="group_fp_audit" model="res.groups">
+            <field name="name">Food Processing: Audits</field>
+            <field name="implied_by_ids" eval="[(4, ref('base.group_user'))]"/>
+        </record>
+    </data>
+    <record id="group_fp_quality_control" model="res.groups">
+        <field name="name">Food Processing: Quality control</field>
+    </record>
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_fp_equipment')), (4, ref('group_fp_compliance'))]"/>
+    </record>
+
+    <!-- The Administrator also holds the manager role, so one account can set the suite up. -->
+    <record id="base.group_system" model="res.groups">
+        <field name="implied_ids" eval="[
+            (4, ref('group_fp_manager')),
+        ]"/>
+    </record>
+</odoo>

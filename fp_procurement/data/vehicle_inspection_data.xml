@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- A failed vehicle inspection holds the gate entry, raises an NCR and a CAPA. -->
+    <record id="hold_reason_vehicle_inspection_failed" model="fp.hold.reason">
+        <field name="name">Vehicle &amp; container inspection failed</field>
+        <field name="code">vehicle_inspection_failed</field>
+        <field name="creates_ncr">True</field>
+        <field name="creates_capa">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+
+    <!-- Conditions of the vehicle & container inspection. -->
+    <record id="qc_param_vehicle_seal" model="fp.qc.parameter">
+        <field name="name">Seal intact and matches the documents</field>
+        <field name="code">vehicle_seal</field>
+        <field name="is_vehicle_inspection" eval="True"/>
+    </record>
+    <record id="qc_param_vehicle_clean" model="fp.qc.parameter">
+        <field name="name">Cleanliness of vehicle / container</field>
+        <field name="code">vehicle_clean</field>
+        <field name="is_vehicle_inspection" eval="True"/>
+    </record>
+    <record id="qc_param_vehicle_pest" model="fp.qc.parameter">
+        <field name="name">Free of pests</field>
+        <field name="code">vehicle_pest</field>
+        <field name="is_vehicle_inspection" eval="True"/>
+    </record>
+    <record id="qc_param_vehicle_odor" model="fp.qc.parameter">
+        <field name="name">Free of odor</field>
+        <field name="code">vehicle_odor</field>
+        <field name="is_vehicle_inspection" eval="True"/>
+    </record>
+    <record id="qc_param_vehicle_load" model="fp.qc.parameter">
+        <field name="name">Load secured</field>
+        <field name="code">vehicle_load</field>
+        <field name="is_vehicle_inspection" eval="True"/>
+    </record>
+    <record id="qc_param_vehicle_docs" model="fp.qc.parameter">
+        <field name="name">Documents complete</field>
+        <field name="code">vehicle_docs</field>
+        <field name="is_vehicle_inspection" eval="True"/>
+    </record>
+    <record id="qc_param_vehicle_condition" model="fp.qc.parameter">
+        <field name="name">Vehicle condition</field>
+        <field name="code">vehicle_condition</field>
+        <field name="is_vehicle_inspection" eval="True"/>
+    </record>
+
+    <!-- Default checklist of the vehicle & container inspection of a gate entry. Edit it in
+         Quality Control > QC Templates to add or remove conditions. -->
+    <record id="qc_template_vehicle_container" model="fp.quality.test.template">
+        <field name="name">Vehicle &amp; Container Inspection</field>
+        <field name="check_type">vehicle</field>
+        <field name="blocking" eval="False"/>
+    </record>
+    <record id="qc_line_vehicle_seal" model="fp.quality.test.line">
+        <field name="template_id" ref="qc_template_vehicle_container"/>
+        <field name="sequence">10</field>
+        <field name="parameter_id" ref="qc_param_vehicle_seal"/>
+        <field name="name">Seal intact and matches the documents</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">critical</field>
+    </record>
+    <record id="qc_line_vehicle_clean" model="fp.quality.test.line">
+        <field name="template_id" ref="qc_template_vehicle_container"/>
+        <field name="sequence">20</field>
+        <field name="parameter_id" ref="qc_param_vehicle_clean"/>
+        <field name="name">Cleanliness of vehicle / container</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">major</field>
+    </record>
+    <record id="qc_line_vehicle_pest" model="fp.quality.test.line">
+        <field name="template_id" ref="qc_template_vehicle_container"/>
+        <field name="sequence">30</field>
+        <field name="parameter_id" ref="qc_param_vehicle_pest"/>
+        <field name="name">Free of pests</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">critical</field>
+    </record>
+    <record id="qc_line_vehicle_odor" model="fp.quality.test.line">
+        <field name="template_id" ref="qc_template_vehicle_container"/>
+        <field name="sequence">40</field>
+        <field name="parameter_id" ref="qc_param_vehicle_odor"/>
+        <field name="name">Free of odor</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">major</field>
+    </record>
+    <record id="qc_line_vehicle_load" model="fp.quality.test.line">
+        <field name="template_id" ref="qc_template_vehicle_container"/>
+        <field name="sequence">50</field>
+        <field name="parameter_id" ref="qc_param_vehicle_load"/>
+        <field name="name">Load secured</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">minor</field>
+    </record>
+    <record id="qc_line_vehicle_docs" model="fp.quality.test.line">
+        <field name="template_id" ref="qc_template_vehicle_container"/>
+        <field name="sequence">60</field>
+        <field name="parameter_id" ref="qc_param_vehicle_docs"/>
+        <field name="name">Documents complete</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">major</field>
+    </record>
+    <record id="qc_line_vehicle_condition" model="fp.quality.test.line">
+        <field name="template_id" ref="qc_template_vehicle_container"/>
+        <field name="sequence">70</field>
+        <field name="parameter_id" ref="qc_param_vehicle_condition"/>
+        <field name="name">Vehicle condition</field>
+        <field name="test_type">pass_fail</field>
+        <field name="defect_class">major</field>
+    </record>
+</odoo>

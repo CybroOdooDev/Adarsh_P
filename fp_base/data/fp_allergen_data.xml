@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="allergen_gluten" model="fp.allergen">
+        <field name="name">Cereals containing gluten</field>
+        <field name="code">gluten</field>
+    </record>
+    <record id="allergen_wheat" model="fp.allergen">
+        <field name="name">Wheat</field>
+        <field name="code">wheat</field>
+    </record>
+    <record id="allergen_crustacea" model="fp.allergen">
+        <field name="name">Crustaceans</field>
+        <field name="code">crustacea</field>
+    </record>
+    <record id="allergen_molluscs" model="fp.allergen">
+        <field name="name">Molluscs</field>
+        <field name="code">molluscs</field>
+    </record>
+    <record id="allergen_egg" model="fp.allergen">
+        <field name="name">Eggs</field>
+        <field name="code">egg</field>
+    </record>
+    <record id="allergen_fish" model="fp.allergen">
+        <field name="name">Fish</field>
+        <field name="code">fish</field>
+    </record>
+    <record id="allergen_peanut" model="fp.allergen">
+        <field name="name">Peanuts</field>
+        <field name="code">peanut</field>
+    </record>
+    <record id="allergen_soy" model="fp.allergen">
+        <field name="name">Soybeans</field>
+        <field name="code">soy</field>
+    </record>
+    <record id="allergen_milk" model="fp.allergen">
+        <field name="name">Milk</field>
+        <field name="code">milk</field>
+    </record>
+    <record id="allergen_tree_nut" model="fp.allergen">
+        <field name="name">Tree nuts</field>
+        <field name="code">tree_nut</field>
+    </record>
+    <record id="allergen_celery" model="fp.allergen">
+        <field name="name">Celery</field>
+        <field name="code">celery</field>
+    </record>
+    <record id="allergen_mustard" model="fp.allergen">
+        <field name="name">Mustard</field>
+        <field name="code">mustard</field>
+    </record>
+    <record id="allergen_sesame" model="fp.allergen">
+        <field name="name">Sesame</field>
+        <field name="code">sesame</field>
+    </record>
+    <record id="allergen_sulphite" model="fp.allergen">
+        <field name="name">Sulphur dioxide and sulphites</field>
+        <field name="code">sulphite</field>
+    </record>
+    <record id="allergen_lupin" model="fp.allergen">
+        <field name="name">Lupin</field>
+        <field name="code">lupin</field>
+    </record>
+    <record id="allergen_buckwheat" model="fp.allergen">
+        <field name="name">Buckwheat</field>
+        <field name="code">buckwheat</field>
+    </record>
+    <record id="allergen_shrimp" model="fp.allergen">
+        <field name="name">Shrimp</field>
+        <field name="code">shrimp</field>
+    </record>
+    <record id="allergen_crab" model="fp.allergen">
+        <field name="name">Crab</field>
+        <field name="code">crab</field>
+    </record>
+    <record id="allergen_walnut" model="fp.allergen">
+        <field name="name">Walnut</field>
+        <field name="code">walnut</field>
+    </record>
+    <record id="allergen_set_eu14" model="fp.allergen.set">
+        <field name="name">EU 14 allergens</field>
+        <field name="code">eu14</field>
+        <field name="allergen_ids" eval="[(6, 0, [ref('allergen_gluten'), ref('allergen_crustacea'), ref('allergen_egg'), ref('allergen_fish'), ref('allergen_peanut'), ref('allergen_soy'), ref('allergen_milk'), ref('allergen_tree_nut'), ref('allergen_celery'), ref('allergen_mustard'), ref('allergen_sesame'), ref('allergen_sulphite'), ref('allergen_lupin'), ref('allergen_molluscs')])]"/>
+    </record>
+    <record id="allergen_set_us9" model="fp.allergen.set">
+        <field name="name">US FDA major allergens (9)</field>
+        <field name="code">us9</field>
+        <field name="allergen_ids" eval="[(6, 0, [ref('allergen_milk'), ref('allergen_egg'), ref('allergen_fish'), ref('allergen_crustacea'), ref('allergen_tree_nut'), ref('allergen_peanut'), ref('allergen_wheat'), ref('allergen_soy'), ref('allergen_sesame')])]"/>
+    </record>
+    <record id="allergen_set_canada" model="fp.allergen.set">
+        <field name="name">Canada priority allergens</field>
+        <field name="code">canada</field>
+        <field name="allergen_ids" eval="[(6, 0, [ref('allergen_egg'), ref('allergen_milk'), ref('allergen_mustard'), ref('allergen_peanut'), ref('allergen_crustacea'), ref('allergen_molluscs'), ref('allergen_fish'), ref('allergen_sesame'), ref('allergen_soy'), ref('allergen_sulphite'), ref('allergen_tree_nut'), ref('allergen_wheat')])]"/>
+    </record>
+    <record id="allergen_set_fsanz" model="fp.allergen.set">
+        <field name="name">FSANZ allergens</field>
+        <field name="code">fsanz</field>
+        <field name="allergen_ids" eval="[(6, 0, [ref('allergen_gluten'), ref('allergen_crustacea'), ref('allergen_egg'), ref('allergen_fish'), ref('allergen_milk'), ref('allergen_peanut'), ref('allergen_sesame'), ref('allergen_soy'), ref('allergen_tree_nut'), ref('allergen_lupin'), ref('allergen_sulphite')])]"/>
+    </record>
+    <record id="allergen_set_japan" model="fp.allergen.set">
+        <field name="name">Japan mandatory allergens</field>
+        <field name="code">japan</field>
+        <field name="allergen_ids" eval="[(6, 0, [ref('allergen_egg'), ref('allergen_milk'), ref('allergen_wheat'), ref('allergen_buckwheat'), ref('allergen_peanut'), ref('allergen_shrimp'), ref('allergen_crab'), ref('allergen_walnut')])]"/>
+    </record>
+    <record id="allergen_set_fssai" model="fp.allergen.set">
+        <field name="name">India FSSAI allergens</field>
+        <field name="code">fssai</field>
+        <field name="allergen_ids" eval="[(6, 0, [ref('allergen_gluten'), ref('allergen_crustacea'), ref('allergen_milk'), ref('allergen_fish'), ref('allergen_peanut'), ref('allergen_soy'), ref('allergen_sulphite'), ref('allergen_tree_nut'), ref('allergen_egg')])]"/>
+    </record>
+    <record id="allergen_set_codex" model="fp.allergen.set">
+        <field name="name">Codex priority allergens</field>
+        <field name="code">codex</field>
+        <field name="allergen_ids" eval="[(6, 0, [ref('allergen_gluten'), ref('allergen_crustacea'), ref('allergen_egg'), ref('allergen_fish'), ref('allergen_peanut'), ref('allergen_soy'), ref('allergen_milk'), ref('allergen_tree_nut'), ref('allergen_sulphite')])]"/>
+    </record>
+</odoo>

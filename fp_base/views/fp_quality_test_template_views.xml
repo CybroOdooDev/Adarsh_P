@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fp_quality_template_list" model="ir.ui.view">
+        <field name="name">fp.quality.test.template.list</field>
+        <field name="model">fp.quality.test.template</field>
+        <field name="arch" type="xml">
+            <!-- templates are made from an approved specification (Create QC Template) -->
+            <list create="0" duplicate="0">
+                <field name="name"/>
+                <field name="check_type"/>
+                <field name="stage" optional="show"/>
+                <field name="product_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_template_form" model="ir.ui.view">
+        <field name="name">fp.quality.test.template.form</field>
+        <field name="model">fp.quality.test.template</field>
+        <field name="arch" type="xml">
+            <form create="0" duplicate="0">
+                <header>
+                    <button name="action_load_from_spec" string="Load Tests from Specification"
+                            type="object" class="btn-primary" invisible="not spec_id or not id"
+                            confirm="This replaces the current tests with the parameters of the specification."/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title"><h1><field name="name" placeholder="e.g. Raw milk receipt test"/></h1></div>
+                    <group>
+                        <group>
+                            <!-- from the specification -->
+                            <field name="check_type" readonly="spec_id" force_save="1"/>
+                            <field name="stage" invisible="check_type != 'in_process'"/>
+                            <field name="spec_id"/>
+                        </group>
+                        <group>
+                            <field name="product_id" readonly="1" force_save="1"/>
+                            <field name="blocking"/>
+                            <field name="auto_create_lot"/>
+                            <field name="release_on_pass"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Tests" name="tests">
+                            <!-- the tests come from the specification (Load Tests from Specification) -->
+                            <field name="line_ids" readonly="1">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="parameter_id" optional="show"/>
+                                    <field name="name"/>
+                                    <field name="test_type"/>
+                                    <field name="method" optional="show"/>
+                                    <field name="unit"/>
+                                    <field name="has_min" string="Has Min" optional="hide"/>
+                                    <field name="min_value" invisible="test_type != 'numeric'" readonly="not has_min"/>
+                                    <field name="has_max" string="Has Max" optional="hide"/>
+                                    <field name="max_value" invisible="test_type != 'numeric'" readonly="not has_max"/>
+                                    <field name="defect_class"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Instructions" name="note"><field name="note"/></page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_template_search" model="ir.ui.view">
+        <field name="name">fp.quality.test.template.search</field>
+        <field name="model">fp.quality.test.template</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <filter name="receipt" string="Receipt" domain="[('check_type', '=', 'receipt')]"/>
+                <filter name="in_process" string="In-process" domain="[('check_type', '=', 'in_process')]"/>
+                <filter name="finished" string="Finished Goods" domain="[('check_type', '=', 'finished')]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_type" string="Type" context="{'group_by': 'check_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fp_quality_template" model="ir.actions.act_window">
+        <field name="name">QC Templates</field>
+        <field name="res_model">fp.quality.test.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

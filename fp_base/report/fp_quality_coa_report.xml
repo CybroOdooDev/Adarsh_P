@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_fp_quality_coa" model="ir.actions.report">
+        <field name="name">Certificate of Analysis</field>
+        <field name="model">fp.quality.coa</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_base.report_coa_document</field>
+        <field name="print_report_name">'CoA - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_fp_quality_coa"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_coa_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <t t-set="company" t-value="o.company_id or env.company"/>
+                    <div class="page">
+                        <h2 class="text-center">Certificate of Analysis</h2>
+                        <h5 class="text-center" t-field="o.name"/>
+                        <div class="row mt-4 mb-3">
+                            <div class="col-6">
+                                <div><strong>Product:</strong> <span t-field="o.product_id.display_name"/></div>
+                                <div><strong>Lot / Batch:</strong> <span t-field="o.lot_id.name"/></div>
+                                <div t-if="o.lot_id.expiration_date" name="expiry">
+                                    <strong>Expiry:</strong> <span t-field="o.lot_id.expiration_date"/>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div t-if="o.partner_id"><strong>Customer:</strong> <span t-field="o.partner_id.name"/></div>
+                                <div t-if="o.picking_id"><strong>Delivery:</strong> <span t-field="o.picking_id.name"/></div>
+                                <div><strong>Date of issue:</strong> <span t-field="o.issue_date"/></div>
+                            </div>
+                        </div>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Parameter</th>
+                                    <th>Method</th>
+                                    <th>Specification</th>
+                                    <th class="text-end">Result</th>
+                                    <th>Unit</th>
+                                    <th class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.name"/></td>
+                                    <td><span t-field="line.method"/></td>
+                                    <td><span t-field="line.specification"/></td>
+                                    <td class="text-end"><span t-field="line.result"/></td>
+                                    <td><span t-field="line.unit"/></td>
+                                    <td class="text-center"><span t-field="line.status"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-if="o.note" t-field="o.note"/>
+                        <p class="mt-4">
+                            This lot complies with the specification above.<br/>
+                            Released by: <span t-field="o.issued_by_id.name"/>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

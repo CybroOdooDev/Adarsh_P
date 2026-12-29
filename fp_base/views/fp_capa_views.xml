@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fp_capa_list" model="ir.ui.view">
+        <field name="name">fp.capa.list</field>
+        <field name="model">fp.capa</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_overdue" decoration-muted="state in ('closed', 'cancel')">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="source"/>
+                <field name="severity" optional="show"/>
+                <field name="product_id" optional="show"/>
+                <field name="responsible_id" widget="many2one_avatar_user"/>
+                <field name="due_date"/>
+                <field name="is_overdue" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-success="state == 'closed'"
+                       decoration-info="state in ('analysis', 'action', 'verification')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_capa_form" model="ir.ui.view">
+        <field name="name">fp.capa.form</field>
+        <field name="model">fp.capa</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_start_analysis" string="Start Analysis" type="object" class="btn-primary"
+                            invisible="state != 'new'"/>
+                    <button name="action_to_actions" string="Define Actions" type="object" class="btn-primary"
+                            invisible="state != 'analysis'"/>
+                    <button name="action_to_verification" string="Verify Effectiveness" type="object" class="btn-primary"
+                            invisible="state != 'action'"/>
+                    <button name="action_close" string="Close CAPA" type="object" class="btn-primary"
+                            invisible="state != 'verification'" groups="fp_base.group_fp_qa_manager"/>
+                    <button name="action_reopen" string="Reopen" type="object"
+                            invisible="state not in ('closed', 'cancel')" groups="fp_base.group_fp_qa_manager"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state in ('closed', 'cancel')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="new,analysis,action,verification,closed"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not is_overdue"/>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                        <h2><field name="title" placeholder="Short title"/></h2>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="source"/>
+                            <field name="ncr_id" invisible="source != 'ncr' and not ncr_id"/>
+                            <field name="severity" invisible="not ncr_id"/>
+                            <field name="hold_reason_id" invisible="not hold_reason_id"/>
+                            <field name="check_id" invisible="source != 'check' and not check_id"/>
+                            <field name="oos_id" invisible="source != 'oos' and not oos_id"/>
+                            <field name="partner_id" invisible="source != 'supplier'"/>
+                        </group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="responsible_id"/>
+                            <field name="due_date"/>
+                            <field name="is_overdue" invisible="1"/>
+                            <field name="closed_by_id" invisible="not closed_by_id"/>
+                            <field name="closed_date" invisible="not closed_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Problem" name="problem">
+                            <field name="description"/>
+                            <separator string="Containment / Correction"/>
+                            <field name="containment"/>
+                        </page>
+                        <page string="Actions" name="actions">
+                            <separator string="Corrective Action"/>
+                            <field name="corrective_action"/>
+                            <separator string="Preventive Action"/>
+                            <field name="preventive_action"/>
+                        </page>
+                        <page string="Effectiveness" name="effectiveness">
+                            <field name="effectiveness_check"
+                                   placeholder="How was effectiveness verified? Required to close."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fp_capa_search" model="ir.ui.view">
+        <field name="name">fp.capa.search</field>
+        <field name="model">fp.capa</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="title"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <filter name="open" string="Open" domain="[('state', 'not in', ('closed', 'cancel'))]"/>
+                <filter name="overdue" string="Overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter name="my" string="My CAPA" domain="[('responsible_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_source" string="Source" context="{'group_by': 'source'}"/>
+                    <filter name="group_resp" string="Responsible" context="{'group_by': 'responsible_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_fp_capa_kanban" model="ir.ui.view">
+        <field name="name">fp.capa.kanban</field>
+        <field name="model">fp.capa</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" group_create="0" quick_create="0">
+                <templates>
+                    <t t-name="card">
+                        <field name="title" class="fw-bold"/>
+                        <div class="text-muted"><field name="name"/> - <field name="source"/></div>
+                        <div class="d-flex justify-content-between mt-1">
+                            <field name="due_date" widget="remaining_days"/>
+                            <field name="responsible_id" widget="many2one_avatar_user"/>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="action_fp_capa" model="ir.actions.act_window">
+        <field name="name">Corrective and Preventive Action</field>
+        <field name="res_model">fp.capa</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+</odoo>

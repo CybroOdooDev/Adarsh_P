@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Settings: the switch for live animals (per company) -->
+    <record id="res_config_settings_view_form_livestock" model="ir.ui.view">
+        <field name="name">res.config.settings.form.livestock</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="fp_base.res_config_settings_view_form_fp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='fp_pack_container']" position="after">
+                <block title="Meat intake" name="fp_livestock_container">
+                    <setting string="Carcass intake"
+                             help="The company handles meat: carcass intake and carcass inspection. Leave it off for plants that do not handle meat. It cannot be switched off while carcasses await inspection.">
+                        <field name="fp_carcass_enabled"/>
+                    </setting>
+                    <setting string="Livestock intake"
+                             invisible="not fp_carcass_enabled"
+                             help="Receive live animals: lairage and health check, with carcass records created from the animals. Switch it off for plants that only receive carcasses. It cannot be switched off while animal intakes are open.">
+                        <field name="fp_livestock_enabled"/>
+                    </setting>
+                    <setting string="Inspection findings report"
+                             invisible="not fp_carcass_enabled"
+                             help="Print or email the supplier a summary of what the health check and the carcass inspection found: animals rejected or dead on arrival, the reasons, the rejected weight and its disposal. Adds a Print Findings and a Send Findings button to the intake forms.">
+                        <field name="fp_findings_report_enabled"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Live animal intake -->
+    <record id="view_livestock_intake_list" model="ir.ui.view">
+        <field name="name">livestock.intake.list</field>
+        <field name="model">livestock.intake</field>
+        <field name="arch" type="xml">
+            <list string="Animal Intakes" decoration-muted="state == 'cancel'" decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="arrival_datetime"/>
+                <field name="partner_id"/>
+                <field name="species"/>
+                <field name="declared_count"/>
+                <field name="received_count"/>
+                <field name="fit_count"/>
+                <field name="rejected_count"/>
+                <field name="weighbridge_weight" optional="show"/>
+                <field name="total_live_weight"/>
+                <field name="average_live_weight" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state in ('lairage', 'inspected')"/>
+                <field name="company_id" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_livestock_intake_form" model="ir.ui.view">
+        <field name="name">livestock.intake.form</field>
+        <field name="model">livestock.intake</field>
+        <field name="arch" type="xml">
+            <form string="Animal Intake">
+                <header>
+                    <button name="action_start_lairage" string="Move to Lairage" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_apply_weighbridge_weight" string="Use Weighbridge Weight" type="object"
+                            invisible="state not in ('draft', 'lairage') or not weighbridge_weight or not line_ids or not gate_entry_id or fp_shared_truck"/>
+                    <button name="action_apply_weighbridge_weight" string="Use Vehicle Weight" type="object"
+                            invisible="state not in ('draft', 'lairage') or not weighbridge_weight or not line_ids or gate_entry_id"/>
+                    <button name="action_create_qc_check" string="Create Health Check" type="object"
+                            invisible="state != 'lairage' or qc_missing_count == 0"/>
+                    <button name="action_create_carcasses" string="Create Carcass Records" type="object" class="btn-primary"
+                            invisible="state not in ('inspected', 'done') or pending_carcass_count == 0"/>
+                    <button name="action_confirm_disposals" string="Confirm Disposal" type="object" class="btn-primary"
+                            invisible="state != 'inspected' or disposal_draft_count == 0"
+                            help="Confirm every disposal record still to be confirmed: the animals were disposed of as recorded."/>
+                    <button name="action_print_findings" string="Print Findings" type="object"
+                            invisible="not fp_findings_report_enabled or state not in ('inspected', 'done')"/>
+                    <button name="action_send_findings" string="Send Findings" type="object"
+                            invisible="not fp_findings_report_enabled or state not in ('inspected', 'done')"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state in ('done', 'cancel')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,lairage,inspected,done"/>
+                    <field name="pending_carcass_count" invisible="1"/>
+                    <field name="disposal_pending_count" invisible="1"/>
+                    <field name="disposal_draft_count" invisible="1"/>
+                    <field name="can_inspect" invisible="1"/>
+                    <field name="qc_missing_count" invisible="1"/>
+                    <field name="fp_findings_report_enabled" invisible="1"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-warning" role="alert"
+                         invisible="state != 'inspected' or disposal_pending_count == 0">
+                        Dead or condemned animals are still waiting to be disposed of. Check the proposed records on
+                        the Disposal tab (method, weight, date) and confirm them once the disposal is done. The intake is finished once every animal is disposed of and every fit animal has a carcass record.
+                    </div>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_qc_checks" type="object" class="oe_stat_button" icon="fa-check-square-o"
+                                invisible="qc_check_count == 0">
+                            <field name="qc_check_count" widget="statinfo" string="Health Check"/>
+                        </button>
+                        <button name="action_view_carcasses" type="object" class="oe_stat_button" icon="fa-cutlery"
+                                invisible="carcass_count == 0">
+                            <field name="carcass_count" widget="statinfo" string="Carcasses"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Source">
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="fp_gate_entry_enabled" invisible="1"/>
+                            <field name="gate_entry_id" readonly="state != 'draft'"
+                                   invisible="not fp_gate_entry_enabled and not gate_entry_id"/>
+                            <field name="fp_gate_purchase_id" invisible="1"/>
+                            <field name="purchase_id" readonly="state != 'draft' or fp_gate_purchase_id" options="{'no_create': True}"
+                                   required="state == 'draft'"/>
+                            <field name="fp_animal_product_ids" invisible="1"/>
+                            <field name="fp_several_animals" invisible="1"/>
+                            <!-- with several ordered animals, every line uses the template of its own animal -->
+                            <field name="qc_template_id" options="{'no_create': True}" readonly="state != 'draft'"
+                                   invisible="fp_several_animals" required="state == 'draft' and not fp_several_animals"/>
+                            <field name="fp_ncr_id" invisible="not fp_ncr_id"/>
+                            <field name="species" readonly="state != 'draft'" invisible="fp_several_animals"/>
+                            <field name="fp_shared_truck" invisible="not fp_shared_truck"/>
+                            <field name="holding_reference" readonly="state != 'draft'"/>
+                            <field name="vet_certificate" filename="vet_certificate_filename" readonly="state in ('done', 'cancel')"/>
+                            <field name="vet_certificate_filename" invisible="1"/>
+                        </group>
+                        <group string="Arrival and Lairage">
+                            <field name="arrival_datetime" readonly="state != 'draft'"/>
+                            <field name="lairage_start"/>
+                            <field name="lairage_end"/>
+                            <field name="inspector_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Counts and Weights">
+                        <group>
+                            <field name="declared_count" readonly="state != 'draft'"/>
+                            <field name="received_count"/>
+                            <field name="count_difference"/>
+                        </group>
+                        <group>
+                            <field name="fit_count"/>
+                            <field name="rejected_count"/>
+                            <field name="dead_count"/>
+                            <field name="weighbridge_weight" invisible="not gate_entry_id"/>
+                            <!-- no gate entry, so no weighbridge ticket: the vehicle is weighed here -->
+                            <field name="gross_weight" invisible="gate_entry_id" readonly="state not in ('draft', 'lairage')"/>
+                            <field name="tare_weight" invisible="gate_entry_id" readonly="state not in ('draft', 'lairage')"/>
+                            <field name="weighbridge_weight" string="Vehicle Net Weight (kg)" invisible="gate_entry_id or not weighbridge_weight"/>
+                            <field name="line_weight_total"/>
+                            <field name="weight_difference" invisible="not weighbridge_weight or not line_weight_total or fp_shared_truck"
+                                   decoration-danger="weight_difference != 0"/>
+                            <field name="weight_difference_percent" invisible="not weighbridge_weight or not line_weight_total or fp_shared_truck"/>
+                            <field name="total_live_weight"/>
+                            <field name="average_live_weight"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Animals" name="animals">
+                            <field name="line_ids" readonly="state in ('done', 'cancel')">
+                                <list editable="bottom">
+                                    <field name="tag_number"/>
+                                    <field name="product_id" options="{'no_create': True}" readonly="qc_check_id"
+                                           column_invisible="not parent.fp_several_animals"
+                                           required="parent.fp_several_animals"
+                                           domain="[('id', 'in', parent.fp_animal_product_ids)]"/>
+                                    <field name="species" readonly="carcass_id" column_invisible="not parent.fp_several_animals"/>
+                                    <field name="animal_count" sum="Total"/>
+                                    <field name="sex" optional="show"/>
+                                    <field name="fp_ordered_weight" optional="show"/>
+                                    <field name="live_weight" sum="Total"/>
+                                    <field name="qc_check_id" optional="show"/>
+                                    <field name="health_check_result"
+                                           readonly="1"
+                                           decoration-danger="health_check_result in ('rejected', 'dead')"
+                                           decoration-success="health_check_result == 'fit'"/>
+                                    <field name="rejection_reason_id" options="{'no_create': True}"
+                                           readonly="1"
+                                           invisible="health_check_result in ('pending', 'fit')"
+                                           required="health_check_result in ('rejected', 'held') and parent.state == 'lairage'"/>
+                                    <field name="outcome"
+                                           readonly="1"
+                                           invisible="health_check_result != 'rejected'"
+                                           required="health_check_result == 'rejected' and parent.state == 'lairage'"/>
+                                    <field name="disposed_weight" optional="show" sum="Disposed"
+                                           invisible="not needs_disposal"/>
+                                    <field name="needs_disposal" column_invisible="True"/>
+                                    <field name="note"/>
+                                    <field name="carcass_id" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Disposal" name="disposal"
+                              invisible="state in ('draft', 'lairage', 'cancel') or not line_ids">
+                            <field name="disposal_ids" readonly="state != 'inspected'">
+                                <list editable="bottom" decoration-muted="state == 'done'">
+                                    <field name="line_id" options="{'no_create': True}" readonly="state == 'done'"
+                                           domain="[('intake_id', '=', parent.id), '|', ('health_check_result', '=', 'dead'), '&amp;', ('health_check_result', '=', 'rejected'), ('outcome', '=', 'condemned')]"/>
+                                    <field name="method" readonly="state == 'done'"/>
+                                    <field name="weight" sum="Total" readonly="state == 'done'"/>
+                                    <field name="disposed_datetime" readonly="state == 'done'" placeholder="On confirmation"/>
+                                    <field name="disposed_by" readonly="state == 'done'" placeholder="Confirming user"/>
+                                    <field name="note"/>
+                                    <field name="state" widget="badge"
+                                           decoration-warning="state == 'draft'" decoration-success="state == 'done'"/>
+                                    <button name="action_confirm" string="Confirm" type="object" icon="fa-check"
+                                            invisible="state != 'draft'"/>
+                                    <button name="action_reset_to_draft" string="Set to Draft" type="object" icon="fa-undo"
+                                            invisible="state != 'done' or parent.state != 'inspected'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Welfare and arrival condition of the animals..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_livestock_intake_search" model="ir.ui.view">
+        <field name="name">livestock.intake.search</field>
+        <field name="model">livestock.intake</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="holding_reference"/>
+                <field name="line_ids" string="Tag / Batch" filter_domain="[('line_ids.tag_number', 'ilike', self)]"/>
+                <filter name="open" string="Open" domain="[('state', 'in', ('draft', 'lairage', 'inspected'))]"/>
+                <filter name="lairage" string="In Lairage" domain="[('state', '=', 'lairage')]"/>
+                <group>
+                    <filter name="group_vendor" string="Vendor" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_species" string="Species" context="{'group_by': 'species'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_livestock_intake" model="ir.actions.act_window">
+        <field name="name">Animal Intake</field>
+        <field name="res_model">livestock.intake</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_livestock_intake_search"/>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <!-- Carcass intake -->
+    <record id="view_carcass_intake_list" model="ir.ui.view">
+        <field name="name">carcass.intake.list</field>
+        <field name="model">carcass.intake</field>
+        <field name="arch" type="xml">
+            <list string="Carcass Intake" decoration-muted="state == 'cancel'"
+                  decoration-danger="inspection_result == 'rejected'"
+                  decoration-warning="inspection_result in ('partial', 'cook_only') or state in ('retained', 'disposal')">
+                <field name="name"/>
+                <field name="carcass_number"/>
+                <field name="partner_id"/>
+                <field name="species"/>
+                <field name="piece_count" optional="show"/>
+                <field name="hot_weight"/>
+                <field name="cold_weight" optional="hide"/>
+                <field name="accepted_weight"/>
+                <field name="is_suspect" optional="show"/>
+                <field name="inspection_result" widget="badge"/>
+                <field name="state" widget="badge" decoration-success="state == 'inspected'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_carcass_intake_form" model="ir.ui.view">
+        <field name="name">carcass.intake.form</field>
+        <field name="model">carcass.intake</field>
+        <field name="arch" type="xml">
+            <form string="Carcass Intake">
+                <header>
+                    <button name="action_create_qc_check" string="Create Inspection Check" type="object"
+                            invisible="state not in ('draft', 'retained') or qc_check_id"/>
+                    <field name="qc_check_id" invisible="1"/>
+                    <button name="action_complete_inspection" string="Complete Inspection" type="object"
+                            class="btn-primary" invisible="state not in ('draft', 'retained') or not qc_check_id"
+                            groups="fp_procurement.group_carcass_inspector"/>
+                    <button name="action_retain" string="Retain" type="object" invisible="(state != 'draft') or inspection_result == 'passed'"
+                            groups="fp_procurement.group_carcass_inspector"
+                            help="Hold the carcass back while the inspector decides."/>
+                    <button name="action_confirm_disposal" string="Confirm Disposal" type="object"
+                            class="btn-primary" invisible="state != 'disposal'"
+                            groups="fp_procurement.group_carcass_inspector"/>
+                    <button name="action_print_findings" string="Print Findings" type="object"
+                            invisible="not fp_findings_report_enabled or state != 'inspected'"/>
+                    <button name="action_send_findings" string="Send Findings" type="object"
+                            invisible="not fp_findings_report_enabled or state != 'inspected'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="state not in ('draft', 'retained')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,retained,disposal,inspected"/>
+                    <field name="can_inspect" invisible="1"/>
+                    <field name="fp_findings_report_enabled" invisible="1"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Suspect" bg_color="text-bg-warning" invisible="not is_suspect"/>
+                    <field name="is_suspect" invisible="1"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_qc_checks" type="object" class="oe_stat_button" icon="fa-check-square-o"
+                                invisible="qc_check_count == 0">
+                            <field name="qc_check_count" widget="statinfo" string="Inspection Check"/>
+                        </button>
+                        <button name="action_view_lot" type="object" class="oe_stat_button" icon="fa-cubes"
+                                invisible="not lot_id">
+                            <div class="o_stat_info">
+                                <span class="o_stat_text">Stock Lot</span>
+                                <span class="o_stat_value"><field name="lot_status"/></span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <field name="livestock_enabled" invisible="1"/>
+                    <group>
+                        <group string="Source">
+                            <field name="partner_id" readonly="state not in ('draft', 'retained')"/>
+                            <field name="fp_gate_entry_enabled" invisible="1"/>
+                            <field name="gate_entry_id" readonly="state not in ('draft', 'retained')"
+                                   invisible="not fp_gate_entry_enabled and not gate_entry_id"/>
+                            <field name="purchase_id" options="{'no_create': True}"
+                                   readonly="state not in ('draft', 'retained') or gate_entry_id or livestock_intake_id"
+                                   invisible="fp_gate_entry_enabled and not purchase_id"/>
+                            <field name="species" readonly="state not in ('draft', 'retained')"/>
+                            <field name="livestock_intake_id" invisible="not livestock_enabled and not livestock_intake_id"/>
+                            <field name="piece_count" invisible="1"/>
+                            <field name="livestock_line_id" invisible="1"/>
+                            <field name="lot_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="grade" readonly="state not in ('draft', 'retained')"/>
+                            <field name="location_id" readonly="state not in ('draft', 'retained')" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Weights">
+                            <field name="live_weight" invisible="not livestock_line_id"/>
+                            <field name="fp_ordered_weight" invisible="not fp_ordered_weight"/>
+                            <field name="fp_can_correct_weight" invisible="1"/>
+                            <field name="hot_weight" readonly="not fp_can_correct_weight"/>
+                            <field name="cold_weight" readonly="not fp_can_correct_weight"/>
+                            <field name="yield_percent" invisible="not livestock_line_id"/>
+                            <field name="rejected_weight" readonly="state not in ('draft', 'retained') or not can_inspect"
+                                   required="inspection_result == 'partial'"/>
+                            <field name="accepted_weight"/>
+                            <field name="average_carcass_weight" invisible="piece_count &lt;= 1"/>
+                            <field name="chill_temperature" readonly="state not in ('draft', 'retained')"/>
+                            <field name="product_id" readonly="state not in ('draft', 'retained')" options="{'no_create': True}"/>
+                            <field name="hold_id" invisible="not hold_id"/>
+                        </group>
+                    </group>
+                    <group string="Carcass Inspection" name="carcass_inspection">
+                        <group>
+                            <!-- comes from the inspection check: passed, or the decision taken when it fails -->
+                            <field name="inspection_result" readonly="1"/>
+                            <field name="inspector_id"/>
+                            <field name="retained_datetime" invisible="not retained_datetime"/>
+                            <field name="inspected_datetime"/>
+                        </group>
+                        <group>
+                            <field name="rejection_reason_id" readonly="state not in ('draft', 'retained') or not can_inspect"
+                                   invisible="state == 'draft' and inspection_result == 'passed'"
+                                   required="state == 'retained' or inspection_result in ('partial', 'cook_only', 'rejected')"
+                                   options="{'no_create': True}"/>
+                            <field name="rejection_reason" readonly="state not in ('draft', 'retained') or not can_inspect"
+                                   invisible="not rejection_reason_id and not rejection_reason"/>
+                            <field name="fp_ncr_id" invisible="not fp_ncr_id"/>
+                            <field name="ncr_id" invisible="not ncr_id"/>
+                        </group>
+                    </group>
+                    <group string="Disposal of the Rejected Part" name="carcass_disposal"
+                           invisible="state not in ('disposal', 'inspected') or not rejected_weight">
+                        <field name="disposed_weight"/>
+                        <field name="disposal_ids" nolabel="1" colspan="2" readonly="state != 'disposal'">
+                            <list editable="bottom">
+                                <field name="method"/>
+                                <field name="weight" sum="Total"/>
+                                <field name="disposed_datetime"/>
+                                <field name="disposed_by"/>
+                                <field name="note"/>
+                            </list>
+                        </field>
+                    </group>
+                    </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_carcass_intake_search" model="ir.ui.view">
+        <field name="name">carcass.intake.search</field>
+        <field name="model">carcass.intake</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="carcass_number"/>
+                <field name="partner_id"/>
+                <field name="holding_reference"/>
+                <filter name="awaiting" string="Awaiting Inspection" domain="[('state', '=', 'draft')]"/>
+                <filter name="retained" string="Retained" domain="[('state', '=', 'retained')]"/>
+                <filter name="suspect" string="Suspect" domain="[('is_suspect', '=', True)]"/>
+                <filter name="awaiting_disposal" string="Awaiting Disposal" domain="[('state', '=', 'disposal')]"/>
+                <filter name="rejected" string="Trimmed / Rejected"
+                        domain="[('inspection_result', 'in', ('partial', 'rejected'))]"/>
+                <group>
+                    <filter name="group_vendor" string="Vendor" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_species" string="Species" context="{'group_by': 'species'}"/>
+                    <filter name="group_result" string="Inspection Result" context="{'group_by': 'inspection_result'}"/>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'rejection_reason_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_carcass_intake" model="ir.actions.act_window">
+        <field name="name">Carcass Intake</field>
+        <field name="res_model">carcass.intake</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_carcass_intake_search"/>
+    </record>
+
+    <!-- Lot form: where the carcass came from -->
+    <record id="view_stock_lot_form_carcass" model="ir.ui.view">
+        <field name="name">stock.lot.form.carcass</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="fp_base.stock_lot_view_form_fp"/>
+        <field name="arch" type="xml">
+            <!-- a carcass inspection has no measurements to certify -->
+            <xpath expr="//button[@name='action_view_fp_coas']" position="attributes">
+                <attribute name="invisible">fp_carcass_id and fp_coa_count == 0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='ref']" position="after">
+                <field name="fp_carcass_id" invisible="not fp_carcass_id"/>
+                <field name="fp_holding_reference" invisible="not fp_carcass_id"/>
+                <field name="fp_use_restriction" invisible="not fp_use_restriction"/>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_livestock_intake" name="Animal Intake" parent="menu_fp_procurement"
+              action="action_livestock_intake" sequence="15"
+              groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager,fp_procurement.group_carcass_inspector"/>
+    <menuitem id="menu_carcass_intake" name="Carcass Intake" parent="menu_fp_procurement"
+              action="action_carcass_intake" sequence="16"
+              groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager,fp_procurement.group_carcass_inspector"/>
+</odoo>

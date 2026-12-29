@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_fp_planning" model="ir.ui.view">
+        <field name="name">res.config.settings.form.fp.planning</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="fp_base.res_config_settings_view_form_fp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='fp_planning_container']" position="inside">
+                <setting string="Shift Handover"
+                         help="Outgoing and incoming shift supervisor handover logs.">
+                    <field name="group_fp_planning_handover"/>
+                </setting>
+                <setting string="Skills &amp; Certifications"
+                         help="Skills and Certification Matrix menu for tracking employee certifications and expiry status.">
+                    <field name="group_fp_planning_certifications"/>
+                </setting>
+                <setting string="Training"
+                         help="Training Plans and Training Sessions menus for managing employee training and attendance.">
+                    <field name="group_fp_planning_training"/>
+                </setting>
+            </xpath>
+        </field>
+    </record>
+</odoo>
+

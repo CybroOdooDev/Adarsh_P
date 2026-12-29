@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- A process parameter outside its limits holds the batch lot and opens an NCR. -->
+    <record id="hold_reason_process_deviation" model="fp.hold.reason">
+        <field name="name">Process deviation</field>
+        <field name="code">process_deviation</field>
+        <field name="creates_ncr">True</field>
+        <field name="release_rule">manual</field>
+    </record>
+
+    <record id="alert_process_deviation" model="fp.alert.event">
+        <field name="name">Process parameter deviation</field>
+        <field name="code">process_deviation</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_process_deviation_group_qa" model="fp.alert.rule">
+        <field name="event_id" ref="alert_process_deviation"/>
+        <field name="group_id" ref="fp_base.group_fp_qa_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_process_deviation_group_production" model="fp.alert.rule">
+        <field name="event_id" ref="alert_process_deviation"/>
+        <field name="group_id" ref="mrp.group_mrp_manager"/>
+        <field name="channel">both</field>
+    </record>
+
+    <!-- Weigh-up and dispensing sequence and out-of-tolerance alert -->
+    <record id="seq_fp_weigh_line" model="ir.sequence">
+        <field name="name">Weigh-Up Line</field>
+        <field name="code">fp.weigh.line</field>
+        <field name="prefix">WGH/</field>
+        <field name="padding">6</field>
+    </record>
+
+    <record id="alert_weigh_tolerance_deviation" model="fp.alert.event">
+        <field name="name">Weigh-up tolerance deviation</field>
+        <field name="code">weigh_tolerance_deviation</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_weigh_tolerance_deviation_group_manager" model="fp.alert.rule">
+        <field name="event_id" ref="alert_weigh_tolerance_deviation"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+
+    <!-- Mass balance gap over limit alert -->
+    <record id="alert_mass_balance_gap" model="fp.alert.event">
+        <field name="name">Mass balance gap over limit</field>
+        <field name="code">mass_balance_gap</field>
+        <field name="critical">True</field>
+    </record>
+    <record id="alert_mass_balance_gap_group_production" model="fp.alert.rule">
+        <field name="event_id" ref="alert_mass_balance_gap"/>
+        <field name="group_id" ref="fp_base.group_fp_manager"/>
+        <field name="channel">both</field>
+    </record>
+    <record id="alert_mass_balance_gap_group_qa" model="fp.alert.rule">
+        <field name="event_id" ref="alert_mass_balance_gap"/>
+        <field name="group_id" ref="fp_base.group_fp_qa_manager"/>
+        <field name="channel">both</field>
+    </record>
+
+    <!-- Multi-output disassembly sequence -->
+    <record id="seq_fp_disassembly" model="ir.sequence">
+        <field name="name">Disassembly Order</field>
+        <field name="code">fp.disassembly</field>
+        <field name="prefix">DIS/</field>
+        <field name="padding">6</field>
+    </record>
+
+    <!-- Packing order sequence -->
+    <record id="seq_fp_packing_order" model="ir.sequence">
+        <field name="name">Packing Order</field>
+        <field name="code">fp.packing.order</field>
+        <field name="prefix">PCK/</field>
+        <field name="padding">6</field>
+    </record>
+
+    <!-- Rework order sequence -->
+    <record id="seq_fp_rework_order" model="ir.sequence">
+        <field name="name">Rework Order</field>
+        <field name="code">fp.rework.order</field>
+        <field name="prefix">RWK/</field>
+        <field name="padding">6</field>
+    </record>
+</odoo>

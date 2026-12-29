@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Food Processing app, laid out like the Inventory app: a top bar of areas, each a
+         dropdown of group headings (no action) with the screens beneath them.
+         Operations | Products | Quality Control | Safety Control | Reporting | Configuration
+         Every fp module adds its screens under the headings below; no module creates its
+         own app or top-bar area. Sequences leave gaps (10, 20, ...) so other modules slot in.
+         A heading with no visible screen is hidden. -->
+    <menuitem id="menu_fp_root" name="Food Processing" sequence="45"
+              web_icon="fp_base,static/description/icon.png" groups="fp_base.group_fp_user"
+              action="fp_dashboard_action"/>
+
+    <!-- Top bar. Opening the app itself shows the dashboard (the root menu carries its action). -->
+    <menuitem id="menu_fp_sec_operations" name="Operations" parent="menu_fp_root" sequence="20"/>
+    <menuitem id="menu_fp_sec_products" name="Products" parent="menu_fp_root" sequence="30"/>
+    <menuitem id="menu_fp_quality" name="Quality Control" parent="menu_fp_root" sequence="40"/>
+    <menuitem id="menu_fp_safety_control" name="Safety Control" parent="menu_fp_root" sequence="45"/>
+    <menuitem id="menu_fp_reporting" name="Reporting" parent="menu_fp_root" sequence="90"/>
+    <menuitem id="menu_fp_config" name="Configuration" parent="menu_fp_root" sequence="100"/>
+
+    <!-- Operations: headings follow the plant flow -->
+    <menuitem id="menu_fp_sec_procurement" name="Procurement" parent="menu_fp_sec_operations" sequence="10"/>
+    <menuitem id="menu_fp_sec_recipes_planning" name="Recipes and Planning" parent="menu_fp_sec_operations" sequence="20"/>
+    <menuitem id="menu_fp_sec_production" name="Production" parent="menu_fp_sec_operations" sequence="30"/>
+    <menuitem id="menu_fp_sec_batch_labels" name="Batch Records and Labels" parent="menu_fp_sec_operations" sequence="40"/>
+    <menuitem id="menu_fp_transfers" name="Transfers" parent="menu_fp_sec_operations" sequence="50"/>
+    <menuitem id="menu_fp_inventory" name="Inventory and Traceability" parent="menu_fp_sec_operations" sequence="60"/>
+    <menuitem id="menu_fp_sec_sales" name="Sales and Distribution" parent="menu_fp_sec_operations" sequence="70"/>
+    <menuitem id="menu_fp_sec_workforce_costing" name="Workforce and Costing" parent="menu_fp_sec_operations" sequence="80"/>
+
+    <!-- Operations > Transfers -->
+    <menuitem id="menu_fp_receipts" name="Receipts" parent="menu_fp_transfers" sequence="10"
+              groups="stock.group_stock_user"
+              action="stock.action_picking_tree_incoming"/>
+    <menuitem id="menu_fp_internal" name="Internal Transfers" parent="menu_fp_transfers" sequence="20"
+              groups="stock.group_stock_user"
+              action="stock.action_picking_tree_internal"/>
+    <menuitem id="menu_fp_deliveries" name="Deliveries" parent="menu_fp_transfers" sequence="30"
+              groups="stock.group_stock_user"
+              action="stock.action_picking_tree_outgoing"/>
+
+    <!-- Operations > Inventory and Traceability -->
+    <menuitem id="menu_fp_stock_on_hand" name="Stock on Hand" parent="menu_fp_inventory" sequence="10"
+              groups="stock.group_stock_user"
+              action="stock.action_product_stock_view"/>
+    <menuitem id="menu_fp_lots" name="Lots and Expiry" parent="menu_fp_inventory" sequence="20"
+              groups="stock.group_stock_user"
+              action="stock.action_production_lot_form"/>
+    <menuitem id="menu_fp_expiry_alerts" name="Lots Expiring Soon" parent="menu_fp_inventory" sequence="30"
+              action="fp_lot_expiry_action"/>
+    <menuitem id="menu_fp_reordering" name="Reordering Rules" parent="menu_fp_inventory" sequence="40"
+              groups="stock.group_stock_manager"
+              action="stock.action_orderpoint"/>
+    <menuitem id="menu_fp_replenishment" name="Replenishment" parent="menu_fp_inventory" sequence="45"
+              groups="stock.group_stock_manager"
+              action="stock.action_replenishment"/>
+    <menuitem id="menu_fp_scrap" name="Scrap" parent="menu_fp_inventory" sequence="50"
+              groups="stock.group_stock_user"
+              action="stock.action_stock_scrap"/>
+
+    <!-- Products: the product master, first-class -->
+    <menuitem id="menu_fp_products" name="Products" parent="menu_fp_sec_products" sequence="10"
+              action="fp_product_action"/>
+    <menuitem id="menu_fp_variants" name="Product Variants" parent="menu_fp_sec_products" sequence="20"
+              groups="product.group_product_variant"
+              action="fp_product_variant_action"/>
+    <menuitem id="menu_fp_ingredients" name="Ingredients and Raw Materials" parent="menu_fp_sec_products" sequence="30"
+              action="fp_ingredient_action"/>
+
+    <!-- Non-Conformances: holds, NCRs, CAPAs and complaints are shared records of their own.
+         Quality Control is filled by fp_quality; Safety Control by fp_safety. Each area is
+         hidden while it has no visible screen. -->
+    <menuitem id="menu_fp_sec_qc" name="Non-Conformances and CAPA" parent="menu_fp_root" sequence="42"/>
+    <menuitem id="menu_fp_sec_food_safety" name="Food Safety" parent="menu_fp_safety_control" sequence="10"/>
+    <menuitem id="menu_fp_sec_equipment" name="Equipment" parent="menu_fp_safety_control" sequence="15"
+              groups="fp_base.group_fp_equipment"/>
+    <menuitem id="menu_fp_sec_compliance" name="Compliance and Audits" parent="menu_fp_safety_control" sequence="20"/>
+    <menuitem id="menu_fp_equipment_calibration" name="Calibrated Equipment" parent="menu_fp_sec_equipment" sequence="10"
+              groups="fp_base.group_fp_equipment"
+              action="fp_equipment_calibration_action"/>
+    <menuitem id="menu_fp_calibrations" name="Calibration Records" parent="menu_fp_sec_equipment" sequence="20"
+              groups="fp_base.group_fp_equipment"
+              action="fp_calibration_action"/>
+    <menuitem id="menu_fp_compliance_items" name="Renewal Calendar" parent="menu_fp_sec_compliance" sequence="10"
+              groups="fp_base.group_fp_compliance"
+              action="fp_compliance_item_action"/>
+    <menuitem id="menu_fp_audits" name="Audits" parent="menu_fp_sec_compliance" sequence="20"
+              groups="fp_base.group_fp_audit"
+              action="fp_audit_action"/>
+    <menuitem id="menu_fp_audit_findings" name="Audit Findings" parent="menu_fp_sec_compliance" sequence="30"
+              groups="fp_base.group_fp_audit"
+              action="fp_audit_finding_action"/>
+    <menuitem id="menu_fp_audit_programmes" name="Audit Programme" parent="menu_fp_sec_compliance" sequence="40"
+              groups="fp_base.group_fp_audit"
+              action="fp_audit_programme_action"/>
+    <menuitem id="menu_fp_audit_templates" name="Audit Checklists" parent="menu_fp_sec_compliance" sequence="50"
+              groups="fp_base.group_fp_audit"
+              action="fp_audit_template_action"/>
+    <menuitem id="menu_fp_management_reviews" name="Management Reviews" parent="menu_fp_sec_compliance" sequence="60"
+              groups="fp_base.group_fp_audit"
+              action="fp_management_review_window_action"/>
+    <menuitem id="menu_fp_management_review_actions" name="Management Review Actions" parent="menu_fp_sec_compliance"
+              sequence="70" groups="fp_base.group_fp_audit"
+              action="fp_management_review_action_action"/>
+    <menuitem id="menu_fp_holds" name="Open Holds" parent="menu_fp_sec_qc" sequence="10"
+              action="fp_hold_action"/>
+    <menuitem id="menu_fp_ncr" name="Non-Conformance Report" parent="menu_fp_sec_qc" sequence="20"
+              action="fp_ncr_action"/>
+    <menuitem id="menu_fp_capa" name="Corrective and Preventive Action" parent="menu_fp_sec_qc" sequence="25"
+              action="action_fp_capa"/>
+    <menuitem id="menu_fp_complaints" name="Customer Complaints" parent="menu_fp_sec_qc" sequence="30"
+              action="fp_complaint_action"/>
+
+    <!-- Quality control (shown only when "Quality control" is switched on in Settings) -->
+    <menuitem id="menu_fp_quality_control" name="Quality Control" parent="menu_fp_quality" sequence="5"/>
+    <menuitem id="menu_fp_quality_check" name="QC Checks" parent="menu_fp_quality_control"
+              action="action_fp_quality_check" sequence="10" groups="fp_base.group_fp_quality_control"/>
+    <menuitem id="menu_fp_quality_coa" name="Certificates of Analysis" parent="menu_fp_quality_control"
+              action="action_fp_quality_coa" sequence="30" groups="fp_base.group_fp_quality_control"/>
+    <menuitem id="menu_fp_quality_oos" name="OOS Investigations" parent="menu_fp_quality" sequence="11"
+              groups="fp_base.group_fp_quality_control" action="action_fp_quality_oos"/>
+    <menuitem id="menu_fp_quality_specs" name="Specifications" parent="menu_fp_quality" sequence="30"/>
+    <menuitem id="menu_fp_quality_spec" name="Specifications" parent="menu_fp_quality_specs"
+              action="action_fp_quality_spec" sequence="10" groups="fp_base.group_fp_quality_control"/>
+    <menuitem id="menu_fp_quality_config" name="Quality Setup" parent="menu_fp_quality" sequence="90"
+              groups="fp_base.group_fp_qc"/>
+    <menuitem id="menu_fp_quality_template" name="QC Templates" parent="menu_fp_quality_config"
+              action="action_fp_quality_template" sequence="10" groups="fp_base.group_fp_quality_control"/>
+
+    <menuitem id="menu_fp_quality_trigger" name="Trigger Points" parent="menu_fp_quality_config"
+              action="action_fp_quality_trigger" sequence="30" groups="fp_base.group_fp_quality_control"/>
+
+    <menuitem id="menu_fp_quality_lots" name="Lot Release" parent="menu_fp_quality_control"
+              action="action_fp_quality_lots" sequence="20" groups="fp_base.group_fp_quality_control"/>
+
+    <!-- Reporting -->
+    <menuitem id="menu_fp_stock_reports" name="Stock and Expiry Reports" parent="menu_fp_reporting" sequence="10"
+              groups="stock.group_stock_user"
+              action="stock.stock_move_line_action"/>
+    <menuitem id="menu_fp_traceability_report" name="Traceability Report" parent="menu_fp_reporting" sequence="20"
+              groups="stock.group_stock_user"
+              action="stock.action_production_lot_form"/>
+    <menuitem id="menu_fp_quality_reporting" name="Quality Reports" parent="menu_fp_reporting" sequence="30"/>
+    <menuitem id="menu_fp_quality_trend" name="Parameter Trends" parent="menu_fp_quality_reporting"
+              action="action_fp_quality_trend" sequence="10" groups="fp_base.group_fp_quality_control"/>
+    <menuitem id="menu_fp_quality_check_analysis" name="QC Check Analysis" parent="menu_fp_quality_reporting"
+              action="action_fp_quality_check_analysis" sequence="20" groups="fp_base.group_fp_quality_control"/>
+    <menuitem id="menu_fp_quality_lot_analysis" name="Lot Quality Status" parent="menu_fp_quality_reporting"
+              action="action_fp_quality_lot_analysis" sequence="30" groups="fp_base.group_fp_quality_control"/>
+    <menuitem id="menu_fp_audit_log" name="Audit Log" parent="menu_fp_reporting" sequence="30"
+              groups="fp_base.group_fp_manager"
+              action="fp_audit_log_action"/>
+
+    <!-- Configuration: Settings first, then headings, as in Inventory -->
+    <menuitem id="menu_fp_settings" name="Settings" parent="menu_fp_config" sequence="10"
+              groups="fp_base.group_fp_manager"
+              action="fp_settings_action"/>
+    <menuitem id="menu_fp_cfg_warehouse" name="Warehouse Management" parent="menu_fp_config" sequence="20"
+              groups="stock.group_stock_manager"/>
+    <menuitem id="menu_fp_cfg_products" name="Products" parent="menu_fp_config" sequence="30"
+              groups="fp_base.group_fp_manager"/>
+    <menuitem id="menu_fp_cfg_quality" name="Quality and Safety" parent="menu_fp_config" sequence="40"
+              groups="fp_base.group_fp_manager"/>
+    <menuitem id="menu_fp_cfg_admin" name="Administration" parent="menu_fp_config" sequence="50"/>
+    <menuitem id="menu_fp_warehouses" name="Warehouses" parent="menu_fp_cfg_warehouse" sequence="10"
+              groups="stock.group_stock_manager"
+              action="stock.action_warehouse_form"/>
+    <menuitem id="menu_fp_locations" name="Locations" parent="menu_fp_cfg_warehouse" sequence="20"
+              groups="stock.group_stock_manager"
+              action="stock.action_location_form"/>
+    <menuitem id="menu_fp_uom" name="Units of Measure" parent="menu_fp_cfg_warehouse" sequence="30"
+              groups="uom.group_uom"
+              action="uom.product_uom_form_action"/>
+    <menuitem id="menu_fp_product_categories" name="Product Categories" parent="menu_fp_cfg_products" sequence="10"
+              action="product.product_category_action_form"/>
+    <menuitem id="menu_fp_storage_classes" name="Storage Classes" parent="menu_fp_cfg_warehouse" sequence="25"
+              action="fp_storage_class_action"/>
+    <menuitem id="menu_fp_storage_segregation" name="Segregation Rules" parent="menu_fp_cfg_warehouse" sequence="26"
+              action="fp_storage_segregation_rule_action"/>
+    <menuitem id="menu_fp_allergens" name="Allergens" parent="menu_fp_cfg_products" sequence="30"
+              action="fp_allergen_action"/>
+    <menuitem id="menu_fp_allergen_sets" name="Allergen Sets" parent="menu_fp_cfg_products" sequence="40"
+              action="fp_allergen_set_action"/>
+    <menuitem id="menu_fp_nutrients" name="Nutrients" parent="menu_fp_cfg_products" sequence="50"
+              action="fp_nutrient_action"/>
+    <menuitem id="menu_fp_dietary_marks" name="Dietary and Certification Marks" parent="menu_fp_cfg_products" sequence="60"
+              action="fp_dietary_mark_action"/>
+    <menuitem id="menu_fp_profiles" name="Regulatory Profiles" parent="menu_fp_cfg_quality" sequence="10"
+              action="fp_regulatory_profile_action"/>
+    <menuitem id="menu_fp_qc_parameters" name="QC Parameters" parent="menu_fp_cfg_quality" sequence="20"
+              action="fp_qc_parameter_action"/>
+    <menuitem id="menu_fp_hold_reasons" name="Hold Reasons" parent="menu_fp_cfg_quality" sequence="30"
+              action="fp_hold_reason_action"/>
+    <menuitem id="menu_fp_loss_reasons" name="Loss Reasons" parent="menu_fp_cfg_quality" sequence="40"
+              action="fp_loss_reason_action"/>
+    <menuitem id="menu_fp_stage_templates" name="Manufacturing Operations" parent="menu_fp_cfg_quality" sequence="50"
+              action="fp_stage_template_action"/>
+    <menuitem id="menu_fp_production_areas" name="Production Areas" parent="menu_fp_cfg_quality" sequence="65"
+              action="fp_production_area_action"/>
+    <menuitem id="menu_fp_production_lines" name="Production Lines" parent="menu_fp_cfg_quality" sequence="66"
+              action="fp_workcenter_action"/>
+    <menuitem id="menu_fp_alerts" name="Alerts and Recipients" parent="menu_fp_cfg_admin" sequence="20"
+              groups="fp_base.group_fp_manager"
+              action="fp_alert_event_action"/>
+    <menuitem id="menu_fp_cost_lines" name="Cost Lines" parent="menu_fp_cfg_admin" sequence="30"
+              groups="fp_base.group_fp_manager"
+              action="fp_cost_line_action"/>
+    <menuitem id="menu_fp_overrides" name="Overrides" parent="menu_fp_cfg_admin" sequence="40"
+              groups="fp_base.group_fp_manager"
+              action="fp_override_action"/>
+</odoo>

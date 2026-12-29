@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_rm_treatment_view_list" model="ir.ui.view">
+        <field name="name">fp.rm.treatment.list</field>
+        <field name="model">fp.rm.treatment</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="result_state == 'fail'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="plant_id"/>
+                <field name="treatment_type"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="result_state" widget="badge" decoration-success="result_state == 'pass'" decoration-danger="result_state == 'fail'"/>
+                <field name="state" widget="badge" decoration-success="state == 'signed'"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_rm_treatment_view_form" model="ir.ui.view">
+        <field name="name">fp.rm.treatment.form</field>
+        <field name="model">fp.rm.treatment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_sign" type="object" string="Sign" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_hold" type="object" class="oe_stat_button" icon="fa-pause-circle"
+                                invisible="not hold_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Hold</span></div>
+                        </button>
+                        <button name="action_view_ncr" type="object" class="oe_stat_button" icon="fa-exclamation-triangle"
+                                invisible="not ncr_id">
+                            <div class="o_stat_info"><span class="o_stat_text">NCR</span></div>
+                        </button>
+                        <button name="action_view_capa" type="object" class="oe_stat_button" icon="fa-wrench"
+                                invisible="capa_count == 0">
+                            <field name="capa_count" widget="statinfo" string="CAPA"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Out of limit" bg_color="text-bg-danger" invisible="result_state != 'fail'"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Material">
+                            <field name="date" readonly="state == 'signed'"/>
+                            <field name="plant_id" readonly="state == 'signed'"/>
+                            <field name="product_id" readonly="state == 'signed'"/>
+                            <field name="lot_id" readonly="state == 'signed'"/>
+                            <field name="quantity" readonly="state == 'signed'"/>
+                        </group>
+                        <group string="Treatment">
+                            <field name="treatment_type" readonly="state == 'signed'"/>
+                            <field name="agent" readonly="state == 'signed'"/>
+                            <field name="result_state" invisible="1"/>
+                            <field name="ncr_id" invisible="1"/>
+                            <field name="hold_id" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Parameters" name="parameters">
+                            <field name="line_ids" readonly="state == 'signed'">
+                                <list editable="bottom" decoration-danger="state == 'fail'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="parameter_id" required="1" options="{'no_create_edit': True}"/>
+                                    <field name="name" column_invisible="1"/>
+                                    <field name="unit"/>
+                                    <field name="min_limit"/>
+                                    <field name="max_limit"/>
+                                    <field name="actual"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'pass'" decoration-danger="state == 'fail'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                    <group string="Signed" invisible="state != 'signed'">
+                        <field name="signed_by"/>
+                        <field name="signed_date"/>
+                    </group>
+                    <field name="note" placeholder="Notes"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="fp_rm_treatment_view_search" model="ir.ui.view">
+        <field name="name">fp.rm.treatment.search</field>
+        <field name="model">fp.rm.treatment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <filter name="fail" string="Out of limit" domain="[('result_state', '=', 'fail')]"/>
+                <filter name="draft" string="To sign" domain="[('state', '=', 'draft')]"/>
+                <group>
+                    <filter name="group_plant" string="Plant" context="{'group_by': 'plant_id'}"/>
+                    <filter name="group_type" string="Treatment" context="{'group_by': 'treatment_type'}"/>
+                    <filter name="group_product" string="Raw material" context="{'group_by': 'product_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_rm_treatment_action" model="ir.actions.act_window">
+        <field name="name">Raw Material Treatments</field>
+        <field name="res_model">fp.rm.treatment</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="fp_rm_treatment_parameter_view_list" model="ir.ui.view">
+        <field name="name">fp.rm.treatment.parameter.list</field>
+        <field name="model">fp.rm.treatment.parameter</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="unit"/>
+                <field name="min_limit"/>
+                <field name="max_limit"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_rm_treatment_parameter_action" model="ir.actions.act_window">
+        <field name="name">Treatment Parameters</field>
+        <field name="res_model">fp.rm.treatment.parameter</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

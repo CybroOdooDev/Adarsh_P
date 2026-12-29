@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Food Processing > Farmers and Collection: own top-bar area, right after Quality and Safety (40)
+         and before Reporting (90). Headings without a visible screen are hidden. -->
+    <menuitem id="menu_fp_farmer_collection" name="Farmers and Collection" parent="fp_base.menu_fp_root"
+              sequence="45" groups="fp_procurement.group_collection_clerk"/>
+
+    <!-- Dashboard: first entry of the area -->
+    <record id="action_fp_collection_dashboard" model="ir.actions.client">
+        <field name="name">Farmers and Collection Dashboard</field>
+        <field name="tag">fp_procurement.collection_dashboard</field>
+    </record>
+    <menuitem id="menu_fp_collection_dashboard" name="Dashboard" parent="menu_fp_farmer_collection" sequence="1"
+              action="action_fp_collection_dashboard"/>
+
+    <!-- Collection -->
+    <menuitem id="menu_fp_fc_sec_collection" name="Collection" parent="menu_fp_farmer_collection" sequence="10"/>
+    <menuitem id="menu_fp_collection_shift_sheets" name="Shift Sheets" parent="menu_fp_fc_sec_collection" sequence="5"
+              action="action_fp_collection_shift_sheet" groups="fp_procurement.group_fp_collection_shift"/>
+    <menuitem id="menu_fp_farmer_collections" name="Collections" parent="menu_fp_fc_sec_collection" sequence="10"
+              action="action_fp_farmer_collection"/>
+
+    <!-- Farmers -->
+    <menuitem id="menu_fp_fc_sec_farmers" name="Farmers" parent="menu_fp_farmer_collection" sequence="20"/>
+    <menuitem id="menu_fp_farmers" name="Farmers" parent="menu_fp_fc_sec_farmers" sequence="10"
+              action="action_fp_farmer"/>
+    <menuitem id="menu_fp_collection_centres" name="Collection Centres" parent="menu_fp_fc_sec_farmers" sequence="20"
+              action="action_fp_collection_centre"/>
+    <menuitem id="menu_fp_farmer_deductions" name="Deductions and Advances" parent="menu_fp_fc_sec_farmers" sequence="30"
+              action="action_fp_farmer_deduction" groups="fp_procurement.group_collection_supervisor"/>
+
+    <!-- Settlement -->
+    <menuitem id="menu_fp_fc_sec_settlement" name="Settlement" parent="menu_fp_farmer_collection" sequence="30"
+              groups="fp_procurement.group_collection_supervisor"/>
+    <menuitem id="menu_fp_farmer_settlements" name="Farmer Settlements" parent="menu_fp_fc_sec_settlement" sequence="10"
+              action="action_fp_farmer_settlement"/>
+    <menuitem id="menu_fp_farmer_payment_runs" name="Payment Runs" parent="menu_fp_fc_sec_settlement" sequence="15"
+              action="action_fp_farmer_payment_run"/>
+    <menuitem id="menu_fp_farmer_bills" name="Farmer Bills" parent="menu_fp_fc_sec_settlement" sequence="20"
+              action="action_fp_farmer_bills" groups="fp_procurement.group_collection_manager"/>
+    <menuitem id="menu_fp_farmer_bills_unpaid" name="Unpaid Farmer Bills" parent="menu_fp_fc_sec_settlement" sequence="25"
+              action="action_fp_farmer_bills_unpaid" groups="fp_procurement.group_collection_manager"/>
+    <menuitem id="menu_fp_farmer_payments" name="Farmer Payments" parent="menu_fp_fc_sec_settlement" sequence="30"
+              action="action_fp_farmer_payments" groups="fp_procurement.group_collection_manager"/>
+
+    <!-- Reporting: a heading in the shared Food Processing > Reporting area, after the fp_base reports -->
+    <menuitem id="menu_fp_fc_sec_reporting" name="Farmers and Collection" parent="fp_base.menu_fp_reporting"
+              sequence="40" groups="fp_procurement.group_collection_supervisor"/>
+    <menuitem id="menu_fp_collection_analysis" name="Collection Analysis" parent="menu_fp_fc_sec_reporting" sequence="10"
+              action="action_fp_collection_analysis"/>
+    <menuitem id="menu_fp_shrinkage_analysis" name="Shrinkage Analysis" parent="menu_fp_fc_sec_reporting" sequence="20"
+              action="action_fp_shrinkage_analysis"/>
+    <menuitem id="menu_fp_farmer_payment_analysis" name="Farmer Payment Analysis" parent="menu_fp_fc_sec_reporting"
+              sequence="30" action="action_fp_farmer_payment_analysis"/>
+
+    <!-- Configuration -->
+    <menuitem id="menu_fp_fc_sec_config" name="Configuration" parent="menu_fp_farmer_collection" sequence="100"
+              groups="fp_procurement.group_collection_manager"/>
+    <menuitem id="menu_fp_collection_shifts" name="Shifts" parent="menu_fp_fc_sec_config" sequence="20"
+              action="action_fp_collection_shift" groups="fp_procurement.group_fp_collection_shift"/>
+    <menuitem id="menu_fp_farmer_deduction_types" name="Deduction Types" parent="menu_fp_fc_sec_config" sequence="30"
+              action="action_fp_farmer_deduction_type"/>
+    <menuitem id="menu_fp_collectable_products" name="Collectable Products" parent="menu_fp_fc_sec_config" sequence="50"
+              action="action_fp_collectable_products"/>
+</odoo>

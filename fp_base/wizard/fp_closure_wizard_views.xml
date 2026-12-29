@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_closure_wizard_view_form" model="ir.ui.view">
+        <field name="name">fp.closure.wizard.form</field>
+        <field name="model">fp.closure.wizard</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="has_open_hold" invisible="1"/>
+                <div class="alert alert-warning" role="alert">
+                    <p>The retest or calibration passed, but these records are still open.
+                        Close them now, or keep them open for verification?</p>
+                    <field name="message"/>
+                </div>
+                <group>
+                    <field name="ncr_ids" widget="many2many_tags" invisible="not ncr_ids"/>
+                    <field name="capa_ids" widget="many2many_tags" invisible="not capa_ids"/>
+                    <field name="decision" widget="radio"/>
+                    <field name="verification" invisible="decision != 'close'" required="decision == 'close'"/>
+                    <field name="hold_decision" invisible="decision != 'close' or not has_open_hold"
+                           required="decision == 'close' and has_open_hold"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

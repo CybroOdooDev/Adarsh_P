@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tests of a shelf-life study. pH, Moisture and Water activity of fp_base are ticked as well.
+         Archived until the feature is switched on in the settings. -->
+    <data noupdate="1">
+        <record id="qc_shelf_life_plate_count" model="fp.qc.parameter">
+            <field name="name">Total plate count</field>
+            <field name="code">shelf_life_plate_count</field>
+            <field name="sequence">20</field>
+            <field name="uom_name">cfu/g</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">numeric</field>
+            <field name="description">Total bacteria. Rises as the product spoils.</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="qc_shelf_life_yeast_mould" model="fp.qc.parameter">
+            <field name="name">Yeast and mould</field>
+            <field name="code">shelf_life_yeast_mould</field>
+            <field name="sequence">21</field>
+            <field name="uom_name">cfu/g</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">numeric</field>
+            <field name="description">Main spoilage of bread, cakes, jam, juice and other moist or acidic food.</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="qc_shelf_life_coliforms" model="fp.qc.parameter">
+            <field name="name">Coliforms / E. coli</field>
+            <field name="code">shelf_life_coliforms</field>
+            <field name="sequence">22</field>
+            <field name="uom_name">cfu/g</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">numeric</field>
+            <field name="description">Shows poor hygiene or contamination after heating.</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="qc_shelf_life_salmonella" model="fp.qc.parameter">
+            <field name="name">Salmonella (absent in 25 g)</field>
+            <field name="code">shelf_life_salmonella</field>
+            <field name="sequence">23</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">pass_fail</field>
+            <field name="description">Food safety. Must not be detected.</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="qc_shelf_life_listeria" model="fp.qc.parameter">
+            <field name="name">Listeria monocytogenes</field>
+            <field name="code">shelf_life_listeria</field>
+            <field name="sequence">24</field>
+            <field name="uom_name">cfu/g</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">numeric</field>
+            <field name="description">Food safety of chilled ready-to-eat food: it grows in the refrigerator.</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="qc_shelf_life_peroxide" model="fp.qc.parameter">
+            <field name="name">Peroxide value</field>
+            <field name="code">shelf_life_peroxide</field>
+            <field name="sequence">25</field>
+            <field name="uom_name">meq O2/kg fat</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">numeric</field>
+            <field name="description">Early sign of rancid fat in biscuits, snacks, nuts and oil.</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="qc_shelf_life_ffa" model="fp.qc.parameter">
+            <field name="name">Free fatty acids</field>
+            <field name="code">shelf_life_ffa</field>
+            <field name="sequence">26</field>
+            <field name="uom_name">%</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">numeric</field>
+            <field name="description">Breakdown of fat, giving a soapy or rancid taste.</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="qc_shelf_life_appearance" model="fp.qc.parameter">
+            <field name="name">Appearance and colour</field>
+            <field name="code">shelf_life_appearance</field>
+            <field name="sequence">27</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">pass_fail</field>
+            <field name="description">Fading, browning, bloom, separation or visible mould.</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="qc_shelf_life_odour" model="fp.qc.parameter">
+            <field name="name">Odour</field>
+            <field name="code">shelf_life_odour</field>
+            <field name="sequence">28</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">pass_fail</field>
+            <field name="description">Rancid, sour or stale smell.</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="qc_shelf_life_taste" model="fp.qc.parameter">
+            <field name="name">Taste</field>
+            <field name="code">shelf_life_taste</field>
+            <field name="sequence">29</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">pass_fail</field>
+            <field name="description">Tasted by the panel against a fresh sample.</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="qc_shelf_life_texture" model="fp.qc.parameter">
+            <field name="name">Texture</field>
+            <field name="code">shelf_life_texture</field>
+            <field name="sequence">30</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">pass_fail</field>
+            <field name="description">Crispness, softness or firmness against a fresh sample.</field>
+            <field name="active" eval="False"/>
+        </record>
+        <record id="qc_shelf_life_packaging" model="fp.qc.parameter">
+            <field name="name">Packaging integrity</field>
+            <field name="code">shelf_life_packaging</field>
+            <field name="sequence">31</field>
+            <field name="is_shelf_life" eval="True"/>
+            <field name="shelf_life_test_type">pass_fail</field>
+            <field name="description">Seal, leakage, swelling and barrier of the pack.</field>
+            <field name="active" eval="False"/>
+        </record>
+    </data>
+
+    <function model="fp.qc.parameter" name="_fp_sync_shelf_life_parameters"/>
+</odoo>

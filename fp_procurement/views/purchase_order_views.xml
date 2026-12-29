@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_purchase_order_form_inherit_gate_weighbridge" model="ir.ui.view">
+        <field name="name">purchase.order.form.inherit.gate.weighbridge</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_create_gate_entry"
+                        string="Create Gate Entry"
+                        type="object"
+                        class="btn-secondary"
+                        groups="fp_procurement.group_gate_guard,fp_procurement.group_gate_manager"
+                        invisible="not fp_can_create_gate_entry"/>
+                <button name="action_fp_check_weight" string="Check Weight" type="object" class="btn-warning"
+                        invisible="not fp_weight_question" groups="purchase.group_purchase_user"/>
+                <!-- the animals and carcasses are taken in from the order, with or without gate entries -->
+                <field name="fp_gate_entry_enabled" invisible="1"/>
+                <field name="fp_can_create_livestock" invisible="1"/>
+                <field name="fp_can_create_carcass" invisible="1"/>
+                <button name="action_fp_create_livestock" string="Create Animal Intake" type="object"
+                        invisible="not fp_can_create_livestock"
+                        groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager,fp_procurement.group_carcass_inspector"/>
+                <button name="action_fp_create_carcass" string="Create Carcass" type="object"
+                        invisible="not fp_can_create_carcass"
+                        groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager,fp_procurement.group_carcass_inspector"/>
+            </xpath>
+            <!-- the Receive button goes through the gate entry check; the Receipt smart button does not -->
+            <xpath expr="//header/button[@name='action_view_picking']" position="attributes">
+                <attribute name="name">action_fp_receive</attribute>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="alert" invisible="not fp_weight_question">
+                    More weight arrived than was ordered. <field name="fp_weight_question" class="d-inline"/>
+                </div>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_gate_entries"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-truck"
+                        invisible="gate_entry_count == 0">
+                    <field name="gate_entry_count" widget="statinfo" string="Gate Entries"/>
+                </button>
+                <button name="action_fp_view_livestock" type="object" class="oe_stat_button" icon="fa-paw"
+                        invisible="fp_livestock_intake_count == 0"
+                        groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager,fp_procurement.group_carcass_inspector">
+                    <field name="fp_livestock_intake_count" widget="statinfo" string="Animal Intake"/>
+                </button>
+                <button name="action_fp_view_carcasses" type="object" class="oe_stat_button" icon="fa-cutlery"
+                        invisible="fp_carcass_count == 0"
+                        groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager,fp_procurement.group_carcass_inspector">
+                    <field name="fp_carcass_count" widget="statinfo" string="Carcasses"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

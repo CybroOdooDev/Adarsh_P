@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fp_quality_coa_list" model="ir.ui.view">
+        <field name="name">fp.quality.coa.list</field>
+        <field name="model">fp.quality.coa</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="has_failed_value">
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="partner_id"/>
+                <field name="issue_date"/>
+                <field name="has_failed_value" column_invisible="True"/>
+                <field name="state" widget="badge" decoration-success="state == 'issued'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_coa_form" model="ir.ui.view">
+        <field name="name">fp.quality.coa.form</field>
+        <field name="model">fp.quality.coa</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_generate" string="Capture Results" type="object"
+                            invisible="state != 'draft'"/>
+                    <button name="action_issue" string="Issue" type="object" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <button name="action_print" string="Print CoA" type="object" invisible="state != 'issued'"/>
+                    <button name="action_draft" string="Back to Draft" type="object"
+                            invisible="state != 'cancel'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state == 'cancel'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,issued"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Failed Value" bg_color="text-bg-danger"
+                            invisible="not has_failed_value"/>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="product_id" readonly="state != 'draft'"/>
+                            <field name="picking_lot_ids" invisible="1"/>
+                            <field name="lot_id" readonly="state != 'draft'"/>
+                            <field name="partner_id"/>
+                            <field name="picking_id"/>
+                        </group>
+                        <group>
+                            <field name="issue_date"/>
+                            <field name="issued_by_id"/>
+                            <field name="has_failed_value" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Results" name="results">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom" decoration-danger="status == 'fail'">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="method"/>
+                                    <field name="specification"/>
+                                    <field name="result"/>
+                                    <field name="unit"/>
+                                    <field name="status"/>
+                                </list>
+                            </field>
+                            <field name="note" placeholder="Remarks printed on the certificate"/>
+                        </page>
+                        <page string="Source Checks" name="checks">
+                            <field name="check_ids" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_fp_quality_coa" model="ir.actions.act_window">
+        <field name="name">Certificates of Analysis</field>
+        <field name="res_model">fp.quality.coa</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

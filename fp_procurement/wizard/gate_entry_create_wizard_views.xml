@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_gate_entry_create_wizard_form" model="ir.ui.view">
+        <field name="name">gate.entry.create.wizard.form</field>
+        <field name="model">gate.entry.create.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Create Gate Entry">
+                <field name="purchase_id" invisible="1"/>
+                <group>
+                    <field name="vehicle_count"/>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="vehicle_number" required="1" placeholder="e.g. TN99ZZ0001"/>
+                        <field name="driver_name" required="1"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_confirm" string="Create" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

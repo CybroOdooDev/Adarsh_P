@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_category_view_form_fp" model="ir.ui.view">
+        <field name="name">product.category.form.fp</field>
+        <field name="model">product.category</field>
+        <field name="inherit_id" ref="product.product_category_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='first']" position="after">
+                <group name="fp_food" string="Food Processing">
+                    <field name="fp_is_food"/>
+                    <field name="fp_storage_class_id" invisible="not fp_is_food"/>
+                    <field name="fp_default_lot_status" invisible="not fp_is_food"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_view_form_fp" model="ir.ui.view">
+        <field name="name">product.template.form.fp</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_fp_unreleased_lots" type="object" class="oe_stat_button" icon="fa-lock"
+                        invisible="not fp_unreleased_qty" groups="stock.group_stock_user">
+                    <field name="fp_unreleased_qty" widget="statinfo" string="Not Released"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Food" name="fp_food">
+                    <group name="fp_food_main">
+                        <group name="fp_classification" string="Classification">
+                            <field name="fp_is_food"/>
+                            <field name="fp_is_ingredient" invisible="not fp_is_food"/>
+                            <field name="fp_storage_class_id" invisible="not fp_is_food"/>
+                            <field name="fp_default_lot_status" invisible="not fp_is_food"/>
+                        </group>
+                        <group name="fp_allergens" string="Allergens and marks" invisible="not fp_is_food">
+                            <field name="fp_allergen_ids" widget="many2many_tags"/>
+                            <field name="fp_may_contain_allergen_ids" widget="many2many_tags"/>
+                            <field name="fp_dietary_mark_ids" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                    <div class="text-muted" invisible="fp_is_food">
+                        Tick "Food product" to set the storage class, allergens, nutrients and specification.
+                    </div>
+                </page>
+                <page string="Nutrition" name="fp_nutrition" invisible="not fp_is_food">
+                    <separator string="Nutrients per 100 g"/>
+                    <field name="fp_nutrient_ids" nolabel="1">
+                        <list editable="bottom">
+                            <field name="nutrient_id"/>
+                            <field name="value"/>
+                            <field name="nutrient_unit"/>
+                        </list>
+                    </field>
+                </page>
+                <page string="Specification" name="fp_specification" invisible="not fp_is_food">
+                    <field name="fp_specification" nolabel="1"
+                           placeholder="Origin, appearance, taste and smell, physical and chemical limits, microbiological limits, packaging, storage and shelf life..."/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="product_template_search_view_fp" model="ir.ui.view">
+        <field name="name">product.template.search.fp</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_search_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Food products" name="fp_food" domain="[('fp_is_food', '=', True)]"/>
+                <filter string="Ingredients" name="fp_ingredient" domain="[('fp_is_ingredient', '=', True)]"/>
+                <filter string="Finished food products" name="fp_finished"
+                        domain="[('fp_is_food', '=', True), ('fp_is_ingredient', '=', False)]"/>
+                <filter string="Contains allergens" name="fp_allergen" domain="[('fp_allergen_ids', '!=', False)]"/>
+                <filter string="Not food" name="fp_not_food" domain="[('fp_is_food', '=', False)]"/>
+                <group name="fp_groupby">
+                    <filter string="Storage class" name="groupby_fp_storage" context="{'group_by': 'fp_storage_class_id'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_product_action" model="ir.actions.act_window">
+        <field name="name">Products</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="product.product_template_search_view"/>
+        <field name="context">{'search_default_fp_food': 1, 'default_is_storable': True, 'default_fp_is_food': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first food product</p>
+            <p>Finished products, ingredients and packaging are all created here. Mark a product as food to set its storage class, allergens, dietary marks and nutrients.</p>
+        </field>
+    </record>
+
+    <record id="product_search_view_fp" model="ir.ui.view">
+        <field name="name">product.product.search.fp</field>
+        <field name="model">product.product</field>
+        <field name="inherit_id" ref="product.product_search_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <separator/>
+                <filter string="Food products" name="fp_food" domain="[('fp_is_food', '=', True)]"/>
+                <filter string="Ingredients" name="fp_ingredient" domain="[('fp_is_ingredient', '=', True)]"/>
+                <filter string="Contains allergens" name="fp_allergen" domain="[('fp_allergen_ids', '!=', False)]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_product_variant_action" model="ir.actions.act_window">
+        <field name="name">Product variants</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="product.product_search_form_view"/>
+        <field name="context">{'search_default_fp_food': 1, 'create': False, 'display_attribute_name': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No product variants</p>
+            <p>Variants (size, flavour, pack) are generated from a product's attributes. Open a product and add attributes to create them.</p>
+        </field>
+    </record>
+
+    <record id="fp_ingredient_action" model="ir.actions.act_window">
+        <field name="name">Ingredients and raw materials</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="product.product_template_search_view"/>
+        <field name="context">{'search_default_fp_ingredient': 1, 'default_is_storable': True, 'default_fp_is_food': True, 'default_fp_is_ingredient': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create your first ingredient</p>
+            <p>Raw materials and ingredients carry the allergens and nutrients that roll up into recipes and labels.</p>
+        </field>
+    </record>
+</odoo>

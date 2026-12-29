@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Food Ingredients -->
+    <record id="demo_ingredient_wheat_flour" model="product.product">
+        <field name="name">Wheat Flour (Demo)</field>
+        <field name="default_code">ING-FLOUR</field>
+        <field name="is_storable" eval="True"/>
+        <field name="categ_id" ref="fp_base.product_category_food"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fp_is_food" eval="True"/>
+        <field name="fp_is_ingredient" eval="True"/>
+        <field name="fp_storage_class_id" ref="fp_base.storage_dry"/>
+        <field name="fp_allergen_ids" eval="[(6, 0, [ref('fp_base.allergen_gluten')])]"/>
+    </record>
+
+    <record id="demo_ingredient_cane_sugar" model="product.product">
+        <field name="name">Cane Sugar (Demo)</field>
+        <field name="default_code">ING-SUGAR</field>
+        <field name="is_storable" eval="True"/>
+        <field name="categ_id" ref="fp_base.product_category_food"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fp_is_food" eval="True"/>
+        <field name="fp_is_ingredient" eval="True"/>
+        <field name="fp_storage_class_id" ref="fp_base.storage_dry"/>
+    </record>
+
+    <record id="demo_ingredient_butter" model="product.product">
+        <field name="name">Unsalted Dairy Butter (Demo)</field>
+        <field name="default_code">ING-BUTTER</field>
+        <field name="is_storable" eval="True"/>
+        <field name="categ_id" ref="fp_base.product_category_food"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fp_is_food" eval="True"/>
+        <field name="fp_is_ingredient" eval="True"/>
+        <field name="fp_storage_class_id" ref="fp_base.storage_chilled"/>
+        <field name="fp_allergen_ids" eval="[(6, 0, [ref('fp_base.allergen_milk')])]"/>
+    </record>
+
+    <record id="demo_ingredient_margarine" model="product.product">
+        <field name="name">Sunflower Margarine (Demo)</field>
+        <field name="default_code">ING-MARG</field>
+        <field name="is_storable" eval="True"/>
+        <field name="categ_id" ref="fp_base.product_category_food"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fp_is_food" eval="True"/>
+        <field name="fp_is_ingredient" eval="True"/>
+        <field name="fp_storage_class_id" ref="fp_base.storage_chilled"/>
+        <field name="fp_allergen_ids" eval="[(6, 0, [ref('fp_base.allergen_soy')])]"/>
+    </record>
+
+    <record id="demo_ingredient_almonds" model="product.product">
+        <field name="name">Roasted Sliced Almonds (Demo)</field>
+        <field name="default_code">ING-ALMOND</field>
+        <field name="is_storable" eval="True"/>
+        <field name="categ_id" ref="fp_base.product_category_food"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fp_is_food" eval="True"/>
+        <field name="fp_is_ingredient" eval="True"/>
+        <field name="fp_storage_class_id" ref="fp_base.storage_allergen_segregated"/>
+        <field name="fp_allergen_ids" eval="[(6, 0, [ref('fp_base.allergen_tree_nut')])]"/>
+    </record>
+
+    <record id="demo_ingredient_eggs" model="product.product">
+        <field name="name">Liquid Whole Eggs (Demo)</field>
+        <field name="default_code">ING-EGG</field>
+        <field name="is_storable" eval="True"/>
+        <field name="categ_id" ref="fp_base.product_category_food"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fp_is_food" eval="True"/>
+        <field name="fp_is_ingredient" eval="True"/>
+        <field name="fp_storage_class_id" ref="fp_base.storage_chilled"/>
+        <field name="fp_allergen_ids" eval="[(6, 0, [ref('fp_base.allergen_egg')])]"/>
+    </record>
+
+    <record id="demo_ingredient_cocoa" model="product.product">
+        <field name="name">Cocoa Powder (Demo)</field>
+        <field name="default_code">ING-COCOA</field>
+        <field name="is_storable" eval="True"/>
+        <field name="categ_id" ref="fp_base.product_category_food"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fp_is_food" eval="True"/>
+        <field name="fp_is_ingredient" eval="True"/>
+        <field name="fp_storage_class_id" ref="fp_base.storage_dry"/>
+        <field name="fp_may_contain_allergen_ids" eval="[(6, 0, [ref('fp_base.allergen_milk'), ref('fp_base.allergen_soy')])]"/>
+    </record>
+
+    <record id="demo_ingredient_rolled_oats" model="product.product">
+        <field name="name">Rolled Oats (Demo)</field>
+        <field name="default_code">ING-OATS</field>
+        <field name="is_storable" eval="True"/>
+        <field name="categ_id" ref="fp_base.product_category_food"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fp_is_food" eval="True"/>
+        <field name="fp_is_ingredient" eval="True"/>
+        <field name="fp_storage_class_id" ref="fp_base.storage_dry"/>
+        <field name="fp_allergen_ids" eval="[(6, 0, [ref('fp_base.allergen_gluten')])]"/>
+    </record>
+
+    <!-- Packaging Materials -->
+    <record id="demo_pack_carton_box" model="product.product">
+        <field name="name">Printed Cookie Carton (Demo)</field>
+        <field name="default_code">PKG-BOX</field>
+        <field name="is_storable" eval="True"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fp_is_food" eval="False"/>
+        <field name="fp_is_ingredient" eval="False"/>
+    </record>
+
+    <record id="demo_pack_foil_pouch" model="product.product">
+        <field name="name">Foil Barrier Pouch (Demo)</field>
+        <field name="default_code">PKG-POUCH</field>
+        <field name="is_storable" eval="True"/>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="fp_is_food" eval="False"/>
+        <field name="fp_is_ingredient" eval="False"/>
+    </record>
+
+    <!-- Finished Food Products -->
+    <record id="demo_finished_almond_cookie" model="product.template">
+        <field name="name">Classic Almond Butter Cookie (Demo)</field>
+        <field name="default_code">FIN-COOKIE</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="categ_id" ref="fp_base.product_category_food"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fp_is_food" eval="True"/>
+        <field name="fp_storage_class_id" ref="fp_base.storage_ambient"/>
+    </record>
+
+    <record id="demo_finished_choco_bar" model="product.template">
+        <field name="name">Dark Chocolate Oat Bar (Demo)</field>
+        <field name="default_code">FIN-OATBAR</field>
+        <field name="is_storable" eval="True"/>
+        <field name="tracking">lot</field>
+        <field name="categ_id" ref="fp_base.product_category_food"/>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="fp_is_food" eval="True"/>
+        <field name="fp_storage_class_id" ref="fp_base.storage_ambient"/>
+    </record>
+
+    <!-- Work Centers -->
+    <record id="demo_wc_mixer" model="mrp.workcenter">
+        <field name="name">Industrial Planetary Mixer (Demo)</field>
+        <field name="code">WC-MIX</field>
+    </record>
+    <record id="demo_wc_oven" model="mrp.workcenter">
+        <field name="name">Tunnel Baking Oven (Demo)</field>
+        <field name="code">WC-OVEN</field>
+    </record>
+    <record id="demo_wc_cooler" model="mrp.workcenter">
+        <field name="name">Cooling Conveyor (Demo)</field>
+        <field name="code">WC-COOL</field>
+    </record>
+    <record id="demo_wc_packer" model="mrp.workcenter">
+        <field name="name">Flow-Wrap &amp; Cartoner (Demo)</field>
+        <field name="code">WC-PACK</field>
+    </record>
+
+    <!-- Recipe 1: Classic Almond Butter Cookie (Active v1 + Trial v2) -->
+    <record id="demo_recipe_cookie" model="fp.recipe">
+        <field name="name">Classic Almond Butter Cookie</field>
+        <field name="product_tmpl_id" ref="demo_finished_almond_cookie"/>
+        <field name="notes">&lt;p&gt;Standard bakery formulation with roasted almond topping and butter base.&lt;/p&gt;</field>
+    </record>
+
+    <record id="demo_recipe_cookie_v1" model="fp.recipe.version">
+        <field name="recipe_id" ref="demo_recipe_cookie"/>
+        <field name="version_number">1</field>
+        <field name="formulation_mode">quantity</field>
+        <field name="batch_size">500.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="target_yield_pct">92.0</field>
+        <field name="instructions">&lt;ol&gt;&lt;li&gt;Cream butter and sugar for 8 minutes.&lt;/li&gt;&lt;li&gt;Blend in whole eggs, wheat flour, and almonds.&lt;/li&gt;&lt;li&gt;Bake at 180 C for 25 minutes, cool below 30 C before cartoning.&lt;/li&gt;&lt;/ol&gt;</field>
+    </record>
+
+    <!-- Stages for Cookie v1 -->
+    <record id="demo_cookie_v1_op_mix" model="mrp.routing.workcenter">
+        <field name="fp_recipe_version_id" ref="demo_recipe_cookie_v1"/>
+        <field name="sequence">10</field>
+        <field name="name">Dough Mixing</field>
+        <field name="workcenter_id" ref="demo_wc_mixer"/>
+        <field name="time_cycle_manual">20.0</field>
+        <field name="fp_target_yield_pct">99.0</field>
+    </record>
+    <record id="demo_cookie_v1_op_bake" model="mrp.routing.workcenter">
+        <field name="fp_recipe_version_id" ref="demo_recipe_cookie_v1"/>
+        <field name="sequence">20</field>
+        <field name="name">Baking</field>
+        <field name="workcenter_id" ref="demo_wc_oven"/>
+        <field name="time_cycle_manual">25.0</field>
+        <field name="fp_target_yield_pct">93.0</field>
+    </record>
+    <record id="demo_cookie_v1_op_pack" model="mrp.routing.workcenter">
+        <field name="fp_recipe_version_id" ref="demo_recipe_cookie_v1"/>
+        <field name="sequence">30</field>
+        <field name="name">Carton Packing</field>
+        <field name="workcenter_id" ref="demo_wc_packer"/>
+        <field name="time_cycle_manual">15.0</field>
+        <field name="fp_target_yield_pct">100.0</field>
+    </record>
+
+    <!-- Lines for Cookie v1 -->
+    <record id="demo_cookie_v1_line_flour" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_cookie_v1"/>
+        <field name="sequence">10</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_wheat_flour"/>
+        <field name="quantity">220.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="tolerance_pct">1.0</field>
+        <field name="operation_id" ref="demo_cookie_v1_op_mix"/>
+    </record>
+    <record id="demo_cookie_v1_line_sugar" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_cookie_v1"/>
+        <field name="sequence">20</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_cane_sugar"/>
+        <field name="quantity">110.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="tolerance_pct">1.0</field>
+        <field name="operation_id" ref="demo_cookie_v1_op_mix"/>
+    </record>
+    <record id="demo_cookie_v1_line_butter" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_cookie_v1"/>
+        <field name="sequence">30</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_butter"/>
+        <field name="quantity">90.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="tolerance_pct">0.5</field>
+        <field name="operation_id" ref="demo_cookie_v1_op_mix"/>
+    </record>
+    <record id="demo_cookie_v1_line_eggs" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_cookie_v1"/>
+        <field name="sequence">40</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_eggs"/>
+        <field name="quantity">40.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="tolerance_pct">0.5</field>
+        <field name="operation_id" ref="demo_cookie_v1_op_mix"/>
+    </record>
+    <record id="demo_cookie_v1_line_almonds" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_cookie_v1"/>
+        <field name="sequence">50</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_almonds"/>
+        <field name="quantity">40.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="tolerance_pct">1.0</field>
+        <field name="operation_id" ref="demo_cookie_v1_op_bake"/>
+    </record>
+    <record id="demo_cookie_v1_line_box" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_cookie_v1"/>
+        <field name="sequence">60</field>
+        <field name="line_type">packaging</field>
+        <field name="product_id" ref="demo_pack_carton_box"/>
+        <field name="quantity">920.0</field>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+        <field name="operation_id" ref="demo_cookie_v1_op_pack"/>
+    </record>
+
+    <!-- QA-Approved Substitute on Cookie v1: Butter -> Sunflower Margarine (warns Milk -> Soy) -->
+    <record id="demo_cookie_v1_sub_margarine" model="fp.recipe.substitute">
+        <field name="line_id" ref="demo_cookie_v1_line_butter"/>
+        <field name="substitute_product_id" ref="demo_ingredient_margarine"/>
+        <field name="ratio">1.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <function model="fp.recipe.substitute" name="action_approve"
+              eval="([ref('demo_cookie_v1_sub_margarine')], 'QA reviewed dairy-to-soy substitution for emergency butter shortage')"/>
+
+    <!-- Approve & Activate Cookie v1 (generates BoM & allergen roll-up) -->
+    <function model="fp.recipe.version" name="action_approve"
+              eval="([ref('demo_recipe_cookie_v1')], 'Initial production standard approved by QA')"/>
+    <function model="fp.recipe.version" name="action_activate"
+              eval="([ref('demo_recipe_cookie_v1')], 'Released to bakery production')"/>
+
+    <!-- Recipe 1 Version 2 (R&D Trial: Reduced-sugar formulation for comparison) -->
+    <record id="demo_recipe_cookie_v2" model="fp.recipe.version">
+        <field name="recipe_id" ref="demo_recipe_cookie"/>
+        <field name="parent_version_id" ref="demo_recipe_cookie_v1"/>
+        <field name="version_number">2</field>
+        <field name="formulation_mode">quantity</field>
+        <field name="batch_size">500.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="target_yield_pct">93.0</field>
+        <field name="instructions">&lt;p&gt;R&amp;D reduced-sugar trial: -20 kg cane sugar, +20 kg wheat flour.&lt;/p&gt;</field>
+    </record>
+    <record id="demo_cookie_v2_line_flour" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_cookie_v2"/>
+        <field name="sequence">10</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_wheat_flour"/>
+        <field name="quantity">240.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="demo_cookie_v2_line_sugar" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_cookie_v2"/>
+        <field name="sequence">20</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_cane_sugar"/>
+        <field name="quantity">90.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="demo_cookie_v2_line_butter" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_cookie_v2"/>
+        <field name="sequence">30</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_butter"/>
+        <field name="quantity">90.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="demo_cookie_v2_line_eggs" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_cookie_v2"/>
+        <field name="sequence">40</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_eggs"/>
+        <field name="quantity">40.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <record id="demo_cookie_v2_line_almonds" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_cookie_v2"/>
+        <field name="sequence">50</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_almonds"/>
+        <field name="quantity">40.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+    <function model="fp.recipe.version" name="action_move_to_trial"
+              eval="([ref('demo_recipe_cookie_v2')],)"/>
+
+    <!-- Recipe 2: Dark Chocolate Oat Bar (Percentage mode in Draft) -->
+    <record id="demo_recipe_oat_bar" model="fp.recipe">
+        <field name="name">Dark Chocolate Oat Bar</field>
+        <field name="product_tmpl_id" ref="demo_finished_choco_bar"/>
+        <field name="notes">&lt;p&gt;Percentage-formulated tree-nut-free oat bar.&lt;/p&gt;</field>
+    </record>
+    <record id="demo_recipe_oat_bar_v1" model="fp.recipe.version">
+        <field name="recipe_id" ref="demo_recipe_oat_bar"/>
+        <field name="version_number">1</field>
+        <field name="formulation_mode">percentage</field>
+        <field name="batch_size">200.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="target_yield_pct">96.0</field>
+        <field name="instructions">&lt;p&gt;Mix dry oats, sugar, and cocoa with melted sunflower margarine, press, cool, and pouch-pack.&lt;/p&gt;</field>
+    </record>
+    <record id="demo_oat_bar_v1_op_mix" model="mrp.routing.workcenter">
+        <field name="fp_recipe_version_id" ref="demo_recipe_oat_bar_v1"/>
+        <field name="sequence">10</field>
+        <field name="name">Mixing</field>
+        <field name="workcenter_id" ref="demo_wc_mixer"/>
+        <field name="time_cycle_manual">15.0</field>
+    </record>
+    <record id="demo_oat_bar_v1_op_cool" model="mrp.routing.workcenter">
+        <field name="fp_recipe_version_id" ref="demo_recipe_oat_bar_v1"/>
+        <field name="sequence">20</field>
+        <field name="name">Cooling</field>
+        <field name="workcenter_id" ref="demo_wc_cooler"/>
+        <field name="time_cycle_manual">30.0</field>
+    </record>
+    <record id="demo_oat_bar_v1_line_oats" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_oat_bar_v1"/>
+        <field name="sequence">10</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_rolled_oats"/>
+        <field name="percentage">45.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="operation_id" ref="demo_oat_bar_v1_op_mix"/>
+    </record>
+    <record id="demo_oat_bar_v1_line_sugar" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_oat_bar_v1"/>
+        <field name="sequence">20</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_cane_sugar"/>
+        <field name="percentage">25.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="operation_id" ref="demo_oat_bar_v1_op_mix"/>
+    </record>
+    <record id="demo_oat_bar_v1_line_cocoa" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_oat_bar_v1"/>
+        <field name="sequence">30</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_cocoa"/>
+        <field name="percentage">15.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="operation_id" ref="demo_oat_bar_v1_op_mix"/>
+    </record>
+    <record id="demo_oat_bar_v1_line_marg" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_oat_bar_v1"/>
+        <field name="sequence">40</field>
+        <field name="line_type">ingredient</field>
+        <field name="product_id" ref="demo_ingredient_margarine"/>
+        <field name="percentage">15.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+        <field name="operation_id" ref="demo_oat_bar_v1_op_mix"/>
+    </record>
+    <record id="demo_oat_bar_v1_line_pouch" model="fp.recipe.line">
+        <field name="version_id" ref="demo_recipe_oat_bar_v1"/>
+        <field name="sequence">50</field>
+        <field name="line_type">packaging</field>
+        <field name="product_id" ref="demo_pack_foil_pouch"/>
+        <field name="quantity">1920.0</field>
+        <field name="uom_id" ref="uom.product_uom_unit"/>
+    </record>
+
+    <!-- Pending Substitute on Oat Bar (requires QA approval) -->
+    <record id="demo_oat_bar_v1_sub_butter" model="fp.recipe.substitute">
+        <field name="line_id" ref="demo_oat_bar_v1_line_marg"/>
+        <field name="substitute_product_id" ref="demo_ingredient_butter"/>
+        <field name="ratio">1.0</field>
+        <field name="uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+
+    <!-- Allergen Changeover Rules -->
+    <record id="demo_changeover_cookie_to_oat_bar" model="fp.allergen.changeover">
+        <field name="from_product_id" ref="demo_finished_almond_cookie"/>
+        <field name="to_product_id" ref="demo_finished_choco_bar"/>
+        <field name="changeover_type">allergen_after_allergen</field>
+        <field name="cleaning_level">swab_verify</field>
+        <field name="cleaning_verification_required" eval="True"/>
+        <field name="estimated_cleaning_minutes">45.0</field>
+        <field name="cleaning_instructions">Full wet washdown of mixer and conveyor to remove Tree Nut, Egg, and Milk residues; perform allergen swab test before starting Dark Chocolate Oat Bar.</field>
+    </record>
+
+    <record id="demo_changeover_tree_nut_to_free" model="fp.allergen.changeover">
+        <field name="from_allergen_id" ref="fp_base.allergen_tree_nut"/>
+        <field name="changeover_type">allergen_free_after_allergen</field>
+        <field name="cleaning_level">swab_verify</field>
+        <field name="cleaning_verification_required" eval="True"/>
+        <field name="estimated_cleaning_minutes">60.0</field>
+        <field name="cleaning_instructions">Mandatory allergen clean and protein swab verification required after any Tree Nut production run.</field>
+    </record>
+
+    <!-- Shelf-life study, ready to start -->
+    <record id="demo_shelf_life_study_cookie" model="fp.shelf.life.study">
+        <field name="version_id" ref="demo_recipe_cookie_v1"/>
+        <field name="study_type">real_time</field>
+        <field name="target_days">90</field>
+        <field name="criterion_ids" eval="[
+            (0, 0, {'sequence': 10, 'parameter_id': ref('fp_base.qc_moisture'), 'name': 'Moisture', 'unit': '%', 'max_value': 5.0}),
+            (0, 0, {'sequence': 20, 'parameter_id': ref('fp_base.qc_water_activity'), 'name': 'Water activity', 'unit': 'aw', 'max_value': 0.6}),
+            (0, 0, {'sequence': 30, 'name': 'Taste and texture', 'test_type': 'pass_fail'}),
+        ]"/>
+        <field name="test_day_ids" eval="[(0, 0, {'day': day}) for day in (0, 25, 50, 75, 100)]"/>
+    </record>
+</odoo>

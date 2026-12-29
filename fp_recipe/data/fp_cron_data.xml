@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_fp_shelf_life_test_due" model="ir.cron">
+        <field name="name">Food Processing: shelf-life test due alerts</field>
+        <field name="model_id" ref="model_fp_shelf_life_study"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_test_due_alerts()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_fp_quality_check_form_production" model="ir.ui.view">
+        <field name="name">fp.quality.check.form.production</field>
+        <field name="model">fp.quality.check</field>
+        <field name="inherit_id" ref="fp_base.view_fp_quality_check_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='origin']" position="after">
+                <field name="fp_production_id" invisible="not fp_production_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

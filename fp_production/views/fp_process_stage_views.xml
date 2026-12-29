@@ -1,0 +1,500 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_process_stage_view_list" model="ir.ui.view">
+        <field name="name">fp.process.stage.list</field>
+        <field name="model">fp.process.stage</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-muted="state == 'done'" decoration-info="state == 'in_progress'">
+                <field name="order_id"/>
+                <field name="sequence" string="#"/>
+                <field name="name"/>
+                <field name="product_id" optional="show"/>
+                <field name="lot_id" optional="show"/>
+                <field name="workcenter_id" optional="show"/>
+                <field name="date_start" optional="show"/>
+                <field name="duration" optional="hide"/>
+                <field name="deviation_count" optional="show"/>
+                <field name="yield_pct" optional="hide"/>
+                <field name="oee_pct" optional="hide"/>
+                <field name="is_stopped" optional="show" widget="boolean"/>
+                <field name="state" widget="badge" decoration-info="state == 'in_progress'" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_process_stage_view_form" model="ir.ui.view">
+        <field name="name">fp.process.stage.form</field>
+        <field name="model">fp.process.stage</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <button name="action_start" type="object" string="Start stage" class="btn-primary"
+                            invisible="not can_start"/>
+                    <button name="action_open_override" type="object" string="Start with override"
+                            invisible="not can_start" groups="fp_base.group_fp_manager"/>
+                    <button name="action_confirm_readings" type="object" string="Confirm Readings" class="btn-primary"
+                            invisible="state != 'in_progress' or not draft_reading_count"/>
+                    <button name="action_complete" type="object" string="Complete stage" class="btn-primary"
+                            invisible="state != 'in_progress' or draft_reading_count or is_stopped"/>
+                    <button name="action_open_stop" type="object" string="Stop" class="btn-danger"
+                            invisible="state != 'in_progress' or is_stopped"/>
+                    <button name="action_restart" type="object" string="Restart" class="btn-success"
+                            invisible="not is_stopped"/>
+                    <field name="state" widget="statusbar"/>
+                    <field name="draft_reading_count" invisible="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_waste" type="object" class="oe_stat_button" icon="fa-trash"
+                                invisible="not waste_ids">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="waste_qty"/></span>
+                                <span class="o_stat_text">Waste</span>
+                            </div>
+                        </button>
+                        <button name="action_open_qc_check" type="object" class="oe_stat_button" icon="fa-flask"
+                                invisible="not qc_check_count">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="qc_state" readonly="1"/></span>
+                                <span class="o_stat_text">In-process Check</span>
+                            </div>
+                        </button>
+                    </div>
+                    <field name="qc_check_count" invisible="1"/>
+                    <field name="can_start" invisible="1"/>
+                    <field name="loss_reason_required" invisible="1"/>
+                    <field name="is_stopped" invisible="1"/>
+                    <field name="loss_reason_required" invisible="1"/>
+                    <widget name="web_ribbon" title="Stopped" bg_color="text-bg-danger" invisible="not is_stopped"/>
+                    <div class="alert alert-danger" role="alert" invisible="not is_stopped">
+                        <strong>Stage stopped.</strong> Click <strong>Restart</strong> when production goes on: the
+                        stop time counts as downtime.
+                    </div>
+                    <div class="oe_title">
+                        <span class="text-muted"><field name="order_id" readonly="1"/></span>
+                        <h1><field name="sequence" readonly="1" class="me-2"/> <field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="operation_id"/>
+                            <field name="workcenter_id" readonly="state != 'pending'" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="expected_duration"/>
+                            <field name="date_start" invisible="not date_start"/>
+                            <field name="started_by_id" invisible="not started_by_id"/>
+                            <field name="date_end" invisible="not date_end"/>
+                            <field name="done_by_id" invisible="not done_by_id"/>
+                            <field name="deviation_count" invisible="not deviation_count"/>
+                            <field name="qc_template_id" invisible="not qc_template_id"/>
+                            <field name="qc_trigger" invisible="not qc_template_id"/>
+                            <field name="qc_state" invisible="qc_state == 'none'" widget="badge"
+                                   decoration-success="qc_state == 'pass'" decoration-warning="qc_state in ('pending', 'to_create')"
+                                   decoration-danger="qc_state == 'fail'"/>
+                        </group>
+                    </group>
+                    <group string="Yield and loss" name="yield" invisible="state == 'pending'">
+                        <group>
+                            <label for="input_qty"/>
+                            <div class="o_row">
+                                <field name="input_qty" readonly="state != 'in_progress'"/>
+                                <field name="uom_id" readonly="1"/>
+                            </div>
+                            <field name="target_yield_pct"/>
+                            <label for="expected_qty"/>
+                            <div class="o_row">
+                                <field name="expected_qty"/>
+                                <field name="uom_id" readonly="1"/>
+                            </div>
+                            <label for="output_qty"/>
+                            <div class="o_row">
+                                <field name="output_qty" readonly="state != 'in_progress'" class="fw-bold"/>
+                                <field name="uom_id" readonly="1"/>
+                            </div>
+                        </group>
+                        <group>
+                            <field name="yield_pct" invisible="not output_qty"/>
+                            <field name="loss_qty" invisible="not loss_qty"/>
+                            <field name="yield_variance_pct" invisible="not yield_variance_pct"
+                                   decoration-danger="loss_reason_required"/>
+                            <field name="loss_reason_id" options="{'no_create': True}"
+                                   readonly="state != 'in_progress'"
+                                   required="loss_reason_required and state == 'in_progress'"
+                                   invisible="not loss_reason_required and not loss_reason_id"/>
+                            <field name="loss_note" readonly="state != 'in_progress'"
+                                   invisible="not loss_reason_required and not loss_reason_id"/>
+                        </group>
+                    </group>
+                    <group string="Yield and loss" name="yield" invisible="state == 'pending'">
+                        <group>
+                            <label for="input_qty"/>
+                            <div class="o_row">
+                                <field name="input_qty" readonly="state != 'in_progress'"/>
+                                <field name="uom_id" readonly="1"/>
+                            </div>
+                            <field name="target_yield_pct"/>
+                            <label for="expected_qty"/>
+                            <div class="o_row">
+                                <field name="expected_qty"/>
+                                <field name="uom_id" readonly="1"/>
+                            </div>
+                            <label for="output_qty"/>
+                            <div class="o_row">
+                                <field name="output_qty" readonly="state != 'in_progress'" class="fw-bold"/>
+                                <field name="uom_id" readonly="1"/>
+                            </div>
+                        </group>
+                        <group>
+                            <field name="yield_pct" invisible="not output_qty"/>
+                            <field name="loss_qty" invisible="not loss_qty"/>
+                            <field name="yield_variance_pct" invisible="not yield_variance_pct"
+                                   decoration-danger="loss_reason_required"/>
+                            <field name="loss_reason_id" options="{'no_create': True}"
+                                   readonly="state != 'in_progress'" required="loss_reason_required and state == 'in_progress'"
+                                   invisible="not loss_reason_required and not loss_reason_id"/>
+                            <field name="loss_note" readonly="state != 'in_progress'"
+                                   invisible="not loss_reason_required and not loss_reason_id"/>
+                        </group>
+                    </group>
+                    <group string="OEE" name="oee" invisible="state != 'done'">
+                        <group>
+                            <field name="elapsed_minutes"/>
+                            <field name="downtime_minutes"/>
+                            <field name="run_minutes"/>
+                            <field name="good_qty"/>
+                        </group>
+                        <group>
+                            <field name="availability_pct" widget="progressbar"/>
+                            <field name="performance_pct" widget="progressbar"/>
+                            <field name="quality_pct" widget="progressbar"/>
+                            <field name="oee_pct" widget="progressbar" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Parameters" name="parameters">
+                            <field name="parameter_ids" nolabel="1">
+                                <list>
+                                    <field name="parameter_id"/>
+                                    <field name="limits_display"/>
+                                    <field name="is_ccp" optional="show"/>
+                                    <field name="last_value" string="Last reading"/>
+                                    <field name="unit_label"/>
+                                    <field name="last_result" widget="badge" decoration-success="last_result == 'ok'"
+                                           decoration-danger="last_result == 'deviation'"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Readings" name="readings">
+                            <field name="reading_ids" nolabel="1" readonly="state != 'in_progress'"
+                                   context="{'default_stage_id': id}">
+                                <list editable="bottom" decoration-danger="result == 'deviation' and state == 'confirmed'"
+                                      decoration-muted="state == 'draft'">
+                                    <field name="stage_id" column_invisible="1"/>
+                                    <field name="stage_parameter_id" readonly="state == 'confirmed'"
+                                           options="{'no_create': True, 'no_open': True}"/>
+                                    <field name="value" readonly="state == 'confirmed'"/>
+                                    <field name="unit_label"/>
+                                    <field name="limits_display"/>
+                                    <field name="result" widget="badge" decoration-success="result == 'ok'"
+                                           decoration-danger="result == 'deviation'"/>
+                                    <field name="user_id" widget="many2one_avatar_user"/>
+                                    <field name="date"/>
+                                    <field name="note" readonly="state == 'confirmed'"/>
+                                    <field name="state" widget="badge" decoration-info="state == 'draft'"
+                                           decoration-success="state == 'confirmed'"/>
+                                    <button name="action_confirm" type="object" string="Confirm" icon="fa-check"
+                                            class="btn-link" invisible="state != 'draft' or not id"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Waste" name="waste" invisible="state == 'pending'">
+                            <field name="waste_ids" nolabel="1" readonly="state != 'in_progress'"
+                                   context="{'default_stage_id': id, 'default_order_id': order_id}">
+                                <list editable="bottom" decoration-danger="quality_loss">
+                                    <field name="order_id" column_invisible="1"/>
+                                    <field name="category_id" options="{'no_create': True}"/>
+                                    <field name="quality_loss" column_invisible="1"/>
+                                    <field name="qty"/>
+                                    <field name="uom_id"/>
+                                    <field name="disposal_id" options="{'no_create': True}"/>
+                                    <field name="note" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                    <field name="total_cost" sum="Total"/>
+                                    <field name="user_id" optional="hide" widget="many2one_avatar_user"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Time log" name="time_log" invisible="not downtime_ids">
+                            <field name="downtime_ids" nolabel="1">
+                                <list decoration-danger="loss_type in ('availability', 'quality')"
+                                      decoration-warning="loss_type == 'performance'"
+                                      decoration-success="loss_type == 'productive'">
+                                    <field name="loss_id" string="Reason"/>
+                                    <field name="loss_type"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="fp_minutes" sum="Total"/>
+                                    <field name="description"/>
+                                    <field name="user_id" widget="many2one_avatar_user" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Instructions" name="instructions">
+                            <field name="instructions"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_process_stage_view_search" model="ir.ui.view">
+        <field name="name">fp.process.stage.search</field>
+        <field name="model">fp.process.stage</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id"/>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="workcenter_id"/>
+                <filter name="to_do" string="To do" domain="[('state', '!=', 'done'), ('order_state', 'in', ('confirmed', 'progress', 'to_close'))]"/>
+                <filter name="in_progress" string="In progress" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <filter name="with_loss_reason" string="Loss above tolerance" domain="[('loss_reason_id', '!=', False)]"/>
+                <filter name="date_end" string="Completed on" date="date_end"/>
+                <group>
+                    <filter name="group_order" string="Manufacturing order" context="{'group_by': 'order_id'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_stage_type" string="Operation" context="{'group_by': 'operation_id'}"/>
+                    <filter name="group_workcenter" string="Production line" context="{'group_by': 'workcenter_id'}"/>
+                    <filter name="group_loss_reason" string="Loss reason" context="{'group_by': 'loss_reason_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_process_stage_action" model="ir.actions.act_window">
+        <field name="name">Stages</field>
+        <field name="res_model">fp.process.stage</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_to_do': 1}</field>
+    </record>
+
+    <!-- Line Tablet: Kanban + Touch-Friendly Form -->
+    <record id="fp_process_stage_view_kanban" model="ir.ui.view">
+        <field name="name">fp.process.stage.kanban</field>
+        <field name="model">fp.process.stage</field>
+        <field name="arch" type="xml">
+            <kanban create="0" delete="0" records_draggable="0">
+                <field name="order_id"/>
+                <field name="sequence"/>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="workcenter_id"/>
+                <field name="state"/>
+                <field name="can_start"/>
+                <field name="draft_reading_count"/>
+                <field name="deviation_count"/>
+                <field name="expected_duration"/>
+                <field name="qc_state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <strong class="fs-6">
+                                <field name="sequence"/>. <field name="name"/>
+                            </strong>
+                            <field name="state" widget="label_selection"
+                                   options="{'classes': {'pending': 'secondary', 'in_progress': 'info', 'done': 'success'}}"/>
+                        </div>
+                        <div class="text-muted small mb-1">
+                            <field name="order_id"/> · <field name="product_id"/>
+                        </div>
+                        <div class="text-muted small mb-1" t-if="record.workcenter_id.raw_value">
+                            Line: <field name="workcenter_id"/>
+                        </div>
+                        <div class="small mb-1" t-if="record.lot_id.raw_value">
+                            Lot: <field name="lot_id"/>
+                        </div>
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            <span class="badge text-bg-light" t-if="record.expected_duration.raw_value">
+                                <field name="expected_duration"/> min
+                            </span>
+                            <span class="badge text-bg-warning" t-if="record.qc_state.raw_value == 'pending'">
+                                QC Pending
+                            </span>
+                            <span class="badge text-bg-danger" t-if="record.deviation_count.raw_value &gt; 0">
+                                <field name="deviation_count"/> Deviation
+                            </span>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-auto pt-2 border-top"
+                             t-if="record.can_start.raw_value or record.state.raw_value == 'in_progress'">
+                            <button name="action_start" type="object" string="Start"
+                                    context="{'fp_tablet_mode': True}"
+                                    class="btn btn-primary btn-sm" invisible="not can_start"/>
+                            <a type="open" class="btn btn-secondary btn-sm"
+                               invisible="state != 'in_progress'">Record</a>
+                            <button name="action_confirm_readings" type="object" string="Confirm"
+                                    class="btn btn-info btn-sm"
+                                    invisible="state != 'in_progress' or not draft_reading_count"/>
+                            <button name="action_complete" type="object" string="Finish"
+                                    class="btn btn-success btn-sm"
+                                    invisible="state != 'in_progress' or draft_reading_count"/>
+                        </div>
+                        <div class="text-muted small mt-auto pt-2 border-top"
+                             t-if="!record.can_start.raw_value and record.state.raw_value == 'pending'">
+                            Waiting for previous stage
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="fp_process_stage_view_tablet_form" model="ir.ui.view">
+        <field name="name">fp.process.stage.tablet.form</field>
+        <field name="model">fp.process.stage</field>
+        <field name="priority">20</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0">
+                <header>
+                    <button name="action_start" type="object" string="Start Stage" class="btn-primary btn-lg"
+                            context="{'fp_tablet_mode': True}" invisible="not can_start"/>
+                    <button name="action_open_override" type="object" string="Start with Override" class="btn-lg"
+                            invisible="not can_start" groups="fp_base.group_fp_manager"/>
+                    <button name="action_confirm_readings" type="object" string="Confirm Readings" class="btn-info btn-lg"
+                            invisible="state != 'in_progress' or not draft_reading_count"/>
+                    <button name="action_complete" type="object" string="Finish Stage" class="btn-success btn-lg"
+                            invisible="state != 'in_progress' or draft_reading_count"/>
+                    <field name="state" widget="statusbar"/>
+                    <field name="draft_reading_count" invisible="1"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-danger" role="alert" invisible="not deviation_count">
+                        <strong>Parameter deviation recorded!</strong>
+                        <field name="deviation_count" readonly="1" class="oe_inline"/> deviation(s) detected on this stage.
+                    </div>
+                    <div class="alert alert-warning d-flex justify-content-between align-items-center" role="alert"
+                         invisible="qc_state != 'pending'">
+                        <span><strong>In-Process QC required</strong> before finishing this stage.</span>
+                        <button name="action_open_qc_check" type="object" string="Open QC Check"
+                                class="btn btn-warning btn-sm"/>
+                    </div>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_qc_check" type="object" class="oe_stat_button" icon="fa-flask"
+                                invisible="not qc_check_count">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="qc_state" readonly="1"/></span>
+                                <span class="o_stat_text">In-Process QC</span>
+                            </div>
+                        </button>
+                    </div>
+                    <field name="qc_check_count" invisible="1"/>
+                    <field name="can_start" invisible="1"/>
+                    <field name="loss_reason_required" invisible="1"/>
+                    <div class="oe_title mb-3">
+                        <span class="text-muted">
+                            <field name="order_id" readonly="1" class="oe_inline"/>
+                            <span invisible="not workcenter_id"> · <field name="workcenter_id" readonly="1" class="oe_inline"/></span>
+                        </span>
+                        <h1 class="d-flex align-items-baseline gap-2 mt-1">
+                            <span><field name="sequence" readonly="1" class="oe_inline"/>.</span>
+                            <field name="name" readonly="1" class="oe_inline"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_id" readonly="1"/>
+                            <field name="lot_id" readonly="1"/>
+                            <field name="workcenter_id" readonly="state != 'pending'" options="{'no_create': True}"/>
+                        </group>
+                        <group>
+                            <field name="expected_duration" readonly="1"/>
+                            <field name="date_start" readonly="1" invisible="not date_start"/>
+                            <field name="qc_state" invisible="qc_state == 'none'" widget="badge"
+                                   decoration-success="qc_state == 'pass'"
+                                   decoration-warning="qc_state in ('pending', 'to_create')"
+                                   decoration-danger="qc_state == 'fail'"/>
+                        </group>
+                    </group>
+                    <group string="Yield and loss" name="yield" invisible="state == 'pending'">
+                        <group>
+                            <label for="input_qty"/>
+                            <div class="o_row">
+                                <field name="input_qty" readonly="state != 'in_progress'"/>
+                                <field name="uom_id" readonly="1"/>
+                            </div>
+                            <field name="target_yield_pct"/>
+                            <label for="expected_qty"/>
+                            <div class="o_row">
+                                <field name="expected_qty"/>
+                                <field name="uom_id" readonly="1"/>
+                            </div>
+                            <label for="output_qty"/>
+                            <div class="o_row">
+                                <field name="output_qty" readonly="state != 'in_progress'" class="fw-bold"/>
+                                <field name="uom_id" readonly="1"/>
+                            </div>
+                        </group>
+                        <group>
+                            <field name="yield_pct" invisible="not output_qty"/>
+                            <field name="loss_qty" invisible="not loss_qty"/>
+                            <field name="yield_variance_pct" invisible="not yield_variance_pct"
+                                   decoration-danger="loss_reason_required"/>
+                            <field name="loss_reason_id" options="{'no_create': True}"
+                                   readonly="state != 'in_progress'"
+                                   required="loss_reason_required and state == 'in_progress'"
+                                   invisible="not loss_reason_required and not loss_reason_id"/>
+                            <field name="loss_note" readonly="state != 'in_progress'"
+                                   invisible="not loss_reason_required and not loss_reason_id"/>
+                        </group>
+                    </group>
+                    <separator string="Required Parameters" invisible="state != 'pending' or not parameter_ids"/>
+                    <field name="parameter_ids" nolabel="1" invisible="state != 'pending' or not parameter_ids">
+                        <list create="0" delete="0">
+                            <field name="parameter_id"/>
+                            <field name="limits_display"/>
+                            <field name="is_ccp"/>
+                        </list>
+                    </field>
+                    <separator string="Record Parameter Readings" invisible="state == 'pending'"/>
+                    <field name="reading_ids" nolabel="1" readonly="state != 'in_progress'"
+                           invisible="state == 'pending'" context="{'default_stage_id': id}">
+                        <list editable="bottom" decoration-danger="result == 'deviation' and state == 'confirmed'"
+                              decoration-muted="state == 'draft'">
+                            <field name="stage_id" column_invisible="1"/>
+                            <field name="stage_parameter_id" readonly="state == 'confirmed'"
+                                   options="{'no_create': True, 'no_open': True}"/>
+                            <field name="value" readonly="state == 'confirmed'"/>
+                            <field name="unit_label"/>
+                            <field name="limits_display"/>
+                            <field name="result" widget="badge" decoration-success="result == 'ok'"
+                                   decoration-danger="result == 'deviation'"/>
+                            <field name="state" widget="badge" decoration-info="state == 'draft'"
+                                   decoration-success="state == 'confirmed'"/>
+                            <button name="action_confirm" type="object" string="Confirm" icon="fa-check"
+                                    class="btn-link" invisible="state != 'draft' or not id"/>
+                        </list>
+                    </field>
+                    <separator string="Instructions" invisible="not instructions"/>
+                    <field name="instructions" readonly="1" invisible="not instructions"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_process_stage_tablet_action" model="ir.actions.act_window">
+        <field name="name">Line Tablet</field>
+        <field name="res_model">fp.process.stage</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'kanban', 'view_id': ref('fp_process_stage_view_kanban')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('fp_process_stage_view_list')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('fp_process_stage_view_tablet_form')})]"/>
+        <field name="context">{'search_default_to_do': 1}</field>
+    </record>
+</odoo>

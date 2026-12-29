@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 280"><g fill="none" stroke="#FFB473" stroke-linecap="round" stroke-linejoin="round" opacity=".17">
+<path transform="translate(66 206) rotate(-16) scale(1.75) translate(-24 -24)" stroke-width="1.03" d="M24 46V14M24 14q-5-6 0-12q5 6 0 12M24 24q-9 0-9-9q9 0 9 9q0-9 9-9q0 9-9 9M24 33q-9 0-9-9q9 0 9 9q0-9 9-9q0 9-9 9M24 42q-9 0-9-9q9 0 9 9q0-9 9-9q0 9-9 9"/>
+<path transform="translate(262 222) rotate(-8) scale(1.25) translate(-24 -24)" stroke-width="1.44" d="M4 24q12-15 28-3l12-9q-4 12 0 24l-12-9q-16 12-28-3ZM13 22a1.5 1.5 0 1 0 .1 0M21 16q4 8 0 16"/>
+<path transform="translate(470 186) rotate(10) scale(1.15) translate(-24 -24)" stroke-width="1.57" d="M18 4h12v7l6 9v22q0 3-3 3H15q-3 0-3-3V20l6-9ZM17 11h14M12 26q6 4 12 0t12 0"/>
+<path transform="translate(690 206) rotate(-6) scale(1.15) translate(-24 -24)" stroke-width="1.57" d="M30 16q5 6-2 13L6 44q-3 1-2-2L18 19q6-7 12-3ZM30 16q0-8 6-12M31 17q7-1 13-7M31 17l8 3M20 24l5 4M14 32l4 3"/>
+</g><g fill="none" stroke="#FFB473" stroke-width="1.5" opacity=".12"><circle cx="0" cy="280" r="120"/><circle cx="0" cy="280" r="160" stroke-dasharray="3 9"/><circle cx="0" cy="280" r="205"/><circle cx="0" cy="280" r="250" stroke-dasharray="3 9"/><circle cx="365" cy="160" r="3"/><circle cx="580" cy="236" r="3"/></g></svg>

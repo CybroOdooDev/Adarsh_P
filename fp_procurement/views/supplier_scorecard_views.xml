@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_supplier_scorecard_list" model="ir.ui.view">
+        <field name="name">supplier.scorecard.list</field>
+        <field name="model">supplier.scorecard</field>
+        <field name="arch" type="xml">
+            <list string="Supplier Scorecards" decoration-muted="state == 'cancelled'" decoration-danger="state == 'confirmed' and not passed">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="total_score"/>
+                <field name="grade" widget="badge"/>
+                <field name="passed" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'confirmed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_supplier_scorecard_form" model="ir.ui.view">
+        <field name="name">supplier.scorecard.form</field>
+        <field name="model">supplier.scorecard</field>
+        <field name="arch" type="xml">
+            <form string="Supplier Scorecard">
+                <header>
+                    <button name="action_compute_scores" string="Apply Criteria" type="object" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary" groups="fp_procurement.group_gate_manager" invisible="state != 'draft'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" groups="fp_procurement.group_gate_manager" invisible="state != 'confirmed'"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="partner_id" readonly="state != 'draft'" options="{'no_create': True}"/>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="total_score"/>
+                            <field name="grade"/>
+                            <field name="passed"/>
+                            <field name="portal_visible" readonly="state == 'cancelled'"/>
+                            <field name="confirmed_by_id" invisible="state != 'confirmed'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Score Lines" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="criterion_id"/>
+                                    <field name="source" readonly="1"/>
+                                    <field name="score"/>
+                                    <field name="weight"/>
+                                    <field name="weighted_score"/>
+                                    <field name="notes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Evaluator comments..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_supplier_scorecard_search" model="ir.ui.view">
+        <field name="name">supplier.scorecard.search</field>
+        <field name="model">supplier.scorecard</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="confirmed" string="Confirmed" domain="[('state', '=', 'confirmed')]"/>
+                <filter name="below_min" string="Below Minimum" domain="[('state', '=', 'confirmed'), ('passed', '=', False)]"/>
+                <group>
+                    <filter name="group_partner" string="Supplier" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_grade" string="Grade" context="{'group_by': 'grade'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_supplier_scorecard_graph" model="ir.ui.view">
+        <field name="name">supplier.scorecard.graph</field>
+        <field name="model">supplier.scorecard</field>
+        <field name="arch" type="xml">
+            <graph string="Supplier Scores" type="bar">
+                <field name="partner_id"/>
+                <field name="total_score" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_supplier_scorecard" model="ir.actions.act_window">
+        <field name="name">Supplier Scorecards</field>
+        <field name="res_model">supplier.scorecard</field>
+        <field name="view_mode">list,form,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the first supplier scorecard</p>
+            <p>Scores are calculated from deliveries, accepted quantity, weighbridge accuracy, vehicle inspections,
+                audits and certificates. Add manual lines for anything else.</p>
+        </field>
+    </record>
+
+    <!-- Scorecard criteria (configuration) -->
+    <record id="view_supplier_scorecard_criterion_list" model="ir.ui.view">
+        <field name="name">supplier.scorecard.criterion.list</field>
+        <field name="model">supplier.scorecard.criterion</field>
+        <field name="arch" type="xml">
+            <list string="Scorecard Criteria">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="provider_code"/>
+                <field name="weight"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_supplier_scorecard_criterion_form" model="ir.ui.view">
+        <field name="name">supplier.scorecard.criterion.form</field>
+        <field name="model">supplier.scorecard.criterion</field>
+        <field name="arch" type="xml">
+            <form string="Scorecard Criterion">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="provider_code"/>
+                        </group>
+                        <group>
+                            <field name="weight"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <field name="notes" placeholder="How this criterion is judged..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_supplier_scorecard_criterion" model="ir.actions.act_window">
+        <field name="name">Scorecard Criteria</field>
+        <field name="res_model">supplier.scorecard.criterion</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Define what suppliers are scored on</p>
+            <p>Calculated criteria take their value from the suite data. Manual criteria are scored by the evaluator. Archive a criterion to stop scoring on it.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_shift_roster_view_calendar" model="ir.ui.view">
+        <field name="name">fp.shift.roster.calendar</field>
+        <field name="model">fp.shift.roster</field>
+        <field name="arch" type="xml">
+            <calendar string="Shift Planning"
+                      js_class="fp_shift_roster_calendar"
+                      date_start="start_datetime"
+                      date_stop="end_datetime"
+                      color="role_id"
+                      mode="week"
+                      quick_create="0">
+                <field name="employee_id"/>
+                <field name="employee_type_id" optional="show"/>
+                <field name="is_temporary" optional="show"/>
+                <field name="agency_id" optional="hide"/>
+                <field name="shift_id"/>
+                <field name="role_id" filters="1"/>
+                <field name="hours" widget="float_time"/>
+                <field name="state"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="fp_shift_roster_view_list" model="ir.ui.view">
+        <field name="name">fp.shift.roster.list</field>
+        <field name="model">fp.shift.roster</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'leave'"
+                  decoration-info="state == 'draft'"
+                  decoration-success="state == 'published'">
+                <header>
+                    <button name="action_publish" string="Publish" type="object"
+                            class="btn-primary"
+                            groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+                    <button name="%(fp_copy_roster_wizard_action)d" string="Copy Previous Week"
+                            type="action" class="btn-secondary" display="always"
+                            groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+                </header>
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="employee_type_id" optional="show"/>
+                <field name="is_temporary" optional="show"/>
+                <field name="agency_id" optional="hide"/>
+                <field name="shift_id"/>
+                <field name="role_id"/>
+                <field name="hours" widget="float_time" sum="Total Hours"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'published'"
+                       decoration-warning="state == 'leave'"/>
+                <field name="leave_reason" optional="show"/>
+                <field name="note" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_shift_roster_view_form" model="ir.ui.view">
+        <field name="name">fp.shift.roster.form</field>
+        <field name="model">fp.shift.roster</field>
+        <field name="arch" type="xml">
+            <form string="Shift Roster Entry">
+                <header>
+                    <button name="action_publish" string="Publish" type="object"
+                            class="btn-primary" invisible="state != 'draft'"
+                            groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+                    <button name="action_set_draft" string="Set to Draft" type="object"
+                            invisible="state == 'draft'"
+                            groups="fp_planning.group_fp_planning_supervisor,fp_base.group_fp_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,published,leave"/>
+                    <field name="timer_start" invisible="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_stage_kanban" type="object"
+                                class="oe_stat_button" icon="fa-users"
+                                invisible="not line_id or state == 'leave'">
+                            <div class="o_stat_info">
+                                <span class="o_stat_value"><field name="stage_count"/></span>
+                                <span class="o_stat_text">Operations</span>
+                            </div>
+                        </button>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not cert_warning">
+                        <field name="cert_warning" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not leave_warning">
+                        <field name="leave_warning" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not contract_warning">
+                        <field name="contract_warning" nolabel="1"/>
+                    </div>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="employee_type_id" readonly="1" invisible="not employee_type_id"/>
+                            <field name="is_temporary" readonly="1" invisible="not is_temporary"/>
+                            <field name="agency_id" readonly="1" invisible="not agency_id"/>
+                            <field name="date"/>
+                            <field name="shift_id"/>
+                            <field name="line_id" readonly="1" invisible="not line_id"/>
+                        </group>
+                        <group>
+                            <field name="role_id"/>
+                            <field name="hours" widget="float_time"/>
+                            <field name="worked_hours" widget="fp_live_timer"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="hr_leave_id" readonly="1" invisible="not hr_leave_id"/>
+                        <field name="leave_reason" readonly="1" invisible="state != 'leave'"/>
+                        <field name="note" placeholder="Optional note (e.g. cover shift, half day)..."/>
+                    </group>
+                    <notebook>
+                        <page string="Operation Time" name="operation_time"
+                              invisible="not labour_time_ids and state in ('draft', 'leave')">
+                            <field name="labour_time_ids" readonly="1">
+                                <list>
+                                    <field name="order_id"/>
+                                    <field name="stage_id"/>
+                                    <field name="stage_state" widget="badge"
+                                           decoration-info="stage_state == 'in_progress'"
+                                           decoration-success="stage_state == 'done'"/>
+                                    <field name="completed_by_id" optional="show"/>
+                                    <field name="is_timer_running" widget="boolean" optional="show"/>
+                                    <field name="hours" widget="float_time" options="{'show_seconds': True}" sum="Total Worked"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_shift_roster_view_pivot" model="ir.ui.view">
+        <field name="name">fp.shift.roster.pivot</field>
+        <field name="model">fp.shift.roster</field>
+        <field name="arch" type="xml">
+            <pivot string="Shift Planning Hours">
+                <field name="employee_id" type="row"/>
+                <field name="date" interval="week" type="col"/>
+                <field name="hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="fp_shift_roster_view_search" model="ir.ui.view">
+        <field name="name">fp.shift.roster.search</field>
+        <field name="model">fp.shift.roster</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="employee_id"/>
+                <field name="employee_type_id" optional="show"/>
+                <field name="is_temporary" optional="show"/>
+                <field name="agency_id" optional="hide"/>
+                <field name="shift_id"/>
+                <field name="role_id"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="published" string="Published" domain="[('state', '=', 'published')]"/>
+                <filter name="leave" string="Leave" domain="[('state', '=', 'leave')]"/>
+                <separator/>
+                <group>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_role" string="Plant Role" context="{'group_by': 'role_id'}"/>
+                    <filter name="group_shift" string="Shift" context="{'group_by': 'shift_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date:week'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_shift_roster_action" model="ir.actions.act_window">
+        <field name="name">Shift Planning</field>
+        <field name="res_model">fp.shift.roster</field>
+        <field name="view_mode">calendar,list,form,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first shift roster entry
+            </p>
+            <p>
+                Schedule employees by date, shift, and plant role. Overlapping shifts are
+                blocked automatically, and published shifts appear in each worker's My Shifts.
+            </p>
+        </field>
+    </record>
+
+    <record id="fp_my_shifts_action" model="ir.actions.act_window">
+        <field name="name">My Shifts</field>
+        <field name="res_model">fp.shift.roster</field>
+        <field name="view_mode">calendar,list,form</field>
+        <field name="domain">[('employee_id.user_id', '=', uid), ('state', 'in', ('published', 'leave'))]</field>
+        <field name="context">{'fp_hide_planning_buttons': True}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No published shifts yet
+            </p>
+            <p>
+                Once your supervisor publishes the weekly roster, your shifts will appear here.
+            </p>
+        </field>
+    </record>
+</odoo>
+

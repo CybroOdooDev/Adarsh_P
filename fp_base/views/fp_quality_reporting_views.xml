@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Parameter trend: results over time per product / parameter -->
+    <record id="view_fp_quality_check_line_graph" model="ir.ui.view">
+        <field name="name">fp.quality.check.line.graph</field>
+        <field name="model">fp.quality.check.line</field>
+        <field name="arch" type="xml">
+            <graph string="Parameter Trend" type="line">
+                <field name="check_date" interval="week"/>
+                <field name="name"/>
+                <field name="measured_value" type="measure" operator="avg"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_check_line_pivot" model="ir.ui.view">
+        <field name="name">fp.quality.check.line.pivot</field>
+        <field name="model">fp.quality.check.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Results">
+                <field name="product_id" type="row"/>
+                <field name="name" type="row"/>
+                <field name="check_date" interval="month" type="col"/>
+                <field name="measured_value" type="measure" operator="avg"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_check_line_list" model="ir.ui.view">
+        <field name="name">fp.quality.check.line.list</field>
+        <field name="model">fp.quality.check.line</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" decoration-danger="state == 'fail'">
+                <field name="check_date"/>
+                <field name="check_id"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="name"/>
+                <field name="limit_display"/>
+                <field name="measured_value"/>
+                <field name="unit"/>
+                <field name="lab_name" optional="hide"/>
+                <field name="state" widget="badge" decoration-success="state == 'pass'"
+                       decoration-danger="state == 'fail'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_check_line_search" model="ir.ui.view">
+        <field name="name">fp.quality.check.line.search</field>
+        <field name="model">fp.quality.check.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="product_id"/>
+                <field name="lot_id"/>
+                <field name="check_id"/>
+                <filter name="numeric" string="Numeric" domain="[('test_type', '=', 'numeric'), ('value_entered', '=', True)]"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'fail')]"/>
+                <group>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_param" string="Parameter" context="{'group_by': 'name'}"/>
+                    <filter name="group_lot" string="Lot" context="{'group_by': 'lot_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fp_quality_trend" model="ir.actions.act_window">
+        <field name="name">Parameter Trends</field>
+        <field name="res_model">fp.quality.check.line</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="context">{'search_default_numeric': 1, 'search_default_group_param': 1}</field>
+    </record>
+
+    <record id="action_fp_quality_check_analysis" model="ir.actions.act_window">
+        <field name="name">QC Check Analysis</field>
+        <field name="res_model">fp.quality.check</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="context">{'search_default_group_state': 1}</field>
+    </record>
+
+    <record id="view_fp_quality_check_pivot" model="ir.ui.view">
+        <field name="name">fp.quality.check.pivot</field>
+        <field name="model">fp.quality.check</field>
+        <field name="arch" type="xml">
+            <pivot string="QC Checks">
+                <field name="product_id" type="row"/>
+                <field name="state" type="col"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_fp_quality_check_graph" model="ir.ui.view">
+        <field name="name">fp.quality.check.graph</field>
+        <field name="model">fp.quality.check</field>
+        <field name="arch" type="xml">
+            <graph string="QC Checks" type="bar" stacked="1">
+                <field name="create_date" interval="month"/>
+                <field name="state"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_fp_quality_lot_analysis" model="ir.actions.act_window">
+        <field name="name">Lot Quality Status</field>
+        <field name="res_model">stock.lot</field>
+        <field name="view_mode">pivot,list</field>
+    </record>
+
+</odoo>

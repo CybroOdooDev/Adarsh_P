@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================== Waste ============================== -->
+    <record id="fp_production_waste_view_list" model="ir.ui.view">
+        <field name="name">fp.production.waste.list</field>
+        <field name="model">fp.production.waste</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="quality_loss">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="order_id"/>
+                <field name="stage_id" optional="show"/>
+                <field name="product_id" optional="show"/>
+                <field name="workcenter_id" optional="hide"/>
+                <field name="shift" optional="show"/>
+                <field name="category_id"/>
+                <field name="quality_loss" optional="hide"/>
+                <field name="disposal_id"/>
+                <field name="qty" sum="Total"/>
+                <field name="uom_id"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="material_cost" optional="hide" sum="Total"/>
+                <field name="disposal_cost" optional="hide" sum="Total"/>
+                <field name="total_cost" sum="Total"/>
+                <field name="user_id" optional="hide" widget="many2one_avatar_user"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_production_waste_view_form" model="ir.ui.view">
+        <field name="name">fp.production.waste.form</field>
+        <field name="model">fp.production.waste</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="order_id" options="{'no_create': True}"/>
+                            <field name="stage_id" options="{'no_create': True}"/>
+                            <field name="product_id"/>
+                            <field name="lot_id"/>
+                            <field name="date"/>
+                            <field name="user_id"/>
+                        </group>
+                        <group>
+                            <field name="category_id" options="{'no_create': True}"/>
+                            <field name="quality_loss" invisible="not quality_loss"/>
+                            <label for="qty"/>
+                            <div class="o_row">
+                                <field name="qty"/>
+                                <field name="uom_id"/>
+                            </div>
+                            <field name="disposal_id" options="{'no_create': True}"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="material_unit_cost"/>
+                            <field name="material_cost"/>
+                            <field name="disposal_cost"/>
+                            <field name="total_cost" class="fw-bold"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="What happened, where the waste went..."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_production_waste_view_search" model="ir.ui.view">
+        <field name="name">fp.production.waste.search</field>
+        <field name="model">fp.production.waste</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id"/>
+                <field name="product_id"/>
+                <field name="category_id"/>
+                <field name="disposal_id"/>
+                <field name="workcenter_id"/>
+                <field name="shift"/>
+                <filter name="rejects" string="Rejects" domain="[('quality_loss', '=', True)]"/>
+                <filter name="process" string="Process waste" domain="[('quality_loss', '=', False)]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_category" string="Reason (category)" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_loss_reason" string="Stage loss reason" context="{'group_by': 'loss_reason_id'}"/>
+                    <filter name="group_shift" string="Shift" context="{'group_by': 'shift'}"/>
+                    <filter name="group_disposal" string="Disposal" context="{'group_by': 'disposal_id'}"/>
+                    <filter name="group_product" string="Product" context="{'group_by': 'product_id'}"/>
+                    <filter name="group_line" string="Production line" context="{'group_by': 'workcenter_id'}"/>
+                    <filter name="group_order" string="Manufacturing order" context="{'group_by': 'order_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_production_waste_view_pivot" model="ir.ui.view">
+        <field name="name">fp.production.waste.pivot</field>
+        <field name="model">fp.production.waste</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="category_id" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="qty" type="measure"/>
+                <field name="total_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="fp_production_waste_view_graph" model="ir.ui.view">
+        <field name="name">fp.production.waste.graph</field>
+        <field name="model">fp.production.waste</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="category_id"/>
+                <field name="total_cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="fp_production_waste_action" model="ir.actions.act_window">
+        <field name="name">Waste</field>
+        <field name="res_model">fp.production.waste</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record production waste</p>
+            <p>Quantity, category and disposal of the waste of a manufacturing order. Its cost is the ingredients
+                lost plus the disposal. Rejects lower the Quality factor of OEE.</p>
+        </field>
+    </record>
+
+    <record id="fp_production_waste_view_pivot_report" model="ir.ui.view">
+        <field name="name">fp.production.waste.pivot.report</field>
+        <field name="model">fp.production.waste</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <pivot string="Waste Analysis">
+                <field name="product_id" type="row"/>
+                <field name="category_id" type="col"/>
+                <field name="qty" type="measure"/>
+                <field name="total_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="fp_production_waste_view_graph_report" model="ir.ui.view">
+        <field name="name">fp.production.waste.graph.report</field>
+        <field name="model">fp.production.waste</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <graph string="Waste Analysis" type="bar" stacked="1">
+                <field name="product_id"/>
+                <field name="category_id"/>
+                <field name="qty" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="fp_production_waste_analysis_action" model="ir.actions.act_window">
+        <field name="name">Waste Analysis</field>
+        <field name="res_model">fp.production.waste</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="context">{'create': False}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('fp_production_waste_view_pivot_report')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('fp_production_waste_view_graph_report')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No waste recorded yet</p>
+            <p>Waste quantity and cost by product, production line, shift and reason (waste category).</p>
+        </field>
+    </record>
+
+    <!-- Waste categories and disposal methods -->
+    <record id="fp_waste_category_view_list" model="ir.ui.view">
+        <field name="name">fp.waste.category.list</field>
+        <field name="model">fp.waste.category</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="quality_loss"/>
+                <field name="default_disposal_id"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_waste_category_action" model="ir.actions.act_window">
+        <field name="name">Waste Categories</field>
+        <field name="res_model">fp.waste.category</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="fp_waste_disposal_view_list" model="ir.ui.view">
+        <field name="name">fp.waste.disposal.list</field>
+        <field name="model">fp.waste.disposal</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="cost_per_unit"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="active" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_waste_disposal_action" model="ir.actions.act_window">
+        <field name="name">Disposal Methods</field>
+        <field name="res_model">fp.waste.disposal</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ============================== Downtime ============================== -->
+    <record id="fp_stage_downtime_view_list" model="ir.ui.view">
+        <field name="name">mrp.workcenter.productivity.list.fp.stage</field>
+        <field name="model">mrp.workcenter.productivity</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0" delete="0" decoration-danger="loss_type in ('availability', 'quality')"
+                  decoration-warning="loss_type == 'performance'" decoration-success="loss_type == 'productive'">
+                <field name="fp_production_id"/>
+                <field name="fp_stage_id"/>
+                <field name="workcenter_id"/>
+                <field name="loss_id" string="Reason"/>
+                <field name="loss_type" optional="show"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="fp_minutes" sum="Total"/>
+                <field name="description" optional="show"/>
+                <field name="user_id" optional="hide" widget="many2one_avatar_user"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_stage_downtime_view_search" model="ir.ui.view">
+        <field name="name">mrp.workcenter.productivity.search.fp.stage</field>
+        <field name="model">mrp.workcenter.productivity</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="fp_production_id"/>
+                <field name="workcenter_id"/>
+                <field name="loss_id"/>
+                <filter name="stops" string="Stops" domain="[('loss_type', 'in', ('availability', 'quality'))]"/>
+                <filter name="open" string="Still stopped" domain="[('date_end', '=', False), ('loss_type', 'in', ('availability', 'quality'))]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date_start"/>
+                <group>
+                    <filter name="group_reason" string="Reason" context="{'group_by': 'loss_id'}"/>
+                    <filter name="group_workcenter" string="Production line" context="{'group_by': 'workcenter_id'}"/>
+                    <filter name="group_order" string="Manufacturing order" context="{'group_by': 'fp_production_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="fp_stage_downtime_view_pivot" model="ir.ui.view">
+        <field name="name">mrp.workcenter.productivity.pivot.fp.stage</field>
+        <field name="model">mrp.workcenter.productivity</field>
+        <field name="priority">40</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="loss_id" type="row"/>
+                <field name="workcenter_id" type="col"/>
+                <field name="duration" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="fp_stage_downtime_action" model="ir.actions.act_window">
+        <field name="name">Downtime</field>
+        <field name="res_model">mrp.workcenter.productivity</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="domain">[('fp_stage_id', '!=', False)]</field>
+        <field name="context">{'search_default_stops': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('fp_stage_downtime_view_list')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('fp_stage_downtime_view_pivot')})]"/>
+        <field name="search_view_id" ref="fp_stage_downtime_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No stops recorded</p>
+            <p>Stop a running process stage with a reason; restarting it closes the stop.</p>
+        </field>
+    </record>
+
+    <record id="fp_stop_reason_action" model="ir.actions.act_window">
+        <field name="name">Stop Reasons</field>
+        <field name="res_model">mrp.workcenter.productivity.loss</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('manual', '=', True)]</field>
+        <field name="context">{'default_manual': True}</field>
+    </record>
+
+    <!-- ============================== Yield and OEE analysis (process stages) ============================== -->
+    <record id="fp_process_stage_view_list_yield" model="ir.ui.view">
+        <field name="name">fp.process.stage.list.yield</field>
+        <field name="model">fp.process.stage</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0" decoration-danger="loss_reason_id">
+                <field name="date_end" string="Done on"/>
+                <field name="order_id"/>
+                <field name="name"/>
+                <field name="product_id" optional="show"/>
+                <field name="workcenter_id" optional="show"/>
+                <field name="shift" optional="show"/>
+                <field name="uom_id" optional="hide"/>
+                <field name="input_qty" sum="Total"/>
+                <field name="expected_qty" sum="Total"/>
+                <field name="output_qty" sum="Total"/>
+                <field name="target_yield_pct" optional="show"/>
+                <field name="yield_pct"/>
+                <field name="loss_qty" sum="Total"/>
+                <field name="loss_reason_id"/>
+                <field name="waste_qty" optional="show" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="waste_cost" optional="hide" sum="Total"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_process_stage_view_list_oee" model="ir.ui.view">
+        <field name="name">fp.process.stage.list.oee</field>
+        <field name="model">fp.process.stage</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <list create="0" delete="0">
+                <field name="date_end" string="Done on"/>
+                <field name="order_id"/>
+                <field name="name"/>
+                <field name="workcenter_id" optional="show"/>
+                <field name="expected_duration" sum="Total"/>
+                <field name="elapsed_minutes" sum="Total"/>
+                <field name="downtime_minutes" sum="Total"/>
+                <field name="run_minutes" sum="Total"/>
+                <field name="stop_count" optional="show" sum="Total"/>
+                <field name="availability_pct" avg="Average"/>
+                <field name="performance_pct" avg="Average"/>
+                <field name="quality_pct" avg="Average"/>
+                <field name="oee_pct" avg="Average" decoration-bf="1"/>
+            </list>
+        </field>
+    </record>
+    <record id="fp_process_stage_view_pivot_yield" model="ir.ui.view">
+        <field name="name">fp.process.stage.pivot.yield</field>
+        <field name="model">fp.process.stage</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="product_id" type="row"/>
+                <field name="loss_reason_id" type="col"/>
+                <field name="input_qty" type="measure"/>
+                <field name="output_qty" type="measure"/>
+                <field name="loss_qty" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="fp_process_stage_view_pivot_oee" model="ir.ui.view">
+        <field name="name">fp.process.stage.pivot.oee</field>
+        <field name="model">fp.process.stage</field>
+        <field name="arch" type="xml">
+            <pivot>
+                <field name="workcenter_id" type="row"/>
+                <field name="date_end" interval="week" type="col"/>
+                <field name="availability_pct" type="measure"/>
+                <field name="performance_pct" type="measure"/>
+                <field name="quality_pct" type="measure"/>
+                <field name="oee_pct" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="fp_process_stage_view_graph_oee" model="ir.ui.view">
+        <field name="name">fp.process.stage.graph.oee</field>
+        <field name="model">fp.process.stage</field>
+        <field name="arch" type="xml">
+            <graph type="line">
+                <field name="date_end" interval="day"/>
+                <field name="oee_pct" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="fp_process_stage_view_graph_yield" model="ir.ui.view">
+        <field name="name">fp.process.stage.graph.yield</field>
+        <field name="model">fp.process.stage</field>
+        <field name="arch" type="xml">
+            <graph type="bar">
+                <field name="loss_reason_id"/>
+                <field name="loss_qty" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="fp_stage_yield_action" model="ir.actions.act_window">
+        <field name="name">Yield and Loss</field>
+        <field name="res_model">fp.process.stage</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="domain">[('state', '=', 'done'), ('output_qty', '>', 0)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('fp_process_stage_view_list_yield')}),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('fp_process_stage_view_pivot_yield')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('fp_process_stage_view_graph_yield')})]"/>
+    </record>
+    <record id="fp_process_stage_view_pivot_yield_variance" model="ir.ui.view">
+        <field name="name">fp.process.stage.pivot.yield.variance</field>
+        <field name="model">fp.process.stage</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <pivot string="Yield Variance">
+                <field name="product_id" type="row"/>
+                <field name="workcenter_id" type="col"/>
+                <field name="expected_qty" type="measure"/>
+                <field name="output_qty" type="measure"/>
+                <field name="loss_qty" type="measure"/>
+                <field name="yield_pct" type="measure"/>
+                <field name="yield_variance_pct" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="fp_process_stage_view_graph_yield_variance" model="ir.ui.view">
+        <field name="name">fp.process.stage.graph.yield.variance</field>
+        <field name="model">fp.process.stage</field>
+        <field name="priority">30</field>
+        <field name="arch" type="xml">
+            <graph string="Yield Variance" type="bar">
+                <field name="product_id"/>
+                <field name="yield_variance_pct" type="measure"/>
+            </graph>
+        </field>
+    </record>
+    <record id="fp_yield_variance_report_action" model="ir.actions.act_window">
+        <field name="name">Yield Variance</field>
+        <field name="res_model">fp.process.stage</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="domain">[('state', '=', 'done'), ('output_qty', '>', 0)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('fp_process_stage_view_pivot_yield_variance')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('fp_process_stage_view_graph_yield_variance')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('fp_process_stage_view_list_yield')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No completed stages yet</p>
+            <p>Expected against actual output of completed stages, by product, production line, shift and loss
+                reason. Shortfall (%) is how far the output is below the expected output.</p>
+        </field>
+    </record>
+    <record id="fp_stage_oee_action" model="ir.actions.act_window">
+        <field name="name">OEE</field>
+        <field name="res_model">fp.process.stage</field>
+        <field name="view_mode">pivot,graph,list,form</field>
+        <field name="domain">[('state', '=', 'done'), ('output_qty', '>', 0)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'pivot', 'view_id': ref('fp_process_stage_view_pivot_oee')}),
+            (0, 0, {'view_mode': 'graph', 'view_id': ref('fp_process_stage_view_graph_oee')}),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('fp_process_stage_view_list_oee')})]"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No completed stages yet</p>
+            <p>OEE = Availability (run time ÷ elapsed time) × Performance (expected duration ÷ run time) ×
+                Quality (good output ÷ output) of each completed process stage.</p>
+        </field>
+    </record>
+</odoo>

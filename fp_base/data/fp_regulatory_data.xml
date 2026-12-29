@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="profile_eu" model="fp.regulatory.profile">
+        <field name="name">EU (Regulation 1169/2011)</field>
+        <field name="code">eu</field>
+        <field name="allergen_set_id" eval="ref('allergen_set_eu14')"/>
+        <field name="retention_months">36</field>
+        <field name="label_rules">Allergens in bold in the ingredient list. Nutrition declaration per 100 g or 100 ml.</field>
+        <field name="mandatory_records">Batch record
+CCP monitoring log
+Cleaning and sanitation log
+Supplier approval and certificates
+Traceability and recall records</field>
+    </record>
+    <record id="profile_us" model="fp.regulatory.profile">
+        <field name="name">US FDA / FSMA</field>
+        <field name="code">us</field>
+        <field name="allergen_set_id" eval="ref('allergen_set_us9')"/>
+        <field name="retention_months">24</field>
+        <field name="label_rules">Allergen statement (Contains) required. Nutrition Facts panel. FSMA preventive controls records.</field>
+        <field name="mandatory_records">Batch record
+CCP monitoring log
+Cleaning and sanitation log
+Supplier approval and certificates
+Traceability and recall records</field>
+    </record>
+    <record id="profile_codex" model="fp.regulatory.profile">
+        <field name="name">Codex Alimentarius</field>
+        <field name="code">codex</field>
+        <field name="allergen_set_id" eval="ref('allergen_set_codex')"/>
+        <field name="retention_months">24</field>
+        <field name="label_rules">General standard for prepackaged food labelling (CXS 1).</field>
+        <field name="mandatory_records">Batch record
+CCP monitoring log
+Cleaning and sanitation log
+Supplier approval and certificates
+Traceability and recall records</field>
+    </record>
+    <record id="profile_uk" model="fp.regulatory.profile">
+        <field name="name">UK Food Standards Agency</field>
+        <field name="code">uk</field>
+        <field name="allergen_set_id" eval="ref('allergen_set_eu14')"/>
+        <field name="retention_months">36</field>
+        <field name="label_rules">Allergens emphasised in the ingredient list. Precautionary allergen labelling by risk assessment.</field>
+        <field name="mandatory_records">Batch record
+CCP monitoring log
+Cleaning and sanitation log
+Supplier approval and certificates
+Traceability and recall records</field>
+    </record>
+    <record id="profile_fsanz" model="fp.regulatory.profile">
+        <field name="name">FSANZ (Australia, New Zealand)</field>
+        <field name="code">fsanz</field>
+        <field name="allergen_set_id" eval="ref('allergen_set_fsanz')"/>
+        <field name="retention_months">36</field>
+        <field name="label_rules">Mandatory allergen declaration. Country of origin labelling.</field>
+        <field name="mandatory_records">Batch record
+CCP monitoring log
+Cleaning and sanitation log
+Supplier approval and certificates
+Traceability and recall records</field>
+    </record>
+    <record id="profile_ca" model="fp.regulatory.profile">
+        <field name="name">Canada (CFIA / SFCR)</field>
+        <field name="code">ca</field>
+        <field name="allergen_set_id" eval="ref('allergen_set_canada')"/>
+        <field name="retention_months">24</field>
+        <field name="label_rules">Bilingual labelling. Priority allergens, gluten sources and sulphites declared.</field>
+        <field name="mandatory_records">Batch record
+CCP monitoring log
+Cleaning and sanitation log
+Supplier approval and certificates
+Traceability and recall records</field>
+    </record>
+    <record id="profile_in" model="fp.regulatory.profile">
+        <field name="name">India (FSSAI)</field>
+        <field name="code">in</field>
+        <field name="allergen_set_id" eval="ref('allergen_set_fssai')"/>
+        <field name="retention_months">24</field>
+        <field name="label_rules">FSSAI licence number on label. Veg or non-veg mark.</field>
+        <field name="mandatory_records">Batch record
+CCP monitoring log
+Cleaning and sanitation log
+Supplier approval and certificates
+Traceability and recall records</field>
+    </record>
+</odoo>

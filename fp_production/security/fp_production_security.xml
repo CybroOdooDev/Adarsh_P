@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Technical group toggled from Settings > Food Processing -->
+    <record id="group_fp_weigh_dispense" model="res.groups">
+        <field name="name">Food Processing: Weigh-up and dispensing tolerance</field>
+    </record>
+    <record id="group_fp_mass_balance" model="res.groups">
+        <field name="name">Food Processing: By-products and mass balance</field>
+    </record>
+    <record id="group_fp_disassembly" model="res.groups">
+        <field name="name">Food Processing: Multi-output disassembly</field>
+    </record>
+    <record id="group_fp_packing" model="res.groups">
+        <field name="name">Food Processing: Packing orders</field>
+    </record>
+    <record id="group_fp_rework" model="res.groups">
+        <field name="name">Food Processing: Rework batches</field>
+    </record>
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_fp_weigh_dispense')), (4, ref('group_fp_mass_balance')), (4, ref('group_fp_disassembly')), (4, ref('group_fp_packing')), (4, ref('group_fp_rework'))]"/>
+    </record>
+</odoo>
+

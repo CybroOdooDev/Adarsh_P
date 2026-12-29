@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_users_view_form_fp" model="ir.ui.view">
+        <field name="name">res.users.form.fp</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Food Processing" name="fp_plants">
+                    <group>
+                        <field name="fp_all_plants"/>
+                        <field name="fp_plant_ids" widget="many2many_tags" invisible="fp_all_plants"/>
+                        <field name="fp_muted_event_ids" widget="many2many_tags"/>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

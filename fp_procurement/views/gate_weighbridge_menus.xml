@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Gate, weighbridge and supplier screens: their own top-bar area, Procurement, inside the
+         Food Processing app (no separate app), between Operations (20) and Products (30). -->
+    <menuitem id="menu_fp_procurement"
+              name="Procurement"
+              parent="fp_base.menu_fp_root"
+              sequence="25"
+              groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager,fp_procurement.group_carcass_inspector,purchase.group_purchase_user"/>
+
+    <!-- Procurement dashboard: first screen of the area (farmers and collection have their own) -->
+    <record id="action_fp_procurement_dashboard" model="ir.actions.client">
+        <field name="name">Procurement Dashboard</field>
+        <field name="tag">fp_procurement.procurement_dashboard</field>
+    </record>
+    <menuitem id="menu_fp_procurement_dashboard"
+              name="Dashboard"
+              parent="menu_fp_procurement"
+              action="action_fp_procurement_dashboard"
+              sequence="1"/>
+
+    <!-- The standard Purchase app's requests for quotation, shown here as the first Procurement screen. -->
+    <menuitem id="menu_fp_request_for_quotation"
+              name="Requests for Quotation"
+              parent="menu_fp_procurement"
+              action="purchase.purchase_rfq"
+              sequence="5"
+              groups="purchase.group_purchase_user"/>
+
+    <menuitem id="menu_gate_entry"
+              name="Gate Entries"
+              parent="menu_fp_procurement"
+              action="action_gate_entry"
+              sequence="10"
+              groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager"/>
+
+    <menuitem id="menu_weighbridge_ticket"
+              name="Weighbridge Tickets"
+              parent="menu_fp_procurement"
+              action="action_weighbridge_ticket"
+              sequence="20"
+              groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager"/>
+
+    <menuitem id="menu_vendor_approval"
+              name="Vendor Approvals"
+              parent="menu_fp_procurement"
+              action="action_vendor_approval"
+              sequence="30"
+              groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager"/>
+
+    <menuitem id="menu_intake_grading"
+              name="Intake Gradings"
+              parent="menu_fp_procurement"
+              action="action_intake_grading"
+              sequence="40"
+              groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager"/>
+
+    <!-- Supplier control -->
+    <menuitem id="menu_supplier_control"
+              name="Supplier Control"
+              parent="menu_fp_procurement"
+              sequence="50"
+              groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager"/>
+
+    <menuitem id="menu_supplier_scorecard"
+              name="Scorecards"
+              parent="menu_supplier_control"
+              action="action_supplier_scorecard"
+              sequence="10"/>
+
+    <menuitem id="menu_supplier_risk_assessment"
+              name="Risk Assessments"
+              parent="menu_supplier_control"
+              action="action_supplier_risk_assessment"
+              sequence="20"/>
+
+    <menuitem id="menu_supplier_audit"
+              name="Audits"
+              parent="menu_supplier_control"
+              action="action_supplier_audit"
+              sequence="30"/>
+
+    <menuitem id="menu_supplier_certificate"
+              name="Certificates"
+              parent="menu_supplier_control"
+              action="action_supplier_certificate"
+              sequence="40"/>
+
+    <!-- Supplier portal management -->
+    <menuitem id="menu_supplier_portal"
+              name="Supplier Portal"
+              parent="menu_fp_procurement"
+              sequence="60"
+              groups="fp_procurement.group_gate_guard,fp_procurement.group_weighbridge_operator,fp_procurement.group_gate_manager"/>
+
+    <menuitem id="menu_supplier_portal_suppliers"
+              name="Suppliers and Access"
+              parent="menu_supplier_portal"
+              action="action_supplier_portal_suppliers"
+              sequence="10"/>
+
+    <menuitem id="menu_supplier_portal_certificates"
+              name="Certificates to Review"
+              parent="menu_supplier_portal"
+              action="action_supplier_certificate_pending"
+              sequence="20"/>
+
+    <menuitem id="menu_supplier_portal_questionnaires"
+              name="Answered Questionnaires"
+              parent="menu_supplier_portal"
+              action="action_supplier_risk_answered"
+              sequence="30"/>
+
+    <!-- Food Processing > Configuration > Procurement -->
+    <menuitem id="menu_fp_procurement_config"
+              name="Procurement"
+              parent="fp_base.menu_fp_config"
+              sequence="60"
+              groups="fp_procurement.group_gate_manager"/>
+
+    <menuitem id="menu_supplier_questionnaire"
+              name="Risk Questionnaires"
+              parent="menu_fp_procurement_config"
+              action="action_supplier_questionnaire"
+              sequence="10"/>
+
+    <menuitem id="menu_supplier_certificate_type"
+              name="Certificate Types"
+              parent="menu_fp_procurement_config"
+              action="action_supplier_certificate_type"
+              sequence="20"/>
+
+    <menuitem id="menu_supplier_scorecard_criterion"
+              name="Scorecard Criteria"
+              parent="menu_fp_procurement_config"
+              action="action_supplier_scorecard_criterion"
+              sequence="30"/>
+
+    <menuitem id="menu_intake_rate_chart"
+              name="Rate Charts"
+              parent="menu_fp_procurement_config"
+              action="action_intake_rate_chart"
+              sequence="40"/>
+</odoo>

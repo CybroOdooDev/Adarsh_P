@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_recipe_allergen_view_list" model="ir.ui.view">
+        <field name="name">fp.recipe.allergen.list</field>
+        <field name="model">fp.recipe.allergen</field>
+        <field name="arch" type="xml">
+            <list create="0" edit="0">
+                <field name="recipe_id"/>
+                <field name="version_id"/>
+                <field name="product_tmpl_id"/>
+                <field name="version_state" widget="badge"/>
+                <field name="declaration_type" widget="badge"/>
+                <field name="allergen_id"/>
+                <field name="source_product_ids" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_recipe_allergen_view_search" model="ir.ui.view">
+        <field name="name">fp.recipe.allergen.search</field>
+        <field name="model">fp.recipe.allergen</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="recipe_id"/>
+                <field name="product_tmpl_id"/>
+                <field name="allergen_id"/>
+                <filter name="active_versions" string="Active Versions" domain="[('version_state', '=', 'active')]"/>
+                <filter name="contains" string="Contains" domain="[('declaration_type', '=', 'contains')]"/>
+                <filter name="may_contain" string="May Contain" domain="[('declaration_type', '=', 'may_contain')]"/>
+                <group>
+                    <filter name="group_recipe" string="Recipe" context="{'group_by': 'recipe_id'}"/>
+                    <filter name="group_allergen" string="Allergen" context="{'group_by': 'allergen_id'}"/>
+                    <filter name="group_type" string="Declaration" context="{'group_by': 'declaration_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_recipe_allergen_action" model="ir.actions.act_window">
+        <field name="name">Allergen Roll-up</field>
+        <field name="res_model">fp.recipe.allergen</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

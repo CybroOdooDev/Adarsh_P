@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Overview -->
+    <template id="portal_my_home_supplier" name="Supplier Portal" inherit_id="portal.portal_my_home" priority="40">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-if="request.env.user.partner_id.commercial_partner_id.sudo().is_supplier_party" t-call="portal.portal_docs_entry">
+                <t t-set="icon" t-value="'/fp_procurement/static/img/supplier_portal.svg'"/>
+                <t t-set="title">Supplier Portal</t>
+                <t t-set="text">Certificates, risk questionnaires, scorecards and audits</t>
+                <t t-set="url" t-value="'/my/supplier'"/>
+                <t t-set="config_card" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- Breadcrumb trail on supplier pages: Home / Supplier Portal / section / record -->
+    <template id="portal_breadcrumbs_supplier" name="Supplier portal breadcrumbs" inherit_id="portal.portal_breadcrumbs">
+        <xpath expr="//ol[hasclass('breadcrumb')]" position="inside">
+            <t t-if="page_name in ('supplier_overview', 'supplier_certificates', 'supplier_questionnaires', 'supplier_questionnaire', 'supplier_scorecards', 'supplier_scorecard', 'supplier_audits', 'supplier_audit')">
+                <li t-if="page_name == 'supplier_overview'" class="breadcrumb-item active">Supplier Portal</li>
+                <li t-else="" class="breadcrumb-item"><a href="/my/supplier">Supplier Portal</a></li>
+                <li t-if="page_name == 'supplier_certificates'" class="breadcrumb-item active">Certificates</li>
+                <li t-if="page_name == 'supplier_questionnaires'" class="breadcrumb-item active">Risk Questionnaires</li>
+                <li t-if="page_name == 'supplier_scorecards'" class="breadcrumb-item active">Scorecards</li>
+                <li t-if="page_name == 'supplier_audits'" class="breadcrumb-item active">Audits</li>
+                <t t-if="page_name == 'supplier_questionnaire'">
+                    <li class="breadcrumb-item"><a href="/my/supplier/questionnaires">Risk Questionnaires</a></li>
+                    <li class="breadcrumb-item active" t-out="assessment.name"/>
+                </t>
+                <t t-if="page_name == 'supplier_scorecard'">
+                    <li class="breadcrumb-item"><a href="/my/supplier/scorecards">Scorecards</a></li>
+                    <li class="breadcrumb-item active" t-out="card.name"/>
+                </t>
+                <t t-if="page_name == 'supplier_audit'">
+                    <li class="breadcrumb-item"><a href="/my/supplier/audits">Audits</a></li>
+                    <li class="breadcrumb-item active" t-out="audit.name"/>
+                </t>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_supplier_overview" name="Supplier portal overview">
+        <t t-call="portal.portal_layout">
+            <div class="container">
+                <h3 class="my-3">Supplier Portal</h3>
+                <p class="text-muted">Quality documents and requests between <strong t-out="supplier.display_name"/> and our plant.</p>
+                <div class="row g-3">
+                    <div class="col-md-6"><a class="btn btn-outline-primary w-100 py-3" href="/my/supplier/certificates">Certificates <span class="badge text-bg-secondary" t-out="counts.get('supplier_certificate_count', 0)"/></a></div>
+                    <div class="col-md-6"><a class="btn btn-outline-primary w-100 py-3" href="/my/supplier/questionnaires">Risk questionnaires <span class="badge text-bg-secondary" t-out="counts.get('supplier_questionnaire_count', 0)"/></a></div>
+                    <div class="col-md-6"><a class="btn btn-outline-primary w-100 py-3" href="/my/supplier/scorecards">Scorecards <span class="badge text-bg-secondary" t-out="counts.get('supplier_scorecard_count', 0)"/></a></div>
+                    <div class="col-md-6"><a class="btn btn-outline-primary w-100 py-3" href="/my/supplier/audits">Audits <span class="badge text-bg-secondary" t-out="counts.get('supplier_audit_count', 0)"/></a></div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Certificates -->
+    <template id="portal_supplier_certificates" name="Supplier portal certificates">
+        <t t-call="portal.portal_layout">
+            <div class="container">
+                <h3 class="my-3">Certificates</h3>
+                <div class="alert alert-success" t-if="success">Certificate uploaded. It becomes valid for deliveries once our team has reviewed it.</div>
+                <div class="alert alert-danger" t-if="error" t-out="error"/>
+                <table class="table table-sm table-hover" t-if="certificates">
+                    <thead>
+                        <tr><th>Reference</th><th>Type</th><th>Certificate No.</th><th>Expiry</th><th>Validity</th><th>Review</th><th/></tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="certificates" t-as="cert">
+                            <td t-out="cert.name"/>
+                            <td t-out="cert.type_id.name"/>
+                            <td t-out="cert.certificate_no"/>
+                            <td t-out="cert.expiry_date"/>
+                            <td>
+                                <span t-if="cert.state == 'valid'" class="badge text-bg-success">Valid</span>
+                                <span t-elif="cert.state == 'expiring'" class="badge text-bg-warning">Expiring soon</span>
+                                <span t-else="" class="badge text-bg-danger">Expired</span>
+                            </td>
+                            <td>
+                                <span t-if="cert.review_state == 'approved'" class="badge text-bg-success">Approved</span>
+                                <span t-elif="cert.review_state == 'pending'" class="badge text-bg-info">Pending review</span>
+                                <span t-else="" class="badge text-bg-danger">Rejected</span>
+                                <div class="small text-muted" t-if="cert.review_state == 'rejected' and cert.review_note" t-out="cert.review_note"/>
+                            </td>
+                            <td><a t-if="cert.document" t-attf-href="/my/supplier/certificate/#{cert.id}/download">Download</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-muted" t-else="">No certificate on file yet.</p>
+
+                <h5 class="mt-4">Upload a new or renewed certificate</h5>
+                <form action="/my/supplier/certificates/submit" method="post" enctype="multipart/form-data" class="row g-3">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <div class="col-md-4">
+                        <label class="form-label" for="type_id">Certificate type</label>
+                        <select name="type_id" id="type_id" class="form-select" required="required">
+                            <option value="">Select...</option>
+                            <option t-foreach="cert_types" t-as="ctype" t-att-value="ctype.id" t-out="ctype.name"/>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="certificate_no">Certificate No.</label>
+                        <input type="text" name="certificate_no" id="certificate_no" class="form-control"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="issuing_body">Issuing body</label>
+                        <input type="text" name="issuing_body" id="issuing_body" class="form-control"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="issue_date">Issue date</label>
+                        <input type="date" name="issue_date" id="issue_date" class="form-control"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="expiry_date">Expiry date</label>
+                        <input type="date" name="expiry_date" id="expiry_date" class="form-control" required="required"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="document">Certificate file (max 10 MB)</label>
+                        <input type="file" name="document" id="document" class="form-control" required="required"/>
+                    </div>
+                    <div class="col-12"><button type="submit" class="btn btn-primary">Submit certificate</button></div>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- Questionnaires -->
+    <template id="portal_supplier_questionnaires" name="Supplier portal questionnaires">
+        <t t-call="portal.portal_layout">
+            <div class="container">
+                <h3 class="my-3">Risk Questionnaires</h3>
+                <table class="table table-sm table-hover" t-if="assessments">
+                    <thead><tr><th>Reference</th><th>Questionnaire</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="assessments" t-as="assessment">
+                            <td><a t-attf-href="/my/supplier/questionnaire/#{assessment.id}" t-out="assessment.name"/></td>
+                            <td t-out="assessment.questionnaire_id.name"/>
+                            <td t-out="assessment.assessment_date"/>
+                            <td>
+                                <span t-if="assessment.state == 'sent'" class="badge text-bg-warning">To answer</span>
+                                <span t-elif="assessment.state == 'submitted'" class="badge text-bg-info">Sent to our team</span>
+                                <span t-else="" class="badge text-bg-success">Reviewed</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-muted" t-else="">No questionnaire to answer.</p>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_supplier_questionnaire" name="Supplier portal questionnaire">
+        <t t-call="portal.portal_layout">
+            <div class="container">
+                <h3 class="my-3"><span t-out="assessment.questionnaire_id.name"/> <small class="text-muted" t-out="assessment.name"/></h3>
+                <p t-if="assessment.questionnaire_id.description" t-out="assessment.questionnaire_id.description"/>
+                <div class="alert alert-danger" t-if="error" t-out="error"/>
+                <form t-attf-action="/my/supplier/questionnaire/#{assessment.id}/submit" method="post">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <t t-set="editable" t-value="assessment.state == 'sent'"/>
+                    <div class="card mb-3" t-foreach="assessment.answer_ids" t-as="answer">
+                        <div class="card-body">
+                            <p class="fw-bold mb-2"><span t-out="answer_index + 1"/>. <span t-out="answer.question_id.name"/></p>
+                            <div t-if="answer.answer_type == 'yes_no'" class="mb-2">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" t-attf-name="answer_#{answer.id}" value="yes" t-att-checked="answer.answer == 'yes'" t-att-disabled="not editable"/>
+                                    <label class="form-check-label">Yes</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" t-attf-name="answer_#{answer.id}" value="no" t-att-checked="answer.answer == 'no'" t-att-disabled="not editable"/>
+                                    <label class="form-check-label">No</label>
+                                </div>
+                            </div>
+                            <textarea class="form-control" rows="2" t-attf-name="text_#{answer.id}" placeholder="Comment" t-att-disabled="not editable"><t t-out="answer.text_answer"/></textarea>
+                        </div>
+                    </div>
+                    <button t-if="editable" type="submit" class="btn btn-primary">Submit answers</button>
+                    <p t-else="" class="text-muted">These answers were sent to our team and can no longer be changed.</p>
+                </form>
+            </div>
+        </t>
+    </template>
+
+    <!-- Scorecards -->
+    <template id="portal_supplier_scorecards" name="Supplier portal scorecards">
+        <t t-call="portal.portal_layout">
+            <div class="container">
+                <h3 class="my-3">Scorecards</h3>
+                <table class="table table-sm table-hover" t-if="scorecards">
+                    <thead><tr><th>Reference</th><th>Period</th><th>Score</th><th>Grade</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="scorecards" t-as="card">
+                            <td><a t-attf-href="/my/supplier/scorecard/#{card.id}" t-out="card.name"/></td>
+                            <td><span t-out="card.date_from"/> - <span t-out="card.date_to"/></td>
+                            <td t-out="'%.1f' % card.total_score"/>
+                            <td t-out="{'a': 'A - Preferred', 'b': 'B - Approved', 'c': 'C - Conditional', 'd': 'D - Unsatisfactory'}.get(card.grade)"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-muted" t-else="">No scorecard shared with you yet.</p>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_supplier_scorecard" name="Supplier portal scorecard">
+        <t t-call="portal.portal_layout">
+            <div class="container">
+                <h3 class="my-3">Scorecard <span t-out="card.name"/></h3>
+                <p>Period <span t-out="card.date_from"/> - <span t-out="card.date_to"/> |
+                    Total score <strong t-out="'%.1f' % card.total_score"/> |
+                    Grade <strong t-out="{'a': 'A - Preferred', 'b': 'B - Approved', 'c': 'C - Conditional', 'd': 'D - Unsatisfactory'}.get(card.grade)"/></p>
+                <table class="table table-sm">
+                    <thead><tr><th>Measure</th><th class="text-end">Score</th><th class="text-end">Weight</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="card.line_ids" t-as="line">
+                            <td t-out="line.criterion_id.name or line.name"/>
+                            <td class="text-end" t-out="'%.1f' % line.score"/>
+                            <td class="text-end" t-out="'%.1f' % line.weight"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <!-- Audits and SCAR -->
+    <template id="portal_supplier_audits" name="Supplier portal audits">
+        <t t-call="portal.portal_layout">
+            <div class="container">
+                <h3 class="my-3">Audits</h3>
+                <table class="table table-sm table-hover" t-if="audits">
+                    <thead><tr><th>Reference</th><th>Type</th><th>Planned</th><th>Status</th><th>Open SCAR</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="audits" t-as="audit">
+                            <td><a t-attf-href="/my/supplier/audit/#{audit.id}" t-out="audit.name"/></td>
+                            <td t-out="{'initial': 'Initial Qualification', 'surveillance': 'Surveillance', 'recertification': 'Re-certification', 'for_cause': 'For Cause'}.get(audit.audit_type)"/>
+                            <td t-out="audit.planned_date"/>
+                            <td t-out="{'planned': 'Planned', 'in_progress': 'In Progress', 'done': 'Completed', 'cancelled': 'Cancelled'}.get(audit.state)"/>
+                            <td t-out="audit.open_scar_count"/>
+                        </tr>
+                    </tbody>
+                </table>
+                <p class="text-muted" t-else="">No audit shared with you.</p>
+            </div>
+        </t>
+    </template>
+
+    <template id="portal_supplier_audit" name="Supplier portal audit">
+        <t t-call="portal.portal_layout">
+            <div class="container">
+                <h3 class="my-3">Audit <span t-out="audit.name"/></h3>
+                <div class="alert alert-success" t-if="success">Your response was sent to our team.</div>
+                <p>Planned for <strong t-out="audit.planned_date"/>
+                    <t t-if="audit.state == 'done'"> | Result <strong t-out="{'pass': 'Pass', 'conditional': 'Conditional Pass', 'fail': 'Fail'}.get(audit.result)"/></t></p>
+                <p t-if="audit.scope" t-out="audit.scope"/>
+                <h5 class="mt-4">Findings</h5>
+                <p class="text-muted" t-if="not audit.finding_ids">No finding recorded.</p>
+                <div class="card mb-3" t-foreach="audit.finding_ids" t-as="finding">
+                    <div class="card-body">
+                        <p class="mb-1"><strong t-out="finding.name"/>
+                            <span class="badge text-bg-secondary ms-2" t-out="{'observation': 'Observation', 'minor': 'Minor', 'major': 'Major', 'critical': 'Critical'}.get(finding.severity)"/></p>
+                        <t t-if="finding.requires_scar">
+                            <p class="small text-muted mb-1">Corrective action requested<t t-if="finding.scar_due_date"> by <span t-out="finding.scar_due_date"/></t></p>
+                            <form t-if="finding.scar_state == 'open'" t-attf-action="/my/supplier/scar/#{finding.id}" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <textarea name="response" class="form-control mb-2" rows="3" required="required" placeholder="Describe the root cause and the corrective action"/>
+                                <button type="submit" class="btn btn-primary btn-sm">Send response</button>
+                            </form>
+                            <t t-else="">
+                                <p class="mb-1" t-out="finding.scar_response"/>
+                                <span t-if="finding.scar_state == 'submitted'" class="badge text-bg-info">Waiting for our verification</span>
+                                <span t-if="finding.scar_state == 'closed'" class="badge text-bg-success">Closed</span>
+                            </t>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="rm_param_temperature" model="fp.rm.treatment.parameter">
+        <field name="name">Temperature</field>
+        <field name="unit">°C</field>
+    </record>
+    <record id="rm_param_contact_time" model="fp.rm.treatment.parameter">
+        <field name="name">Contact time</field>
+        <field name="unit">min</field>
+    </record>
+    <record id="rm_param_chlorine" model="fp.rm.treatment.parameter">
+        <field name="name">Chlorine concentration</field>
+        <field name="unit">ppm</field>
+    </record>
+    <record id="rm_param_ph" model="fp.rm.treatment.parameter">
+        <field name="name">pH</field>
+        <field name="unit">pH</field>
+    </record>
+    <record id="rm_param_water_temperature" model="fp.rm.treatment.parameter">
+        <field name="name">Water temperature</field>
+        <field name="unit">°C</field>
+    </record>
+    <record id="rm_param_steam_pressure" model="fp.rm.treatment.parameter">
+        <field name="name">Steam pressure</field>
+        <field name="unit">bar</field>
+    </record>
+    <record id="rm_param_irradiation_dose" model="fp.rm.treatment.parameter">
+        <field name="name">Irradiation dose</field>
+        <field name="unit">kGy</field>
+    </record>
+    <record id="rm_param_fumigant_conc" model="fp.rm.treatment.parameter">
+        <field name="name">Fumigant concentration</field>
+        <field name="unit">ppm</field>
+    </record>
+    <record id="rm_param_exposure_time" model="fp.rm.treatment.parameter">
+        <field name="name">Exposure time</field>
+        <field name="unit">h</field>
+    </record>
+    <record id="rm_param_core_temperature" model="fp.rm.treatment.parameter">
+        <field name="name">Core temperature</field>
+        <field name="unit">°C</field>
+    </record>
+    <record id="rm_param_humidity" model="fp.rm.treatment.parameter">
+        <field name="name">Relative humidity</field>
+        <field name="unit">%</field>
+    </record>
+    <record id="rm_param_flow_rate" model="fp.rm.treatment.parameter">
+        <field name="name">Water flow rate</field>
+        <field name="unit">L/min</field>
+    </record>
+</odoo>

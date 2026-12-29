@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_fp" model="ir.ui.view">
+        <field name="name">res.config.settings.form.fp</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="35"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Food Processing" string="Food Processing" name="fp_base"
+                     groups="fp_base.group_fp_manager">
+                    <block title="Regulation and units" name="fp_regulation_container">
+                        <setting string="Regulatory profile" help="Allergen set, label rules, retention period and mandatory records for this company. A plant can override it.">
+                            <field name="fp_regulatory_profile_id"/>
+                        </setting>
+                        <setting string="Units" help="Limits are stored in kilogram and Celsius and shown in these units.">
+                            <div class="content-group">
+                                <div class="row mt8">
+                                    <label for="fp_unit_system" class="col-lg-4 o_light_label"/>
+                                    <field name="fp_unit_system"/>
+                                </div>
+                                <div class="row">
+                                    <label for="fp_temperature_unit" class="col-lg-4 o_light_label"/>
+                                    <field name="fp_temperature_unit"/>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Equipment and compliance" name="fp_compliance_container">
+                        <setting string="Equipment and calibration" help="Calibration of thermometers, probes and scales. A reading with an instrument out of calibration is blocked.">
+                            <field name="group_fp_equipment"/>
+                        </setting>
+                        <setting string="Renewal calendar" help="Licences, certificates and audits with reminders before they expire.">
+                            <field name="group_fp_compliance"/>
+                        </setting>
+                        <setting string="Audits" help="Internal, customer and regulatory audits with checklists, findings and a recurring programme, and management reviews.">
+                            <field name="group_fp_audit"/>
+                        </setting>
+                    </block>
+                    <block title="Workforce and planning" name="fp_planning_container">
+                        <setting string="Workforce Planning" help="Plant roles, shift planning, My Shifts, and crew-to-line assignments. Requires fp_planning in your addons path.">
+                            <field name="module_fp_planning"/>
+                        </setting>
+                    </block>
+                    <block title="Standard configuration" name="fp_pack_container">
+                        <setting string="Standard Odoo configuration pack" help="Lots and expiry, FEFO, locations, routes, scrap tags and the blocked location.">
+                            <button name="action_fp_apply_config_pack" type="object" string="Apply the pack"
+                                    class="btn-link" icon="oi-arrow-right"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_settings_action" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'fp_base'}</field>
+    </record>
+</odoo>

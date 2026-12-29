@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_labour_time_view_list" model="ir.ui.view">
+        <field name="name">fp.labour.time.list</field>
+        <field name="model">fp.labour.time</field>
+        <field name="arch" type="xml">
+            <list string="Labour Time" editable="bottom">
+                <field name="date"/>
+                <field name="shift_id"/>
+                <field name="line_id"/>
+                <field name="order_id"/>
+                <field name="lot_id" optional="show"/>
+                <field name="stage_id"/>
+                <field name="completed_by_id" optional="show"/>
+                <field name="completed_on" optional="hide"/>
+                <field name="employee_id"/>
+                <field name="employee_type_id" optional="show"/>
+                <field name="is_temporary" optional="show"/>
+                <field name="agency_id" optional="hide"/>
+                <field name="role_id"/>
+                <field name="timer_start" column_invisible="1"/>
+                <field name="is_timer_running" widget="boolean" optional="show"/>
+                <field name="hours" widget="float_time" options="{'show_seconds': True}" sum="Total Hours"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="hourly_rate" optional="show"/>
+                <field name="cost" sum="Total Cost" optional="show"/>
+                <button name="action_start_timer" string="Start" type="object"
+                        class="btn-link"
+                        invisible="is_timer_running or stage_state != 'in_progress'"/>
+                <button name="action_pause_timer" string="Pause" type="object"
+                        class="btn-link text-warning"
+                        invisible="not is_timer_running"/>
+                <field name="note" optional="show"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="stage_state" widget="badge" optional="show"
+                       decoration-info="stage_state == 'in_progress'"
+                       decoration-success="stage_state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="fp_labour_time_view_form" model="ir.ui.view">
+        <field name="name">fp.labour.time.form</field>
+        <field name="model">fp.labour.time</field>
+        <field name="arch" type="xml">
+            <form string="Labour Time">
+                <header>
+                    <button name="action_start_timer" string="Start Timer" type="object"
+                            class="btn-primary"
+                            invisible="is_timer_running or stage_state != 'in_progress'"/>
+                    <button name="action_pause_timer" string="Pause Timer" type="object"
+                            class="btn-warning" invisible="not is_timer_running"/>
+                    <field name="is_timer_running" invisible="1"/>
+                    <field name="timer_start" invisible="1"/>
+                    <field name="stage_state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="shift_id"/>
+                            <field name="line_id"/>
+                            <field name="order_id"/>
+                            <field name="lot_id"/>
+                            <field name="stage_id"/>
+                        </group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="employee_type_id" readonly="1" invisible="not employee_type_id"/>
+                            <field name="is_temporary" readonly="1" invisible="not is_temporary"/>
+                            <field name="agency_id" readonly="1" invisible="not agency_id"/>
+                            <field name="role_id"/>
+                            <field name="hours" widget="float_time" options="{'show_seconds': True}"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="hourly_rate"/>
+                            <field name="cost"/>
+                            <field name="completed_by_id" invisible="stage_state != 'done'"/>
+                            <field name="completed_on" invisible="stage_state != 'done'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" placeholder="Optional note..."/>
+                    </group>
+                    <notebook>
+                        <page string="Time History" name="history">
+                            <field name="log_ids">
+                                <list editable="bottom">
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="duration" widget="float_time" options="{'show_seconds': True}" sum="Total Logged"/>
+                                    <field name="user_id"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="fp_labour_time_view_kanban" model="ir.ui.view">
+        <field name="name">fp.labour.time.kanban</field>
+        <field name="model">fp.labour.time</field>
+        <field name="arch" type="xml">
+            <kanban string="Operations" create="0" group_create="0">
+                <field name="order_id"/>
+                <field name="product_id"/>
+                <field name="stage_id"/>
+                <field name="stage_state"/>
+                <field name="employee_id"/>
+                <field name="line_id"/>
+                <field name="completed_by_id"/>
+                <field name="timer_start"/>
+                <field name="is_timer_running"/>
+                <field name="hours"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <strong class="o_kanban_record_title"><field name="stage_id"/></strong>
+                            <field name="stage_state" widget="badge"
+                                   decoration-info="stage_state == 'in_progress'"
+                                   decoration-success="stage_state == 'done'"/>
+                        </div>
+                        <div class="text-muted small mb-2">
+                            <field name="order_id"/> · <field name="product_id"/>
+                        </div>
+                        <div class="text-muted small mb-2" invisible="stage_state != 'done'">
+                            Completed by: <field name="completed_by_id"/>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top">
+                            <div>
+                                <span class="text-muted small me-1">Time:</span>
+                                <field name="hours" widget="fp_live_timer"/>
+                            </div>
+                            <div>
+                                <button name="action_start_timer" type="object"
+                                        class="btn btn-sm btn-primary"
+                                        invisible="is_timer_running or stage_state != 'in_progress'">
+                                    Start
+                                </button>
+                                <button name="action_pause_timer" type="object"
+                                        class="btn btn-sm btn-warning"
+                                        invisible="not is_timer_running">
+                                    Pause
+                                </button>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="fp_labour_time_view_pivot" model="ir.ui.view">
+        <field name="name">fp.labour.time.pivot</field>
+        <field name="model">fp.labour.time</field>
+        <field name="arch" type="xml">
+            <pivot string="Labour Time Analysis">
+                <field name="order_id" type="row"/>
+                <field name="stage_id" type="row"/>
+                <field name="employee_id" type="col"/>
+                <field name="hours" type="measure"/>
+                <field name="cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="fp_labour_time_view_search" model="ir.ui.view">
+        <field name="name">fp.labour.time.search</field>
+        <field name="model">fp.labour.time</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="order_id"/>
+                <field name="lot_id" optional="show"/>
+                <field name="stage_id"/>
+                <field name="employee_id"/>
+                <field name="employee_type_id"/>
+                <field name="agency_id"/>
+                <field name="line_id"/>
+                <field name="shift_id"/>
+                <filter name="in_progress" string="In Progress" domain="[('stage_state', '=', 'in_progress')]"/>
+                <filter name="done" string="Done" domain="[('stage_state', '=', 'done')]"/>
+                <filter name="temporary_staff" string="Temporary / Contract" domain="[('is_temporary', '=', True)]"/>
+                <filter name="permanent_staff" string="Permanent Staff" domain="[('is_temporary', '=', False)]"/>
+                <filter name="agency_workers" string="Agency / Contractor" domain="[('agency_id', '!=', False)]"/>
+                <group>
+                    <filter name="group_order" string="Manufacturing Order" context="{'group_by': 'order_id'}"/>
+                    <filter name="group_stage" string="Stage" context="{'group_by': 'stage_id'}"/>
+                    <filter name="group_employee" string="Employee" context="{'group_by': 'employee_id'}"/>
+                    <filter name="group_employee_type" string="Employee Type" context="{'group_by': 'employee_type_id'}"/>
+                    <filter name="group_temporary" string="Temporary vs Permanent" context="{'group_by': 'is_temporary'}"/>
+                    <filter name="group_agency" string="Staffing Agency" context="{'group_by': 'agency_id'}"/>
+                    <filter name="group_line" string="Production Line" context="{'group_by': 'line_id'}"/>
+                    <filter name="group_shift" string="Shift" context="{'group_by': 'shift_id'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="fp_labour_time_action" model="ir.actions.act_window">
+        <field name="name">Labour Time</field>
+        <field name="res_model">fp.labour.time</field>
+        <field name="view_mode">list,kanban,pivot,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                No labour time logged yet
+            </p>
+            <p>
+                Labour hours are logged automatically when a process stage completes using the
+                confirmed line crew, or you can add and edit entries here manually.
+            </p>
+        </field>
+    </record>
+
+    <!-- Smart button on Process Stage form -->
+    <record id="fp_process_stage_view_form_fp_planning_labour" model="ir.ui.view">
+        <field name="name">fp.process.stage.form.fp.planning.labour</field>
+        <field name="model">fp.process.stage</field>
+        <field name="inherit_id" ref="fp_production.fp_process_stage_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_labour_time" type="object"
+                        class="oe_stat_button" icon="fa-clock-o"
+                        invisible="not labour_hours">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="labour_hours" widget="float_time" options="{'show_seconds': True}"/></span>
+                        <span class="o_stat_text">Labour Hrs</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Smart button and dynamic Work Shift on Manufacturing Order form -->
+    <record id="mrp_production_view_form_fp_planning_labour" model="ir.ui.view">
+        <field name="name">mrp.production.form.fp.planning.labour</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="mrp.mrp_production_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='fp_shift']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='fp_shift']" position="after">
+                <field name="fp_work_shift_id" readonly="state in ('done', 'cancel')" options="{'no_create': True}"/>
+                <field name="fp_currency_id" invisible="1"/>
+                <field name="fp_labour_cost" invisible="not fp_labour_cost" groups="fp_base.group_fp_user"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_fp_labour_time" type="object"
+                        class="oe_stat_button" icon="fa-clock-o"
+                        groups="fp_base.group_fp_user">
+                    <div class="o_stat_info">
+                        <span class="o_stat_value"><field name="fp_labour_hours" widget="float_time" options="{'show_seconds': True}"/></span>
+                        <span class="o_stat_text">Labour Hrs</span>
+                    </div>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Operating Shifts on Production Line (mrp.workcenter) -->
+    <record id="mrp_workcenter_view_form_fp_planning_shifts" model="ir.ui.view">
+        <field name="name">mrp.workcenter.form.fp.planning.shifts</field>
+        <field name="model">mrp.workcenter</field>
+        <field name="inherit_id" ref="mrp.mrp_workcenter_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='resource_calendar_id']" position="after">
+                <field name="fp_shift_ids" widget="many2many_tags"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Extend Production Schedule (in fp_production) with Shift & Scheduled Crew -->
+    <record id="fp_production_schedule_view_list_fp_planning" model="ir.ui.view">
+        <field name="name">fp.production.schedule.list.fp.planning</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="fp_production.fp_production_schedule_view_list"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date_start']" position="after">
+                <field name="fp_work_shift_id" options="{'no_create': True}"/>
+                <field name="fp_crew_count"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="fp_production_schedule_view_calendar_fp_planning" model="ir.ui.view">
+        <field name="name">fp.production.schedule.calendar.fp.planning</field>
+        <field name="model">mrp.production</field>
+        <field name="inherit_id" ref="fp_production.fp_production_schedule_view_calendar"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='product_id']" position="after">
+                <field name="fp_work_shift_id"/>
+                <field name="fp_crew_count"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

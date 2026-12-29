@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_fp_collection" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.fp.collection</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="fp_base.res_config_settings_view_form_fp"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='fp_base']" position="inside">
+                <block title="Quality control" name="fp_quality_container">
+                    <setting id="fp_quality_control" string="Quality control"
+                             help="QC templates and sampling plans, laboratory results (QC checks), specifications, OOS investigations and certificates of analysis.">
+                        <field name="group_fp_quality_control"/>
+                    </setting>
+                </block>
+                <block title="Goods arrival" name="fp_arrival_container">
+                    <setting id="fp_gate_entry" string="Gate entry"
+                             help="Register, inspect and weigh vehicles at the gate: a purchase order needs a gate entry with a passed vehicle inspection before its goods are received. Switch it off when goods come from close by, such as a nearby farmhouse: gate entries, vehicle inspections and weighbridge tickets are then hidden, and animal and carcass intakes are created from the purchase order. It cannot be switched off while any of them are open.">
+                        <field name="fp_gate_entry_enabled"/>
+                    </setting>
+                    <setting id="fp_weight_tolerance" string="Weight tolerance"
+                             help="Goods bought by weight: when they weigh more than was ordered by more than this percentage, purchasing is asked to confirm it before the goods are received.">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="fp_weight_tolerance" class="col-lg-6 o_light_label"/>
+                                <field name="fp_weight_tolerance" class="col-lg-3"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+                <block title="Farmer collection" name="fp_collection_container">
+                    <setting id="fp_farmer_collection" string="Farmer collection"
+                             help="Buy from farmers at collection centres: farmers, collections, centre loads, settlements and payment runs. Switched off, the farmer menus, product and contact options and dashboard cards are hidden. It cannot be switched off while any of these records are open.">
+                        <field name="fp_farmer_collection_enabled"/>
+                    </setting>
+                    <setting id="fp_collection_shift" string="Shift-based collection"
+                             invisible="not fp_farmer_collection_enabled"
+                             help="Collect per shift (morning, evening, ...) with shift sheets, and price products per shift.">
+                        <field name="group_fp_collection_shift"/>
+                        <div class="content-group" invisible="not group_fp_collection_shift">
+                            <div class="mt8">
+                                <button name="%(fp_procurement.action_fp_collection_shift)d" type="action"
+                                        string="Shifts" icon="oi-arrow-right" class="btn-link"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+                <block title="Shrinkage" name="fp_shrinkage_container">
+                    <setting id="fp_shrinkage_approval" string="Approval of large losses"
+                             help="Shrinkage worth more than this needs a Food Processing Manager to approve it (0 = no approval).">
+                        <div class="content-group">
+                            <div class="row mt8">
+                                <label for="fp_shrinkage_approval_value" class="col-lg-6 o_light_label"/>
+                                <field name="fp_shrinkage_approval_value" class="col-lg-3"/>
+                            </div>
+                            <div class="mt8">
+                                <button name="%(fp_base.fp_loss_reason_action)d" type="action" string="Loss Reasons"
+                                        icon="oi-arrow-right" class="btn-link"/>
+                            </div>
+                        </div>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

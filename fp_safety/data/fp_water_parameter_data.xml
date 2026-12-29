@@ -1,0 +1,459 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Usual limits per water source. Incoming, process and treated water follow WHO / IS 10500 drinking
+         water; wastewater follows the usual discharge limits (CPCB). Change them to the standard the plant follows. -->
+    <!-- Incoming water -->
+    <record id="water_param_01" model="fp.water.parameter">
+        <field name="name">Total plate count</field>
+        <field name="water_source">incoming</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">100</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_02" model="fp.water.parameter">
+        <field name="name">Total coliforms</field>
+        <field name="water_source">incoming</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/100 mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_03" model="fp.water.parameter">
+        <field name="name">E. coli</field>
+        <field name="water_source">incoming</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/100 mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_04" model="fp.water.parameter">
+        <field name="name">Enterococci</field>
+        <field name="water_source">incoming</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/100 mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_05" model="fp.water.parameter">
+        <field name="name">Pseudomonas aeruginosa</field>
+        <field name="water_source">incoming</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/100 mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_06" model="fp.water.parameter">
+        <field name="name">Legionella (cooling systems)</field>
+        <field name="water_source">incoming</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">1000</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_07" model="fp.water.parameter">
+        <field name="name">pH</field>
+        <field name="water_source">incoming</field>
+        <field name="category">chemical</field>
+        <field name="unit">pH</field>
+        <field name="min_limit">6.5</field>
+        <field name="max_limit">8.5</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_08" model="fp.water.parameter">
+        <field name="name">Free chlorine</field>
+        <field name="water_source">incoming</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0.2</field>
+        <field name="max_limit">1.0</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_09" model="fp.water.parameter">
+        <field name="name">Total chlorine</field>
+        <field name="water_source">incoming</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">4.0</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_10" model="fp.water.parameter">
+        <field name="name">Total hardness (as CaCO3)</field>
+        <field name="water_source">incoming</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">200</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_11" model="fp.water.parameter">
+        <field name="name">Total dissolved solids (TDS)</field>
+        <field name="water_source">incoming</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">500</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_12" model="fp.water.parameter">
+        <field name="name">Nitrate</field>
+        <field name="water_source">incoming</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">45</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_13" model="fp.water.parameter">
+        <field name="name">Lead</field>
+        <field name="water_source">incoming</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0.01</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_14" model="fp.water.parameter">
+        <field name="name">Arsenic</field>
+        <field name="water_source">incoming</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0.01</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_15" model="fp.water.parameter">
+        <field name="name">Pesticide residues (total)</field>
+        <field name="water_source">incoming</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0.0005</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_16" model="fp.water.parameter">
+        <field name="name">Turbidity</field>
+        <field name="water_source">incoming</field>
+        <field name="category">physical</field>
+        <field name="unit">NTU</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">1</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_17" model="fp.water.parameter">
+        <field name="name">Colour</field>
+        <field name="water_source">incoming</field>
+        <field name="category">physical</field>
+        <field name="unit">Hazen</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">5</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_18" model="fp.water.parameter">
+        <field name="name">Temperature</field>
+        <field name="water_source">incoming</field>
+        <field name="category">physical</field>
+        <field name="unit">°C</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">25</field>
+        <field name="method">onsite</field>
+    </record>
+    <!-- Process water -->
+    <record id="water_param_process_01" model="fp.water.parameter">
+        <field name="name">Total plate count</field>
+        <field name="water_source">process</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">100</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_process_02" model="fp.water.parameter">
+        <field name="name">Total coliforms</field>
+        <field name="water_source">process</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/100 mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_process_03" model="fp.water.parameter">
+        <field name="name">E. coli</field>
+        <field name="water_source">process</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/100 mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_process_04" model="fp.water.parameter">
+        <field name="name">Enterococci</field>
+        <field name="water_source">process</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/100 mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_process_05" model="fp.water.parameter">
+        <field name="name">Pseudomonas aeruginosa</field>
+        <field name="water_source">process</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/100 mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_process_06" model="fp.water.parameter">
+        <field name="name">Legionella (cooling systems)</field>
+        <field name="water_source">process</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">1000</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_process_07" model="fp.water.parameter">
+        <field name="name">pH</field>
+        <field name="water_source">process</field>
+        <field name="category">chemical</field>
+        <field name="unit">pH</field>
+        <field name="min_limit">6.5</field>
+        <field name="max_limit">8.5</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_process_08" model="fp.water.parameter">
+        <field name="name">Free chlorine</field>
+        <field name="water_source">process</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0.2</field>
+        <field name="max_limit">1.0</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_process_09" model="fp.water.parameter">
+        <field name="name">Total chlorine</field>
+        <field name="water_source">process</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">4.0</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_process_10" model="fp.water.parameter">
+        <field name="name">Total hardness (as CaCO3)</field>
+        <field name="water_source">process</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">150</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_process_11" model="fp.water.parameter">
+        <field name="name">Total dissolved solids (TDS)</field>
+        <field name="water_source">process</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">500</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_process_12" model="fp.water.parameter">
+        <field name="name">Turbidity</field>
+        <field name="water_source">process</field>
+        <field name="category">physical</field>
+        <field name="unit">NTU</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">1</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_process_13" model="fp.water.parameter">
+        <field name="name">Colour</field>
+        <field name="water_source">process</field>
+        <field name="category">physical</field>
+        <field name="unit">Hazen</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">5</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_process_14" model="fp.water.parameter">
+        <field name="name">Temperature</field>
+        <field name="water_source">process</field>
+        <field name="category">physical</field>
+        <field name="unit">°C</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">25</field>
+        <field name="method">onsite</field>
+    </record>
+    <!-- Treated water -->
+    <record id="water_param_treated_01" model="fp.water.parameter">
+        <field name="name">Total plate count</field>
+        <field name="water_source">treated</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">50</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_treated_02" model="fp.water.parameter">
+        <field name="name">Total coliforms</field>
+        <field name="water_source">treated</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/100 mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_treated_03" model="fp.water.parameter">
+        <field name="name">E. coli</field>
+        <field name="water_source">treated</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/100 mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_treated_04" model="fp.water.parameter">
+        <field name="name">Pseudomonas aeruginosa</field>
+        <field name="water_source">treated</field>
+        <field name="category">micro</field>
+        <field name="unit">CFU/100 mL</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_treated_05" model="fp.water.parameter">
+        <field name="name">pH</field>
+        <field name="water_source">treated</field>
+        <field name="category">chemical</field>
+        <field name="unit">pH</field>
+        <field name="min_limit">6.5</field>
+        <field name="max_limit">8.5</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_treated_06" model="fp.water.parameter">
+        <field name="name">Free chlorine</field>
+        <field name="water_source">treated</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0.2</field>
+        <field name="max_limit">0.5</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_treated_07" model="fp.water.parameter">
+        <field name="name">Total dissolved solids (TDS)</field>
+        <field name="water_source">treated</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">150</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_treated_08" model="fp.water.parameter">
+        <field name="name">Total hardness (as CaCO3)</field>
+        <field name="water_source">treated</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">50</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_treated_09" model="fp.water.parameter">
+        <field name="name">Turbidity</field>
+        <field name="water_source">treated</field>
+        <field name="category">physical</field>
+        <field name="unit">NTU</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">0.5</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_treated_10" model="fp.water.parameter">
+        <field name="name">Colour</field>
+        <field name="water_source">treated</field>
+        <field name="category">physical</field>
+        <field name="unit">Hazen</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">5</field>
+        <field name="method">onsite</field>
+    </record>
+    <!-- Wastewater -->
+    <record id="water_param_waste_01" model="fp.water.parameter">
+        <field name="name">pH</field>
+        <field name="water_source">wastewater</field>
+        <field name="category">chemical</field>
+        <field name="unit">pH</field>
+        <field name="min_limit">5.5</field>
+        <field name="max_limit">9.0</field>
+        <field name="method">onsite</field>
+    </record>
+    <record id="water_param_waste_02" model="fp.water.parameter">
+        <field name="name">BOD (3 days at 27 °C)</field>
+        <field name="water_source">wastewater</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">30</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_waste_03" model="fp.water.parameter">
+        <field name="name">COD</field>
+        <field name="water_source">wastewater</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">250</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_waste_04" model="fp.water.parameter">
+        <field name="name">Total suspended solids (TSS)</field>
+        <field name="water_source">wastewater</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">100</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_waste_05" model="fp.water.parameter">
+        <field name="name">Oil and grease</field>
+        <field name="water_source">wastewater</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">10</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_waste_06" model="fp.water.parameter">
+        <field name="name">Ammoniacal nitrogen</field>
+        <field name="water_source">wastewater</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">50</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_waste_07" model="fp.water.parameter">
+        <field name="name">Total dissolved solids (TDS)</field>
+        <field name="water_source">wastewater</field>
+        <field name="category">chemical</field>
+        <field name="unit">mg/L</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">2100</field>
+        <field name="method">lab</field>
+    </record>
+    <record id="water_param_waste_08" model="fp.water.parameter">
+        <field name="name">Temperature</field>
+        <field name="water_source">wastewater</field>
+        <field name="category">physical</field>
+        <field name="unit">°C</field>
+        <field name="min_limit">0</field>
+        <field name="max_limit">40</field>
+        <field name="method">onsite</field>
+    </record>
+</odoo>

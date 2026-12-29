@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_shift_leave_wizard_view_form" model="ir.ui.view">
+        <field name="name">fp.shift.leave.wizard.form</field>
+        <field name="model">fp.shift.leave.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Mark as Leave">
+                <group>
+                    <field name="roster_ids" invisible="1"/>
+                    <field name="reason" placeholder="e.g. Sick leave, Weekly rest day, Personal work..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm_leave" string="Confirm" type="object"
+                            class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
+

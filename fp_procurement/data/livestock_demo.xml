@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="base.main_company" model="res.company">
+            <field name="fp_carcass_enabled" eval="True"/>
+            <field name="fp_livestock_enabled" eval="True"/>
+        </record>
+
+        <record id="demo_vendor_livestock" model="res.partner">
+            <field name="name">Green Valley Livestock Farm</field>
+            <field name="is_company" eval="True"/>
+            <field name="supplier_rank">1</field>
+            <field name="city">Nashik</field>
+        </record>
+
+        <!-- The order the animals were bought on -->
+        <record id="demo_product_live_cattle" model="product.product">
+            <field name="name">Live Cattle</field>
+            <field name="fp_is_animal" eval="True"/>
+        </record>
+        <record id="demo_product_live_goat" model="product.product">
+            <field name="name">Live Goat</field>
+            <field name="fp_is_animal" eval="True"/>
+        </record>
+        <record id="demo_product_live_broiler" model="product.product">
+            <field name="name">Live Broiler</field>
+            <field name="fp_is_animal" eval="True"/>
+        </record>
+        <record id="demo_purchase_livestock" model="purchase.order">
+            <field name="partner_id" ref="demo_vendor_livestock"/>
+            <field name="order_line" eval="[
+                (0, 0, {'product_id': ref('demo_product_live_cattle'), 'product_qty': 4, 'price_unit': 900.0}),
+                (0, 0, {'product_id': ref('demo_product_live_goat'), 'product_qty': 2, 'price_unit': 120.0}),
+                (0, 0, {'product_id': ref('demo_product_live_broiler'), 'product_qty': 1000, 'price_unit': 2.5}),
+            ]"/>
+        </record>
+        <function model="purchase.order" name="button_confirm">
+            <value eval="[ref('demo_purchase_livestock')]"/>
+        </function>
+
+        <!-- A lot that has been inspected: two fit animals, one rejected, carcasses already created -->
+        <record id="demo_livestock_intake_1" model="livestock.intake">
+            <field name="partner_id" ref="demo_vendor_livestock"/>
+            <field name="purchase_id" ref="demo_purchase_livestock"/>
+            <field name="species">cattle</field>
+            <field name="holding_reference">MH-NSK-20481</field>
+            <field name="declared_count">4</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'product_id': ref('demo_product_live_cattle'), 'tag_number': 'IN-448201', 'sex': 'male', 'live_weight': 462.0, 'health_check_result': 'fit'}),
+                (0, 0, {'product_id': ref('demo_product_live_cattle'), 'tag_number': 'IN-448202', 'sex': 'male', 'live_weight': 448.5, 'health_check_result': 'fit'}),
+                (0, 0, {'product_id': ref('demo_product_live_cattle'), 'tag_number': 'IN-448203', 'sex': 'female', 'live_weight': 391.0, 'health_check_result': 'rejected', 'outcome': 'separate_slaughter', 'rejection_reason_id': ref('reason_animal_lameness'), 'note': 'Lame, not fit for processing'}),
+            ]"/>
+        </record>
+        <function model="livestock.intake" name="action_start_lairage">
+            <value eval="[ref('demo_livestock_intake_1')]"/>
+        </function>
+        <function model="fp.quality.check.line" name="write">
+            <value model="fp.quality.check.line" eval="obj().search([('check_id.livestock_intake_id', '=', ref('demo_livestock_intake_1'))]).ids"/>
+            <value eval="{'result_select': 'pass'}"/>
+        </function>
+        <function model="fp.quality.check.line" name="write">
+            <value model="fp.quality.check.line" eval="obj().search([('check_id.livestock_line_id.tag_number', '=', 'IN-448203')]).ids"/>
+            <value eval="{'result_select': 'fail'}"/>
+        </function>
+        <function model="fp.quality.check" name="action_validate">
+            <value model="fp.quality.check" eval="obj().search([('livestock_intake_id', '=', ref('demo_livestock_intake_1'))]).ids"/>
+        </function>
+        <function model="livestock.intake" name="action_create_carcasses">
+            <value eval="[ref('demo_livestock_intake_1')]"/>
+        </function>
+
+
+        <!-- Inspection: the first carcass passes and becomes a lot in stock, the second is passed after trimming and waits for the trimmed part to be disposed of -->
+        <function model="carcass.intake" name="write">
+            <value model="carcass.intake" eval="obj().search([('carcass_number', '=', 'IN-448201')]).ids"/>
+            <value eval="{'hot_weight': 268.0, 'cold_weight': 262.5, 'grade': 'A', 'chill_temperature': 3.0, 'inspection_result': 'passed'}"/>
+        </function>
+        <function model="fp.quality.check.line" name="write">
+            <value model="fp.quality.check.line" eval="obj().search([('check_id.carcass_id.carcass_number', '=', 'IN-448201')]).ids"/>
+            <value eval="{'result_select': 'pass'}"/>
+        </function>
+        <function model="fp.quality.check" name="action_validate">
+            <value model="fp.quality.check" eval="obj().search([('carcass_id.carcass_number', '=', 'IN-448201')]).ids"/>
+        </function>
+        <function model="carcass.intake" name="write">
+            <value model="carcass.intake" eval="obj().search([('carcass_number', '=', 'IN-448202')]).ids"/>
+            <value eval="{'hot_weight': 255.0, 'cold_weight': 250.0, 'rejected_weight': 18.0, 'grade': 'B', 'chill_temperature': 3.5, 'inspection_result': 'partial', 'rejection_reason_id': ref('reason_parasite'), 'rejection_reason': 'Liver fluke lesions, liver and part of the forequarter removed'}"/>
+        </function>
+        <function model="fp.quality.check.line" name="write">
+            <value model="fp.quality.check.line" eval="obj().search([('check_id.carcass_id.carcass_number', '=', 'IN-448202')]).ids"/>
+            <value eval="{'result_select': 'pass'}"/>
+        </function>
+        <function model="fp.quality.check.line" name="write">
+            <value model="fp.quality.check.line" eval="obj().search([('check_id.carcass_id.carcass_number', '=', 'IN-448202'), ('parameter_id.code', '=', 'carcass_lesions')]).ids"/>
+            <value eval="{'result_select': 'fail'}"/>
+        </function>
+        <!-- the failed check asks how the carcass is decided (the Carcass Decision wizard) -->
+        <record id="demo_carcass_decision_448202" model="carcass.check.result.wizard" forcecreate="0">
+            <field name="check_id" model="fp.quality.check" search="[('carcass_id.carcass_number', '=', 'IN-448202')]"/>
+            <field name="inspection_result">partial</field>
+            <field name="rejected_weight">18.0</field>
+            <field name="rejection_reason_id" ref="reason_parasite"/>
+            <field name="rejection_reason">Liver fluke lesions, liver and part of the forequarter removed</field>
+        </record>
+        <function model="carcass.check.result.wizard" name="action_confirm">
+            <value eval="[ref('demo_carcass_decision_448202')]"/>
+        </function>
+
+        <!-- A second lot still waiting in lairage -->
+        <record id="demo_livestock_intake_2" model="livestock.intake">
+            <field name="partner_id" ref="demo_vendor_livestock"/>
+            <field name="purchase_id" ref="demo_purchase_livestock"/>
+            <field name="species">goat</field>
+            <field name="holding_reference">MH-NSK-20990</field>
+            <field name="declared_count">2</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'product_id': ref('demo_product_live_goat'), 'tag_number': 'GT-7101', 'live_weight': 34.0}),
+                (0, 0, {'product_id': ref('demo_product_live_goat'), 'tag_number': 'GT-7102', 'live_weight': 31.5}),
+            ]"/>
+        </record>
+        <function model="livestock.intake" name="action_start_lairage">
+            <value eval="[ref('demo_livestock_intake_2')]"/>
+        </function>
+
+
+        <!-- Poultry arrives by batch: one line per crate load, counted together, with the birds that died on the way -->
+        <record id="demo_gate_entry_poultry" model="gate.entry">
+            <field name="inspection_skipped" eval="True"/>
+            <field name="state">weighing</field>
+            <field name="vehicle_number">MH15GH7788</field>
+            <field name="vehicle_type">truck</field>
+            <field name="driver_name">Prakash Jadhav</field>
+            <field name="driver_mobile">+91 9822001144</field>
+            <field name="transporter">Green Valley Transport</field>
+            <field name="partner_id" ref="demo_vendor_livestock"/>
+            <field name="purchase_id" ref="demo_purchase_livestock"/>
+            <field name="material_description">Live broilers, 2 crate loads</field>
+            <field name="package_count">80</field>
+            <field name="declared_qty">1000.0</field>
+        </record>
+        <record id="demo_weighbridge_ticket_poultry" model="weighbridge.ticket">
+            <field name="gate_entry_id" ref="demo_gate_entry_poultry"/>
+            <field name="gross_weight">3300.0</field>
+            <field name="tare_weight">1400.0</field>
+            <field name="state">done</field>
+            <field name="weight_source">manual</field>
+        </record>
+        <record id="demo_livestock_intake_poultry" model="livestock.intake">
+            <field name="partner_id" ref="demo_vendor_livestock"/>
+            <field name="gate_entry_id" ref="demo_gate_entry_poultry"/>
+            <field name="species">poultry</field>
+            <field name="holding_reference">MH-NSK-31002</field>
+            <field name="declared_count">1000</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'product_id': ref('demo_product_live_broiler'), 'tag_number': 'PB-0101', 'animal_count': 520, 'dead_count': 6, 'live_weight': 988.0, 'health_check_result': 'fit'}),
+                (0, 0, {'product_id': ref('demo_product_live_broiler'), 'tag_number': 'PB-0102', 'animal_count': 480, 'dead_count': 3, 'live_weight': 902.4, 'health_check_result': 'fit'}),
+            ]"/>
+        </record>
+        <function model="livestock.intake" name="action_start_lairage">
+            <value eval="[ref('demo_livestock_intake_poultry')]"/>
+        </function>
+        <function model="fp.quality.check.line" name="write">
+            <value model="fp.quality.check.line" eval="obj().search([('check_id.livestock_intake_id', '=', ref('demo_livestock_intake_poultry'))]).ids"/>
+            <value eval="{'result_select': 'pass'}"/>
+        </function>
+        <function model="fp.quality.check" name="action_validate">
+            <value model="fp.quality.check" eval="obj().search([('livestock_intake_id', '=', ref('demo_livestock_intake_poultry'))]).ids"/>
+        </function>
+        <function model="livestock.intake" name="action_create_carcasses">
+            <value eval="[ref('demo_livestock_intake_poultry')]"/>
+        </function>
+
+        <!-- A carcass received without a live intake (carcass-only plant) -->
+        <record id="demo_carcass_external" model="carcass.intake">
+            <field name="partner_id" ref="demo_vendor_livestock"/>
+            <field name="species">pig</field>
+            <field name="carcass_number">EXT-5521</field>
+            <field name="hot_weight">86.0</field>
+            <field name="cold_weight">84.2</field>
+            <field name="grade">B</field>
+            <field name="chill_temperature">3.5</field>
+        </record>
+        <!-- ... which the inspector has retained while the decision is made -->
+        <function model="carcass.intake" name="write">
+            <value eval="[ref('demo_carcass_external')]"/>
+            <value eval="{'rejection_reason_id': ref('reason_contamination'), 'rejection_reason': 'Faecal contamination on the hind quarter, waiting for the vet'}"/>
+        </function>
+        <function model="carcass.intake" name="action_retain">
+            <value eval="[ref('demo_carcass_external')]"/>
+        </function>
+    </data>
+</odoo>

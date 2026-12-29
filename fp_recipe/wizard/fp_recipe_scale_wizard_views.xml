@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_recipe_scale_wizard_view_form" model="ir.ui.view">
+        <field name="name">fp.recipe.scale.wizard.form</field>
+        <field name="model">fp.recipe.scale.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Scale Recipe">
+                <group>
+                    <group>
+                        <field name="version_id" readonly="1"/>
+                        <field name="mode" widget="radio"/>
+                        <label for="wanted_output_qty" invisible="mode != 'output'"/>
+                        <div class="o_row" invisible="mode != 'output'">
+                            <field name="wanted_output_qty"/>
+                            <field name="output_uom_id"/>
+                        </div>
+                        <field name="limiting_line_id" invisible="mode != 'ingredient'" required="mode == 'ingredient'"/>
+                        <label for="available_qty" invisible="mode != 'ingredient'"/>
+                        <div class="o_row" invisible="mode != 'ingredient'">
+                            <field name="available_qty"/>
+                            <field name="ingredient_uom_id"/>
+                        </div>
+                    </group>
+                    <group string="Result">
+                        <field name="scale_factor"/>
+                        <label for="resulting_output_qty"/>
+                        <div class="o_row">
+                            <field name="resulting_output_qty"/>
+                            <field name="resulting_uom_id"/>
+                        </div>
+                        <field name="limiting_product_id" invisible="not limiting_product_id"/>
+                    </group>
+                </group>
+                <field name="line_ids" nolabel="1">
+                    <list decoration-warning="is_limiting">
+                        <field name="line_type"/>
+                        <field name="product_id"/>
+                        <field name="base_qty"/>
+                        <field name="scaled_qty"/>
+                        <field name="uom_id"/>
+                        <field name="is_limiting"/>
+                    </list>
+                </field>
+                <footer>
+                    <button string="Close" special="cancel" class="btn-primary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

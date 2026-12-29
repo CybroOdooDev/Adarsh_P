@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_fp_incident" model="ir.actions.report">
+        <field name="name">Incident Report</field>
+        <field name="model">fp.incident</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_safety.report_fp_incident</field>
+        <field name="print_report_name">'Incident - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_fp_incident"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_fp_incident_recall" model="ir.actions.report">
+        <field name="name">Recall Customer List</field>
+        <field name="model">fp.incident</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fp_safety.report_fp_incident_recall</field>
+        <field name="print_report_name">'Recall - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_fp_incident"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_fp_incident">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Food Safety Incident <span t-field="o.name"/></h2>
+                        <h4 t-field="o.title"/>
+                        <table class="table table-sm table-borderless mb-3">
+                            <tr>
+                                <td><strong>Discovered:</strong> <span t-field="o.discovered_on"/></td>
+                                <td><strong>Plant / area:</strong> <span t-field="o.plant_id"/> <span t-field="o.area"/></td>
+                                <td><strong>Status:</strong> <span t-field="o.state"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Category:</strong> <span t-field="o.category"/></td>
+                                <td><strong>Severity:</strong> <span t-field="o.severity"/></td>
+                                <td><strong>Consumer risk:</strong> <span t-field="o.consumer_risk"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Source:</strong> <span t-field="o.source"/> <span t-field="o.source_name"/></td>
+                                <td><strong>Lead:</strong> <span t-field="o.lead_id"/></td>
+                                <td><strong>Market action:</strong> <span t-field="o.market_action"/></td>
+                            </tr>
+                        </table>
+                        <h5>Description</h5><p t-field="o.description"/>
+                        <t t-if="o.immediate_action"><h5>Immediate action</h5><p t-field="o.immediate_action"/></t>
+                        <t t-if="o.lot_ids">
+                            <h5>Affected lots</h5>
+                            <table class="table table-sm">
+                                <thead><tr><th>Lot</th><th>Product</th><th class="text-end">In stock</th>
+                                    <th class="text-end">Delivered</th><th>Hold</th><th>Disposition</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="o.lot_ids" t-as="l">
+                                        <td><span t-field="l.lot_id"/></td><td><span t-field="l.product_id"/></td>
+                                        <td class="text-end"><span t-field="l.in_stock_qty"/></td>
+                                        <td class="text-end"><span t-field="l.delivered_qty"/></td>
+                                        <td><span t-field="l.hold_state"/></td><td><span t-field="l.disposition"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-if="o.root_cause"><h5>Root cause</h5><p t-field="o.root_cause"/></t>
+                        <p t-if="o.ncr_id"><strong>NCR:</strong> <span t-field="o.ncr_id"/> (CAPA: <span t-field="o.capa_id"/> - <span t-field="o.capa_state"/>)</p>
+                        <t t-if="o.recall_line_ids">
+                            <p><strong>Recall:</strong> <span t-field="o.recall_confirmed_count"/> of <span t-esc="len(o.recall_line_ids)"/>
+                                customer lines confirmed, <span t-esc="'%.1f' % o.recall_effectiveness + ' %'"/> of delivered quantity recovered.</p>
+                        </t>
+                        <h5>Timeline</h5>
+                        <table class="table table-sm">
+                            <tbody>
+                                <tr t-foreach="o.log_ids.sorted('date')" t-as="e">
+                                    <td style="width: 22%"><span t-field="e.date"/></td><td style="width: 18%"><span t-field="e.user_id"/></td>
+                                    <td style="width: 14%"><span t-field="e.kind"/></td><td><span t-field="e.text"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <t t-if="o.lessons_learned"><h5>Lessons learned</h5><p t-field="o.lessons_learned"/></t>
+                        <div class="row mt-5">
+                            <div class="col-6">Incident lead: ____________________</div>
+                            <div class="col-6">Food safety manager: ____________________</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_fp_incident_recall">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2><span t-field="o.market_action"/>: <span t-field="o.name"/></h2>
+                        <p><span t-field="o.title"/></p>
+                        <table class="table table-sm">
+                            <thead><tr><th>Customer</th><th>Lot</th><th>Product</th><th class="text-end">Delivered</th>
+                                <th>Contacted</th><th>Confirmed</th><th class="text-end">Returned</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="o.recall_line_ids" t-as="r">
+                                    <td><span t-field="r.partner_id"/></td><td><span t-field="r.lot_id"/></td>
+                                    <td><span t-field="r.product_id"/></td><td class="text-end"><span t-field="r.delivered_qty"/></td>
+                                    <td><span t-field="r.contacted_on"/></td><td><span t-esc="'Yes' if r.confirmed else 'No'"/></td>
+                                    <td class="text-end"><span t-field="r.returned_qty"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p>Recovered: <strong t-esc="'%.1f' % o.recall_effectiveness + ' %'"/> of the delivered quantity.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

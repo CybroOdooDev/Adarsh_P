@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sampling points -->
+    <record id="view_fp_em_site_list" model="ir.ui.view">
+        <field name="name">fp.em.site.list</field>
+        <field name="model">fp.em.site</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="area_hold" decoration-warning="is_due">
+                <field name="code"/>
+                <field name="plant_id" optional="hide"/>
+                <field name="line_id"/>
+                <field name="zone"/>
+                <field name="sample_type"/>
+                <field name="frequency"/>
+                <field name="last_sample_date"/>
+                <field name="next_due_date"/>
+                <field name="is_due" column_invisible="True"/>
+                <field name="area_hold" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fp_em_site_form" model="ir.ui.view">
+        <field name="name">fp.em.site.form</field>
+        <field name="model">fp.em.site</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_create_sample" string="Create Sample" type="object" class="btn-primary"/>
+                    <button name="action_release_hold" string="Release Area from Hold" type="object"
+                            invisible="not area_hold" groups="fp_base.group_fp_qa_manager,fp_safety.group_fp_food_safety"
+                            confirm="Release this area from hold? Make sure the investigation and the re-test are complete."/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_samples" type="object" class="oe_stat_button" icon="fa-flask">
+                            <field name="sample_count" widget="statinfo" string="EM Samples"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Area on Hold" bg_color="text-bg-danger" invisible="not area_hold"/>
+                    <widget name="web_ribbon" title="Sample Due" bg_color="text-bg-warning"
+                            invisible="area_hold or not is_due"/>
+                    <div class="oe_title">
+                        <h1><field name="code"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="plant_id"/>
+                            <field name="line_id" readonly="not plant_id" options="{'no_create': True}"/>
+                            <field name="zone"/>
+                            <field name="sample_type"/>
+                        </group>
+                        <group>
+                            <field name="frequency"/>
+                            <field name="responsible_id"/>
+                            <field name="last_sample_date"/>
+                            <field name="next_due_date"/>
+                            <field name="is_due" invisible="1"/>
+                            <field name="area_hold" invisible="1"/>
+                            <field name="active" invisible="1"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Tests" name="tests">
+                            <field name="test_ids">
+                                <list editable="bottom">
+                                    <field name="organism_id"/>
+                                    <field name="unit"/>
+                                    <field name="target_limit"/>
+                                    <field name="alert_limit"/>
+                                    <field name="action_limit"/>
+                                    <field name="reference_standard"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="note" placeholder="Sampling method, swab area, cleaning schedule..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_fp_em_site_search" model="ir.ui.view">
+        <field name="name">fp.em.site.search</field>
+        <field name="model">fp.em.site</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="line_id"/>
+                <field name="plant_id"/>
+                <filter name="on_hold" string="Area on Hold" domain="[('area_hold', '=', True)]"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_zone" string="Zone" context="{'group_by': 'zone'}"/>
+                    <filter name="group_type" string="Sample Type" context="{'group_by': 'sample_type'}"/>
+                    <filter name="group_area" string="Area" context="{'group_by': 'line_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_fp_em_site" model="ir.actions.act_window">
+        <field name="name">Sampling Points</field>
+        <field name="res_model">fp.em.site</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

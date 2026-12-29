@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fp_qc_parameter_view_form" model="ir.ui.view">
+        <field name="name">fp.qc.parameter.form.shelf.life</field>
+        <field name="model">fp.qc.parameter</field>
+        <field name="inherit_id" ref="fp_base.fp_qc_parameter_view_form"/>
+        <field name="arch" type="xml">
+            <field name="uom_name" position="after">
+                <field name="is_shelf_life" groups="fp_recipe.group_fp_recipe_shelf_life"/>
+                <field name="shelf_life_test_type" invisible="not is_shelf_life" required="is_shelf_life" groups="fp_recipe.group_fp_recipe_shelf_life"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="fp_qc_parameter_view_list" model="ir.ui.view">
+        <field name="name">fp.qc.parameter.list.shelf.life</field>
+        <field name="model">fp.qc.parameter</field>
+        <field name="inherit_id" ref="fp_base.fp_qc_parameter_view_list"/>
+        <field name="arch" type="xml">
+            <field name="uom_name" position="after">
+                <field name="is_shelf_life" optional="show" groups="fp_recipe.group_fp_recipe_shelf_life"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="fp_qc_parameter_view_search" model="ir.ui.view">
+        <field name="name">fp.qc.parameter.search.shelf.life</field>
+        <field name="model">fp.qc.parameter</field>
+        <field name="inherit_id" ref="fp_base.fp_qc_parameter_view_search"/>
+        <field name="arch" type="xml">
+            <filter name="inactive" position="before">
+                <filter name="shelf_life" string="Shelf-Life Study" domain="[('is_shelf_life', '=', True)]" groups="fp_recipe.group_fp_recipe_shelf_life"/>
+            </filter>
+        </field>
+    </record>
+</odoo>

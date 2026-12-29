@@ -1,0 +1,41 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fp_production_mrp_production_user,mrp.production food processing user,mrp.model_mrp_production,fp_base.group_fp_user,1,0,0,0
+access_fp_process_stage_user,fp.process.stage user,model_fp_process_stage,fp_base.group_fp_user,1,1,0,0
+access_fp_process_stage_admin,fp.process.stage admin,model_fp_process_stage,base.group_system,1,1,1,1
+access_fp_process_stage_parameter_user,fp.process.stage.parameter user,model_fp_process_stage_parameter,fp_base.group_fp_user,1,0,0,0
+access_fp_process_stage_parameter_admin,fp.process.stage.parameter admin,model_fp_process_stage_parameter,base.group_system,1,1,1,1
+access_fp_process_reading_user,fp.process.reading user,model_fp_process_reading,fp_base.group_fp_user,1,1,1,1
+access_fp_process_reading_admin,fp.process.reading admin,model_fp_process_reading,base.group_system,1,1,1,1
+access_fp_production_stock_lot_user,stock.lot food processing user,stock.model_stock_lot,fp_base.group_fp_user,1,0,0,0
+access_fp_process_stage_override_manager,fp.process.stage.override manager,model_fp_process_stage_override,fp_base.group_fp_manager,1,1,1,1
+access_fp_production_waste_user,fp.production.waste user,model_fp_production_waste,fp_base.group_fp_user,1,1,1,1
+access_fp_waste_category_user,fp.waste.category user,model_fp_waste_category,fp_base.group_fp_user,1,0,0,0
+access_fp_waste_category_manager,fp.waste.category manager,model_fp_waste_category,fp_base.group_fp_manager,1,1,1,1
+access_fp_waste_disposal_user,fp.waste.disposal user,model_fp_waste_disposal,fp_base.group_fp_user,1,0,0,0
+access_fp_waste_disposal_manager,fp.waste.disposal manager,model_fp_waste_disposal,fp_base.group_fp_manager,1,1,1,1
+access_fp_stage_stop_user,fp.stage.stop user,model_fp_stage_stop,fp_base.group_fp_user,1,1,1,1
+access_fp_production_productivity_user,mrp.workcenter.productivity food processing user,mrp.model_mrp_workcenter_productivity,fp_base.group_fp_user,1,0,0,0
+access_fp_production_productivity_loss_user,mrp.workcenter.productivity.loss food processing user,mrp.model_mrp_workcenter_productivity_loss,fp_base.group_fp_user,1,0,0,0
+access_fp_production_productivity_loss_type_user,mrp.workcenter.productivity.loss.type food processing user,mrp.model_mrp_workcenter_productivity_loss_type,fp_base.group_fp_user,1,0,0,0
+
+access_fp_production_workcenter_user,mrp.workcenter food processing user,mrp.model_mrp_workcenter,fp_base.group_fp_user,1,0,0,0
+access_fp_weigh_line_user,fp.weigh.line user,model_fp_weigh_line,fp_base.group_fp_user,1,1,1,0
+access_fp_weigh_line_manager,fp.weigh.line manager,model_fp_weigh_line,fp_base.group_fp_manager,1,1,1,1
+access_fp_weigh_line_admin,fp.weigh.line admin,model_fp_weigh_line,base.group_system,1,1,1,1
+access_fp_weigh_approval_wizard_manager,fp.weigh.approval.wizard manager,model_fp_weigh_approval_wizard,fp_base.group_fp_manager,1,1,1,1
+access_fp_weigh_approval_wizard_admin,fp.weigh.approval.wizard admin,model_fp_weigh_approval_wizard,base.group_system,1,1,1,1
+access_fp_disassembly_user,fp.disassembly user,model_fp_disassembly,fp_base.group_fp_user,1,1,1,0
+access_fp_disassembly_manager,fp.disassembly manager,model_fp_disassembly,fp_base.group_fp_manager,1,1,1,1
+access_fp_disassembly_admin,fp.disassembly admin,model_fp_disassembly,base.group_system,1,1,1,1
+access_fp_disassembly_line_user,fp.disassembly.line user,model_fp_disassembly_line,fp_base.group_fp_user,1,1,1,1
+access_fp_disassembly_line_admin,fp.disassembly.line admin,model_fp_disassembly_line,base.group_system,1,1,1,1
+access_fp_packing_order_user,fp.packing.order user,model_fp_packing_order,fp_base.group_fp_user,1,1,1,0
+access_fp_packing_order_manager,fp.packing.order manager,model_fp_packing_order,fp_base.group_fp_manager,1,1,1,1
+access_fp_packing_order_admin,fp.packing.order admin,model_fp_packing_order,base.group_system,1,1,1,1
+access_fp_packing_packaging_line_user,fp.packing.packaging.line user,model_fp_packing_packaging_line,fp_base.group_fp_user,1,1,1,1
+access_fp_packing_packaging_line_admin,fp.packing.packaging.line admin,model_fp_packing_packaging_line,base.group_system,1,1,1,1
+access_fp_rework_order_user,fp.rework.order user,model_fp_rework_order,fp_base.group_fp_user,1,1,1,0
+access_fp_rework_order_manager,fp.rework.order manager,model_fp_rework_order,fp_base.group_fp_manager,1,1,1,1
+access_fp_rework_order_admin,fp.rework.order admin,model_fp_rework_order,base.group_system,1,1,1,1
+access_fp_rework_added_line_user,fp.rework.added.line user,model_fp_rework_added_line,fp_base.group_fp_user,1,1,1,1
+access_fp_rework_added_line_admin,fp.rework.added.line admin,model_fp_rework_added_line,base.group_system,1,1,1,1

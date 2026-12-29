@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Environmental monitoring organisms and limits by zone. Limits are defaults; QA sets the rest per zone. -->
+    <record id="em_org_tpc" model="fp.em.organism">
+        <field name="name">Total Plate Count</field>
+        <field name="unit">CFU/swab</field>
+        <field name="default_alert_limit">50</field>
+        <field name="default_action_limit">100</field>
+    </record>
+    <record id="em_org_enterobacteriaceae" model="fp.em.organism">
+        <field name="name">Enterobacteriaceae</field>
+        <field name="unit">CFU/swab</field>
+        <field name="default_alert_limit">5</field>
+        <field name="default_action_limit">10</field>
+    </record>
+    <record id="em_org_yeast_mould" model="fp.em.organism">
+        <field name="name">Yeast and Mould</field>
+        <field name="unit">CFU/swab</field>
+        <field name="default_alert_limit">10</field>
+        <field name="default_action_limit">20</field>
+    </record>
+    <record id="em_org_listeria_spp" model="fp.em.organism">
+        <field name="name">Listeria species</field>
+        <field name="unit">detected (0 = absent)</field>
+        <field name="is_pathogen">True</field>
+        <field name="default_alert_limit">0</field>
+        <field name="default_action_limit">0</field>
+    </record>
+    <record id="em_org_salmonella" model="fp.em.organism">
+        <field name="name">Salmonella</field>
+        <field name="unit">detected (0 = absent)</field>
+        <field name="is_pathogen">True</field>
+        <field name="default_alert_limit">0</field>
+        <field name="default_action_limit">0</field>
+    </record>
+    <record id="em_org_ecoli" model="fp.em.organism">
+        <field name="name">E. coli</field>
+        <field name="unit">CFU/cm2</field>
+        <field name="test_method">ISO 16649</field>
+        <field name="incubation">44 C / 24 h</field>
+        <field name="incubation_hours">24</field>
+        <field name="default_alert_limit">1</field>
+        <field name="default_action_limit">10</field>
+    </record>
+    <record id="em_org_listeria_mono" model="fp.em.organism">
+        <field name="name">Listeria monocytogenes</field>
+        <field name="unit">detected (0 = absent)</field>
+        <field name="is_pathogen">True</field>
+        <field name="test_method">ISO 11290-1</field>
+        <field name="incubation">30-37 C / 24-48 h</field>
+        <field name="incubation_hours">48</field>
+        <field name="default_alert_limit">0</field>
+        <field name="default_action_limit">0</field>
+    </record>
+    <record id="em_org_staph" model="fp.em.organism">
+        <field name="name">Staphylococcus aureus</field>
+        <field name="unit">CFU/cm2</field>
+        <field name="test_method">ISO 6888-1</field>
+        <field name="incubation">37 C / 48 h</field>
+        <field name="incubation_hours">48</field>
+        <field name="default_alert_limit">10</field>
+        <field name="default_action_limit">20</field>
+    </record>
+    <record id="em_org_atp" model="fp.em.organism">
+        <field name="name">ATP bioluminescence</field>
+        <field name="unit">RLU</field>
+        <field name="test_method">ATP luminometer (rapid post-cleaning check)</field>
+        <field name="incubation">None (immediate reading)</field>
+        <field name="default_alert_limit">150</field>
+        <field name="default_action_limit">300</field>
+    </record>
+
+    <!-- Pathogens: absent in every zone. Other limits are set by QA per zone. -->
+    <record id="em_limit_listeria_1" model="fp.em.limit">
+        <field name="zone">1</field><field name="organism_id" ref="em_org_listeria_spp"/>
+        <field name="reference_standard">fssai</field>
+    </record>
+    <record id="em_limit_listeria_2" model="fp.em.limit">
+        <field name="zone">2</field><field name="organism_id" ref="em_org_listeria_spp"/>
+        <field name="reference_standard">fssai</field>
+    </record>
+    <record id="em_limit_salmonella_1" model="fp.em.limit">
+        <field name="zone">1</field><field name="organism_id" ref="em_org_salmonella"/>
+        <field name="reference_standard">fssai</field>
+    </record>
+    <record id="em_limit_salmonella_2" model="fp.em.limit">
+        <field name="zone">2</field><field name="organism_id" ref="em_org_salmonella"/>
+        <field name="reference_standard">fssai</field>
+    </record>
+
+    <record id="ir_cron_fp_em_samples" model="ir.cron">
+        <field name="name">Food Processing: plan environmental monitoring and water samples</field>
+        <field name="model_id" ref="model_fp_em_site"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_generate_samples()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

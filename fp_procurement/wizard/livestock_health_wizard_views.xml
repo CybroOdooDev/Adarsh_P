@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_livestock_health_result_wizard_form" model="ir.ui.view">
+        <field name="name">livestock.health.result.wizard.form</field>
+        <field name="model">livestock.health.result.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Health Result">
+                <field name="all_failed" invisible="1"/>
+                <div class="alert alert-warning" role="alert">
+                    <field name="failed_tests" readonly="1" class="fw-bold"/> failed.
+                    <span invisible="not all_failed">Every test failed, so the batch is rejected.</span>
+                    <span invisible="all_failed">Some tests passed and some failed: choose what happens to the batch.</span>
+                </div>
+                <group>
+                    <field name="health_result" widget="radio"/>
+                    <field name="rejection_reason_id" options="{'no_create': True}"
+                           invisible="health_result == 'dead'" required="health_result in ('held', 'rejected')"/>
+                    <field name="outcome" invisible="health_result != 'rejected'" required="health_result == 'rejected'"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Validate" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="view_carcass_check_result_wizard_form" model="ir.ui.view">
+        <field name="name">carcass.check.result.wizard.form</field>
+        <field name="model">carcass.check.result.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Carcass Decision">
+                <div class="alert alert-warning" role="alert">
+                    <field name="failed_tests" readonly="1" class="fw-bold"/> failed: choose what happens to the carcass.
+                </div>
+                <group>
+                    <field name="inspection_result" widget="radio"/>
+                    <field name="rejected_weight" invisible="inspection_result != 'partial'"
+                           required="inspection_result == 'partial'"/>
+                    <field name="rejection_reason_id" options="{'no_create': True}" required="1"/>
+                    <field name="rejection_reason"/>
+                </group>
+                <footer>
+                    <button name="action_confirm" string="Validate" type="object" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
