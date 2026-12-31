@@ -31,7 +31,7 @@
 
     <!-- Portal List View: My Collection Orders -->
     <template id="portal_my_collection_orders" name="My Collection Orders">
-        <t t-call="portal.portal_layout">
+        <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
             <t t-set="breadcrumbs_searchbar" t-value="True"/>
             <t t-call="portal.portal_searchbar">
                 <t t-set="title">Collection Orders</t>
@@ -357,7 +357,7 @@
 
     <!-- Portal List View: My Contracts -->
     <template id="portal_my_contracts" name="My Contracts">
-        <t t-call="portal.portal_layout">
+        <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
             <t t-set="breadcrumbs_searchbar" t-value="True"/>
             <t t-call="portal.portal_searchbar">
                 <t t-set="title">Contracts</t>
@@ -585,7 +585,7 @@
 
     <!-- Collection Dashboard Template -->
     <template id="portal_collection_dashboard" name="Collection Dashboard">
-        <t t-call="portal.portal_layout">
+        <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
             <t t-set="breadcrumbs_searchbar" t-value="True"/>
 
             <div class="container-fluid py-4">

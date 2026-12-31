@@ -25,7 +25,7 @@
  *   5. The UI is updated optimistically.
  *   6. A POST is attempted. If it succeeds the queue entry is removed.
  *   7. If offline (or request fails), the entry stays queued.
- *   8. navigator.onLine / online event + SW postMessage trigger retry.
+ *   8. navigator.onLine / online event trigger retry.
  */
 
 'use strict';
@@ -1204,12 +1204,6 @@ async function init() {
       .catch(() => {});
   } else if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/driver/app/sw.js', { scope: '/driver/app' })
-      .then(() => {
-        // Listen for SW sync trigger
-        navigator.serviceWorker.addEventListener('message', (e) => {
-          if (e.data && e.data.type === 'SYNC_QUEUE') syncQueue();
-        });
-      })
       .catch((err) => console.warn('[wm-driver] SW registration failed:', err));
   }
 

@@ -36,11 +36,11 @@ class WmWasteCategory(models.Model):
     _order = 'sequence, name'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'wm.audit.mixin']
 
-    name = fields.Char(help='Provides information about name', required=True)
-    code = fields.Char(help='Provides information about code')
-    sequence = fields.Integer(help='Provides information about sequence', default=10)
-    active = fields.Boolean(help='Provides information about active', default=True)
-    company_id = fields.Many2one('res.company', help='Provides information about company', default=lambda self: self.env.company)
+    name = fields.Char(help='Name of the waste category.', required=True)
+    code = fields.Char(help='Short code identifying the waste category.')
+    sequence = fields.Integer(help='Display order of the waste category.', default=10)
+    active = fields.Boolean(help='Uncheck to archive this waste category.', default=True)
+    company_id = fields.Many2one('res.company', help='Company this waste category belongs to.', default=lambda self: self.env.company)
     material_ids = fields.Many2many(
         'product.product',
         string='Available Materials'

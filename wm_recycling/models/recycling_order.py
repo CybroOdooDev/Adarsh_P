@@ -18,7 +18,7 @@
 #    If not, see <https://www.gnu.org/licenses/>.
 #
 #############################################################################
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 
@@ -181,24 +181,29 @@ class RecyclingOrder(models.Model):
         available internal stock location.
         """
         stock_loc = self.env.ref('stock.stock_location_stock', raise_if_not_found=False)
-        if stock_loc and stock_loc.exists():
+        if stock_loc:
             return stock_loc.id
         return self.env['stock.location'].search([('usage', '=', 'internal')], limit=1).id
 
     # ── Compute Methods ──────────────────────────────────────────────────────
 
-    @api.depends('waste_batch_id.line_ids.remaining_qty', 'waste_batch_id.line_ids.quantity', 'waste_batch_id.batch_type', 'waste_batch_id.status')
+    @api.depends('waste_batch_id.line_ids.remaining_qty', 'waste_batch_id.line_ids.quantity', 'waste_batch_id.sorted_batch_ids')
     def _compute_input_qty(self):
         """
         Derive the total input quantity from the linked waste batch's received
         quantity, populating the recycling order's source mass figure for yield
         calculation.
+
+        Sorting a batch without splitting it marks its lines as fully sorted
+        while the waste stays in the batch: all of it is still there to
+        recycle, whatever the status of the batch. Once a batch is split, the
+        sorted waste is in its child batches and only the rest counts.
         """
         for order in self:
             if order.waste_batch_id and order.waste_batch_id.line_ids:
                 batch = order.waste_batch_id
                 rem_qty = sum(batch.line_ids.mapped('remaining_qty'))
-                if rem_qty <= 0.001 and (batch.batch_type == 'sorted_material' or batch.status == 'sorted'):
+                if rem_qty <= 0.001 and not batch.sorted_batch_ids:
                     order.input_qty = sum(batch.line_ids.mapped('quantity'))
                 else:
                     order.input_qty = rem_qty
@@ -206,7 +211,7 @@ class RecyclingOrder(models.Model):
                 order.input_qty = 0.0
 
     @api.depends('line_ids.recovered_qty', 'line_ids.sale_price',
-                 'line_ids.recovery_rate', 'line_ids.uom_id', 'input_qty', 'input_uom_id',
+                 'line_ids.uom_id', 'input_qty', 'input_uom_id',
                  'category_id', 'category_id.warm_factor_co2', 'residual_qty')
     def _compute_totals(self):
         """
@@ -299,7 +304,8 @@ class RecyclingOrder(models.Model):
     @api.onchange('waste_batch_id')
     def _onchange_waste_batch_pre_fill_material(self):
         """
-        Pre-fill header material/category AND auto-create recovery lines.
+        Auto-create recovery lines (header material/category come from
+        ``_compute_product_and_category``).
         For every distinct waste material in the batch composition lines we
         look up the matching ``wm.waste.material.sort.config`` record.  If one
         exists its ``dest_product_id``, ``dest_location_id``, and
@@ -309,27 +315,11 @@ class RecyclingOrder(models.Model):
         config are skipped and reported back as a UI warning.
         """
         # ── Always clear existing (unsaved) lines on batch change ────────────
-        self.line_ids = [(5, 0, 0)]
-
-        if not self.waste_batch_id:
-            self.product_id = False
-            self.category_id = False
-            return None
+        self.line_ids = [Command.clear()]
 
         batch_lines = self.waste_batch_id.line_ids
         if not batch_lines:
-            self.product_id = False
-            self.category_id = False
             return None
-
-        # ── Pre-fill header fields (primary material) ─────────────────────────
-        haz_lines = batch_lines.filtered('hazardous')
-        primary_line = haz_lines[0] if haz_lines else batch_lines[0]
-        self.product_id = primary_line.product_id
-        if primary_line.product_id and primary_line.product_id.wm_waste_category_id:
-            self.category_id = primary_line.product_id.wm_waste_category_id.id
-        else:
-            self.category_id = False
 
         # ── Build recovery lines from sort config ─────────────────────────────
         # Iterate over distinct materials in the batch to avoid duplicate lines
@@ -354,7 +344,7 @@ class RecyclingOrder(models.Model):
                 continue
 
             dest_product = config.dest_product_id
-            new_lines.append((0, 0, {
+            new_lines.append(Command.create({
                 'product_id': dest_product.id,
                 'uom_id': dest_product.uom_id.id,
                 # Each recovery stream consumes its own batch material, not
@@ -529,12 +519,13 @@ class RecyclingOrder(models.Model):
                 if order.input_qty <= 0:
                     raise UserError(self.env._("Recycling order '%s' has no waste quantity available to process.", order.name))
 
-                lines_without_qty = order.line_ids.filtered(lambda line: not line.recovered_qty)
-                if lines_without_qty:
-                    raise UserError(
-                        self.env._("All recovery lines must have a non-zero recovered quantity before "
-                          "closing. Please fill in the recovered quantity for: %s", ', '.join(lines_without_qty.mapped('product_id.display_name')))
-                    )
+                if order.treatment_method == 'recycling':
+                    lines_without_qty = order.line_ids.filtered(lambda line: not line.recovered_qty)
+                    if lines_without_qty:
+                        raise UserError(
+                            self.env._("All recovery lines must have a non-zero recovered quantity before "
+                              "closing. Please fill in the recovered quantity for: %s", ', '.join(lines_without_qty.mapped('product_id.display_name')))
+                        )
 
                 if order.total_recovered_qty + (order.residual_qty or 0.0) > order.input_qty + 0.001:
                     raise UserError(self.env._("Cannot complete recycling order %(order_name)s: Recovered quantity (%(total_recovered_qty).3f kg) "
@@ -547,7 +538,7 @@ class RecyclingOrder(models.Model):
 
                 # ── Move process loss/residue to scrap location if any remaining ────
                 residue_qty = max(0.0, order.input_qty - order.total_recovered_qty)
-                if residue_qty > 0.001 and order.waste_batch_id and order.waste_batch_id.location_id:
+                if residue_qty > 0.001:
                     scrap_loc = order._get_scrap_location()
                     product_to_move = order.product_id or (order.waste_batch_id.line_ids and order.waste_batch_id.line_ids[0].product_id)
                     if scrap_loc and product_to_move:
@@ -564,8 +555,7 @@ class RecyclingOrder(models.Model):
                     'state': 'done',
                     'date_done': fields.Date.today(),
                 })
-                if order.waste_batch_id:
-                    order.waste_batch_id.write({'status': 'recycled'})
+                order.waste_batch_id.write({'status': 'recycled'})
 
                 # ── Post a traceability summary on the batch chatter ───────────────
                 batch = order.waste_batch_id
@@ -575,7 +565,7 @@ class RecyclingOrder(models.Model):
                 consumed_summary = ', '.join(
                     self.env._('%(qty).3f %(uom)s of %(product)s', qty=line.consumption_move_id.product_uom_qty, uom=line.consumption_move_id.uom_id.name or '', product=line.source_product_id.display_name or self.env._('waste material'))
                     for line in consumed_lines
-                ) or self.env._('(none — batch location not set)')
+                ) or self.env._('(none)')
 
                 recovered_summary = ', '.join(
                     self.env._('%(qty).3f %(uom)s of %(product)s → %(loc)s', qty=line.recovered_qty, uom=line.uom_id.name, product=line.product_id.display_name, loc=line.dest_location_id.display_name if line.dest_location_id else self.env._('no location'))
@@ -601,7 +591,7 @@ class RecyclingOrder(models.Model):
             if order.state == 'cancelled':
                 raise UserError(self.env._("Recycling order '%s' is already cancelled.", order.name))
             order.write({'state': 'cancelled'})
-            if order.waste_batch_id:
+            if order.waste_batch_id and order.waste_batch_id.status == 'recycling':
                 order.waste_batch_id.write({'status': 'received'})
 
     def action_reset_draft(self):
@@ -653,7 +643,7 @@ class RecyclingOrder(models.Model):
             'target': 'current',
             'context': {
                 'default_origin': self.name,
-                'default_order_line': [(0, 0, {
+                'default_order_line': [Command.create({
                     'product_id': line.product_id.id,
                     'product_uom_qty': line.recovered_qty,
                     'product_uom_id': line.uom_id.id,

@@ -183,7 +183,7 @@ export class WmDashboard extends Component {
         this._efficiencyChart = new window.Chart(canvas.getContext("2d"), {
             type: "doughnut",
             data: {
-                labels: ["On-Time", "Delayed"],
+                labels: [_t("On-Time"), _t("Delayed")],
                 datasets: [{
                     data: [data.on_time_pct || 0, data.delayed_pct || 0],
                     backgroundColor: ["#10B981", "#EF4444"],
@@ -303,7 +303,7 @@ export class WmDashboard extends Component {
         this._inspectionChart = new window.Chart(canvas.getContext("2d"), {
             type: "doughnut",
             data: {
-                labels: ["Passed", "Failed", "Pending"],
+                labels: [_t("Passed"), _t("Failed"), _t("Pending")],
                 datasets: [{
                     data: [data.inspection_passed, data.inspection_failed, data.inspection_pending],
                     backgroundColor: ["#10B981", "#EF4444", "#475569"],

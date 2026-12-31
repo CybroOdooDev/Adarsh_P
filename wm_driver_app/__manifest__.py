@@ -25,6 +25,7 @@
     'version': '20.0.1.0.0',
     'category': 'Industries',
     'summary': 'Offline-first PWA mobile app for drivers to log collection stop statuses',
+    'description': 'Offline-first PWA mobile app for drivers to view assigned routes and log collection stop statuses.',
     'author': 'Cybrosys Techno Solutions',
     'company': 'Cybrosys Technologies Pvt. Ltd.',
     'maintainer': 'Cybrosys Techno Solutions',
@@ -33,6 +34,8 @@
     'depends': ['wm_collection', 'wm_base'],
     'data': [
         'views/driver_app_template.xml',
+        'views/menus.xml',
+        'data/sample_data.xml',
     ],
     'images': ['static/description/banner.jpg'],
     'installable': True,

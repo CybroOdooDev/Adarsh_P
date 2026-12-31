@@ -54,7 +54,7 @@ class ReportCollectionOrderSummary(models.AbstractModel):
 
             report_data[doc.id] = {
                 'total_orders': len(orders),
-                'total_completed': len(orders.filtered(lambda o: o.state in ['completed', 'signed', 'invoiced'])),
+                'total_completed': len(orders.filtered(lambda o: o.state in ['completed', 'signed'])),
                 'total_missed': len(orders.filtered(lambda o: o.state == 'missed')),
                 'records': orders,
             }

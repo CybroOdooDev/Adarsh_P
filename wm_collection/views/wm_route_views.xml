@@ -128,42 +128,6 @@
         </field>
     </record>
 
-    <!-- View: wm.route - wm.route.graph (Graph) -->
-    <record id="view_wm_route_graph" model="ir.ui.view">
-        <field name="name">wm.route.graph</field>
-        <field name="model">wm.route</field>
-        <field name="arch" type="xml">
-            <graph string="Routes Analysis" sample="1">
-                <field name="vehicle_id" type="row"/>
-                <field name="estimated_duration" type="measure"/>
-            </graph>
-        </field>
-    </record>
-
-    <!-- View: wm.route - wm.route.pivot (Pivot) -->
-    <record id="view_wm_route_pivot" model="ir.ui.view">
-        <field name="name">wm.route.pivot</field>
-        <field name="model">wm.route</field>
-        <field name="arch" type="xml">
-            <pivot string="Routes Analysis" sample="1">
-                <field name="date" type="row" interval="month"/>
-                <field name="vehicle_id" type="col"/>
-                <field name="estimated_duration" type="measure"/>
-            </pivot>
-        </field>
-    </record>
-
-    <!-- Action: Routes Analysis -->
-    <record id="action_wm_route_report" model="ir.actions.act_window">
-        <field name="name">Routes Analysis</field>
-        <field name="res_model">wm.route</field>
-        <field name="view_mode">graph,pivot</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">No data to display</p>
-            <p>There are no records matching the current filters yet.</p>
-        </field>
-    </record>
-
     <!-- Action: Routes -->
     <record id="action_wm_route" model="ir.actions.act_window">
         <field name="name">Routes</field>

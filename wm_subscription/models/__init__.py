@@ -21,11 +21,9 @@
 #
 #############################################################################
 
-from . import (
-    account_move,
-    wm_collection_order,
-    wm_partner_contract,
-    wm_portal_service_request,
-    wm_subscription,
-    wm_subscription_plan,
-)
+from . import account_move  # noqa: F401
+from . import wm_collection_order  # noqa: F401
+from . import wm_partner_contract  # noqa: F401
+from . import wm_portal_service_request  # noqa: F401
+from . import wm_subscription  # noqa: F401
+from . import wm_subscription_plan  # noqa: F401

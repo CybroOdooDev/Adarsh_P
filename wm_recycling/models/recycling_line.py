@@ -167,9 +167,9 @@ class RecyclingLine(models.Model):
         this material instead of landfilling, using the configured emissions
         factor per tonne of material.
         """
+        kg = self.env.ref('uom.product_uom_kgm', raise_if_not_found=False)
         for line in self:
             factor = line.order_id.category_id.warm_factor_co2 if line.order_id and line.order_id.category_id else 1.50
-            kg = self.env.ref('uom.product_uom_kgm', raise_if_not_found=False)
             line.co2_avoided_tons = (line._recovered_qty_in(kg) / 1000.0) * factor
 
     # ── Compute Methods ──────────────────────────────────────────────────────

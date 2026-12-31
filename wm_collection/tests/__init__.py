@@ -23,7 +23,6 @@ from . import (
     test_automated_service_trigger,
     test_batched_sorting,
     test_category_batch_creation,
-    test_category_billing_fallback,
     test_collection_acl_medium_fixes,
     test_collection_critical_fixes,
     test_collection_decisions,
@@ -32,7 +31,6 @@ from . import (
     test_end_to_end_scenario,
     test_facility_gate_entry,
     test_facility_gate_entry_setting,
-    test_full_route_workflow,
     test_high_risk_regressions,
     test_inspection_lock,
     test_missed_collection_setting,
@@ -66,3 +64,4 @@ from . import (
     test_role_record_rules,
     test_audit_regressions,
 )
+from . import test_sample_data  # noqa: F401

@@ -25,8 +25,8 @@ from odoo.exceptions import AccessError
 from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
-from ...wm_base.controllers import portal
-from ...wm_base.controllers.portal import WmSignaturePortal
+from odoo.addons.wm_base.controllers import portal
+from odoo.addons.wm_base.controllers.portal import WmSignaturePortal
 
 
 @tagged('post_install', '-at_install')

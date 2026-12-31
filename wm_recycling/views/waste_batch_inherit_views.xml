@@ -28,7 +28,7 @@
                         type="object"
                         class="btn-secondary"
                         groups="wm_base.group_wm_recycler,wm_base.group_wm_ops_manager"
-                        invisible="not is_received or status in ('recycled','sold','disposed') or has_multiple_materials or recycling_order_count > 0"/>
+                        invisible="not is_received or status in ('recycled','sold','disposed') or has_multiple_materials or recycling_order_count > 0 or treatment_method != 'recycling'"/>
             </xpath>
         </field>
     </record>

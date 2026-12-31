@@ -42,11 +42,6 @@ class WmSubscriptionPortal(CustomerPortal):
             self._subscription_domain() + [('id', '=', sub_id)], limit=1)
         return sub
 
-    def _prepare_portal_layout_values(self):
-        values = super()._prepare_portal_layout_values()
-        values['has_subscription_module'] = True
-        return values
-
     def _prepare_portal_counter_values(self, counter):
         if counter == 'subscription_count':
             return 'wm.subscription', self._subscription_domain(), 'sudo'

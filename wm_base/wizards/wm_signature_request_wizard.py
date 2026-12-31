@@ -43,18 +43,10 @@ class WmSignatureRequestWizard(models.TransientModel):
             return
 
         signer_vals = []
-        # Prepopulate partners if record is a collection order
         record = self.env[self.res_model].browse(self.res_id) if self.res_model and self.res_id and self.res_model in self.env else None
 
         for role in self.template_id.role_ids:
-            partner = self.env['res.partner']
-            if record and record._name == 'wm.collection.order':
-                role_name_lower = (role.name or '').lower()
-                if 'customer' in role_name_lower or 'client' in role_name_lower:
-                    partner = record.partner_id
-                elif 'driver' in role_name_lower or 'operator' in role_name_lower:
-                    partner = record.driver_id
-
+            partner = self._get_default_signer_partner(record, role)
             signer_vals.append((0, 0, {
                 'role_id': role.id,
                 'partner_id': partner.id or False,
@@ -62,6 +54,17 @@ class WmSignatureRequestWizard(models.TransientModel):
             }))
 
         self.signer_ids = [(5, 0, 0)] + signer_vals
+
+    def _get_default_signer_partner(self, record, role):
+        """Return a default partner for a template role, if available on the target record."""
+        if not record:
+            return self.env['res.partner']
+        role_name_lower = (role.name or '').lower()
+        if ('customer' in role_name_lower or 'client' in role_name_lower) and 'partner_id' in record._fields:
+            return record.partner_id
+        if ('driver' in role_name_lower or 'operator' in role_name_lower) and 'driver_id' in record._fields:
+            return record.driver_id
+        return self.env['res.partner']
 
     def action_confirm(self):
         """

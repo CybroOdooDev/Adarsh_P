@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Backend page. ``mbt`` comes from ir.http.webclient_rendering_context();
+        every use tolerates it being absent so the page never fails to render.
+    -->
+    <template id="webclient_bootstrap" inherit_id="web.webclient_bootstrap">
+        <!-- Community: our dark stylesheet; Enterprise keeps its own. -->
+        <xpath expr="//t[@t-call-assets='web.assets_web_dark']" position="replace">
+            <t t-if="mbt and mbt.get('own_dark_bundle')">
+                <t t-call-assets="advanced_backend_theme.assets_web_dark" media="screen" t-js="false"/>
+            </t>
+            <t t-else="">
+                <t t-call-assets="web.assets_web_dark" media="screen" t-js="false"/>
+            </t>
+        </xpath>
+        <!-- Installed app (PWA) and mobile browser toolbar: see controllers/webmanifest.py. -->
+        <xpath expr="//meta[@name='theme-color']" position="attributes">
+            <attribute name="t-att-content">(mbt or {}).get('theme_color') or '#71639e'</attribute>
+        </xpath>
+        <xpath expr="//link[@rel='apple-touch-icon']" position="attributes">
+            <attribute name="t-att-href">(mbt or {}).get('apple_touch_icon') or '/web/static/img/odoo-icon-ios.png'</attribute>
+        </xpath>
+        <xpath expr="//t[@t-call='web.conditional_assets_tests']" position="before">
+            <link rel="stylesheet" type="text/css" href="/my_theme/theme.css" id="mbt_theme_css"/>
+            <script t-if="mbt and mbt.get('follows_device')" type="text/javascript">
+                // "Follow the device": tell the server which scheme the device
+                // prefers, and reload once if the page was built for the other.
+                {
+                    const scheme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+                    const cookie = document.cookie.match(/(?:^|;\s*)mbt_os_scheme=(\w+)/);
+                    if (!cookie || cookie[1] !== scheme) {
+                        document.cookie = `mbt_os_scheme=${scheme}; path=/; max-age=31536000; SameSite=Lax`;
+                        if (document.documentElement.dataset.theme !== scheme) {
+                            location.reload();
+                        }
+                    }
+                }
+            </script>
+        </xpath>
+        <xpath expr="//t[@t-call='web.layout']" position="attributes">
+            <attribute name="html_data">{'data-theme': color_scheme or 'light'}</attribute>
+            <attribute name="body_classname.f" add="{{ (mbt or {}).get('body_classes') or 'mbt_layout_top_menu' }}" separator=" "/>
+            <attribute name="title">(mbt or {}).get('brand_name')</attribute>
+            <attribute name="x_icon">(mbt or {}).get('favicon_url')</attribute>
+        </xpath>
+    </template>
+
+    <!--
+        Customer portal (and other pages on the frontend layout) without the
+        Website app: the theme's colours and font when the switch is on.
+        Portal pages otherwise use the company's email colours.
+    -->
+    <template id="frontend_layout" inherit_id="web.frontend_layout">
+        <xpath expr="//head/link[last()]" position="after">
+            <t t-set="mbt_portal_colors" t-value="not website and request and request.db and env['mbt.theme']._switch_on('portal_colors')"/>
+            <link t-if="mbt_portal_colors" rel="stylesheet" type="text/css" href="/my_theme/theme.css"/>
+        </xpath>
+        <xpath expr="//div[@id='wrapwrap']" position="attributes">
+            <attribute name="t-attf-class" add="#{'mbt_portal_colors' if mbt_portal_colors else ''}" separator=" "/>
+        </xpath>
+    </template>
+</odoo>

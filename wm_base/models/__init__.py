@@ -36,3 +36,4 @@ from . import wm_signature_template
 from . import wm_signature_request
 from . import wm_signature_item
 from . import wm_category_billing_rule
+from . import wm_sample_data

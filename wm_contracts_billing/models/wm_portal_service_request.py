@@ -151,10 +151,27 @@ class WmPortalServiceRequest(models.Model):
             group_ref = self.env.ref('wm_contracts_billing.group_wm_contract_manager', raise_if_not_found=False) or self.env.ref('wm_base.group_wm_ops_manager', raise_if_not_found=False)
             managers = (group_ref.all_user_ids or group_ref.user_ids) if group_ref else self.env['res.users']
             if managers:
+                if req.is_complaint:
+                    cat_label = dict(req._fields['complaint_category'].selection).get(req.complaint_category, '')
+                    sev_label = dict(req._fields['severity'].selection).get(req.severity, '')
+                    summary = self.env._("New Complaint: %s", req.name)
+                    note = self.env._(
+                        "Customer %(partner)s submitted a complaint (Category: %(cat)s, Severity: %(sev)s)",
+                        partner=req.partner_id.name,
+                        cat=cat_label,
+                        sev=sev_label,
+                    )
+                else:
+                    summary = self.env._("New Customer Service Request: %s", req.name)
+                    note = self.env._(
+                        "Customer %(partner_id_name)s submitted request: %(get_request_type_display)s",
+                        partner_id_name=req.partner_id.name,
+                        get_request_type_display=req.get_request_type_display(),
+                    )
                 req.activity_schedule(
                     'mail.mail_activity_data_todo',
-                    summary=self.env._("New Customer Service Request: %s", req.name),
-                    note=self.env._("Customer %(partner_id_name)s submitted request: %(get_request_type_display)s", partner_id_name=req.partner_id.name, get_request_type_display=req.get_request_type_display()),
+                    summary=summary,
+                    note=note,
                     user_id=managers[0].id
                 )
 
@@ -197,7 +214,7 @@ class WmPortalServiceRequest(models.Model):
             req.state = 'approved'
             req.message_post(body=self.env._("Service request approved by %s.", self.env.user.name))
 
-            if req.request_type == 'extra_pickup' and not req.collection_order_id:
+            if not req.is_complaint and req.request_type == 'extra_pickup' and not req.collection_order_id:
                 # Generate draft collection order
                 req_date = req.requested_date or fields.Date.today()
                 start_dt = fields.Datetime.to_datetime(req_date)
@@ -239,11 +256,33 @@ class WmPortalServiceRequest(models.Model):
             elif req.request_type == 'missed_collection' and not req.missed_collection_id:
                 # Generate missed collection report if wm_missed_collection exists
                 if 'wm.missed.collection' in self.env:
+                    order = req.collection_order_id
+                    if not order:
+                        order_domain = [('partner_id', '=', req.partner_id.id)]
+                        if req.collection_point_id:
+                            order_domain.append(('collection_point_id', '=', req.collection_point_id.id))
+                        order = self.env['wm.collection.order'].sudo().search(
+                            order_domain, order='scheduled_start desc, id desc', limit=1
+                        )
+                    if not order:
+                        req_date = req.requested_date or fields.Date.today()
+                        start_dt = fields.Datetime.to_datetime(req_date)
+                        order = self.env['wm.collection.order'].sudo().create({
+                            'partner_id': req.partner_id.id,
+                            'collection_point_id': req.collection_point_id.id if req.collection_point_id else False,
+                            'contract_id': req.contract_id.id if req.contract_id else False,
+                            'scheduled_start': start_dt,
+                            'scheduled_end': start_dt + timedelta(hours=1),
+                            'state': 'missed',
+                            'portal_request_id': req.id,
+                        })
+                    reason = self.env['wm.missed.reason'].sudo().search([('active', '=', True)], limit=1)
+                    if not reason:
+                        reason = self.env['wm.missed.reason'].sudo().create({'name': 'Customer Reported'})
                     missed_vals = {
-                        'partner_id': req.partner_id.id,
-                        'collection_point_id': req.collection_point_id.id if req.collection_point_id else False,
-                        'missed_date': req.requested_date or fields.Date.today(),
-                        'reason': 'customer_reported',
+                        'order_id': order.id,
+                        'reason_id': reason.id,
+                        'missed_date': fields.Datetime.to_datetime(req.requested_date) if req.requested_date else fields.Datetime.now(),
                         'notes': self.env._("Reported by customer via portal request %(req_name)s.\n%(notes)s", req_name=req.name, notes=req.notes or ''),
                     }
                     missed_rec = self.env['wm.missed.collection'].sudo().create(missed_vals)

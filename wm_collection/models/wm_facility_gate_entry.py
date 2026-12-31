@@ -146,9 +146,6 @@ class WmFacilityGateEntry(models.Model):
         required=True,
         default=lambda self: self.env.company
     )
-    billable_event_count = fields.Integer(
-        compute='_compute_billable_event_count'
-    )
 
     @api.depends('collection_order_id', 'collection_order_id.collection_point_id')
     def _compute_allowed_collection_points(self):
@@ -314,13 +311,6 @@ class WmFacilityGateEntry(models.Model):
             else:
                 rec.reconciliation_status = 'underweight'
 
-    def _compute_billable_event_count(self):
-        for rec in self:
-            if 'wm.billable.event' in self.env and rec.id:
-                rec.billable_event_count = self.env['wm.billable.event'].search_count([('gate_entry_id', '=', rec.id)])
-            else:
-                rec.billable_event_count = 0
-
     def action_start_weighing(self):
         for rec in self:
             if rec.state != 'draft':
@@ -370,13 +360,6 @@ class WmFacilityGateEntry(models.Model):
             if rec.state in ('draft', 'accepted'):
                 raise UserError(self.env._("Draft or accepted gate entries cannot be reset to draft."))
             rec.write({'state': 'draft'})
-
-    def action_view_billable_events(self):
-        self.ensure_one()
-        action = self.env["ir.actions.actions"]._for_xml_id("wm_contracts_billing.action_wm_billable_event")
-        action['domain'] = [('gate_entry_id', '=', self.id)]
-        action['context'] = {'default_gate_entry_id': self.id}
-        return action
 
     # -------------------------------------------------------------------------
     # Downstream Integrations

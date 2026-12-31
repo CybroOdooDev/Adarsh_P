@@ -27,10 +27,10 @@ class WmComplianceCode(models.Model):
     _description = 'Compliance Code'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 
-    name = fields.Char(help='Provides information about name', required=True)
+    name = fields.Char(help='Name of the compliance code.', required=True)
     manifest_type = fields.Selection([
         ('hazardous', 'Hazardous Waste Manifest'),
         ('non_hazardous', 'Non-Hazardous Waste Manifest'),
         ('medical', 'Medical Waste Manifest'),
     ])
-    regulatory_body = fields.Char(help='Provides information about regulatory body')
+    regulatory_body = fields.Char(help='Regulatory authority or agency issuing this code.')

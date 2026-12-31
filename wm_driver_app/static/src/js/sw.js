@@ -68,16 +68,3 @@ self.addEventListener('fetch', (event) => {
     );
   }
 });
-
-// ----- Background Sync (where supported) --------------------------------
-self.addEventListener('sync', (event) => {
-  if (event.tag === 'wm-sync-queue') {
-    // The app's JS sync logic is triggered via postMessage; this fires it
-    // again after connectivity returns, as a belt-and-braces approach.
-    event.waitUntil(
-      self.clients.matchAll().then((clients) => {
-        clients.forEach((client) => client.postMessage({ type: 'SYNC_QUEUE' }));
-      })
-    );
-  }
-});

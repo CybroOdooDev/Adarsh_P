@@ -26,6 +26,7 @@ from . import (
     test_compliance_decisions,
     test_compliance_low_fixes,
     test_compliance_medium_fixes,
+    test_collection_manifest_automation,
     test_compliance_rule_set,
     test_manifest_edit_lock,
     test_manifest_order_link,
@@ -44,3 +45,4 @@ from . import (
     test_wm_full_compliance_automation,
     test_audit_regressions,
 )
+from . import test_sample_data  # noqa: F401

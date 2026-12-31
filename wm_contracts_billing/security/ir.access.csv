@@ -20,7 +20,7 @@ access_wm_customer_profitability_report_manager,wm.customer.profitability.report
 access_wm_customer_profitability_report_finance,wm.customer.profitability.report.finance,wm.customer.profitability.report,wm_base.group_wm_finance,r,
 access_wm_customer_profitability_report_ops,wm.customer.profitability.report.ops,wm.customer.profitability.report,wm_base.group_wm_ops_manager,r,
 rule_wm_customer_profitability_report_company,Customer Profitability Report Multi-Company Rule,wm.customer.profitability.report,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
-access_wm_lead_conv_wizard_user,wm.lead.conversion.wizard user,wm.lead.conversion.wizard,base.group_user,crud,
+access_wm_lead_conv_wizard_user,wm.lead.conversion.wizard user,wm.lead.conversion.wizard,wm_base.group_wm_admin,crud,
 access_crm_lead_line_user,crm.lead.line user,crm.lead.line,base.group_user,r,
 access_crm_lead_line_dispatcher,crm.lead.line dispatcher,crm.lead.line,wm_base.group_wm_dispatcher,crud,
 access_crm_lead_line_contract_mgr,crm.lead.line contract manager,crm.lead.line,wm_contracts_billing.group_wm_contract_manager,crud,

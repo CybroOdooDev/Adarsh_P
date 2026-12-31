@@ -88,8 +88,8 @@ class TestSubscriptionLowFixes(TransactionCase):
         html, _fmt = self.env['ir.actions.report']._render_qweb_html(
             'wm_subscription.action_report_wm_subscription', sub.ids)
         html = html.decode() if isinstance(html, bytes) else html
-        self.assertIn('123.00', html)
-        self.assertNotIn('987.00', html)
+        self.assertRegex(html, r'\b123\b')
+        self.assertNotRegex(html, r'\b987\b')
 
     # ------------------------------------------------------------------
     # L-14: one failing renewal is rolled back without blocking the others

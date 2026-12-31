@@ -23,6 +23,7 @@
     'version': '20.0.1.0.0',
     'category': 'Sales/Billing',
     'summary': 'Customer Contracts, SLAs, Portal & Consolidated Billing for Waste Management',
+    'description': 'Manage customer waste management contracts, SLAs, portal service requests, and consolidated billing.',
     'author': 'Cybrosys Techno Solutions',
     'company': 'Cybrosys Technologies Pvt. Ltd.',
     'maintainer': 'Cybrosys Techno Solutions',
@@ -77,6 +78,7 @@
         'views/portal_templates.xml',
         'views/portal_service_request_templates.xml',
         'views/wm_portal_service_request_views.xml',
+        'views/wm_complaint_views.xml',
         'views/wm_pricing_rule_views.xml',
         'views/wm_consolidated_invoice_views.xml',
         'views/wm_monthly_billing_run_views.xml',
@@ -87,12 +89,9 @@
         'views/wm_collection_point_views.xml',
         'views/wm_event_pricing_rule_views.xml',
         'views/wm_billable_event_views.xml',
+        'views/wm_facility_gate_entry_views.xml',
         'views/menu_views.xml',
-    ],
-    'demo': [
-        'demo/demo_customers.xml',
-        'demo/demo_contracts.xml',
-        'demo/demo_monthly_billing_data.xml',
+        'data/sample_data.xml',
     ],
     'assets': {
         'web.assets_frontend': [
@@ -100,6 +99,9 @@
             'wm_contracts_billing/static/src/css/portal_download.css',
             'wm_contracts_billing/static/src/js/portal_download.js',
             'wm_contracts_billing/static/src/js/service_request_form.js',
+        ],
+        'web.assets_backend': [
+            'wm_contracts_billing/static/src/css/wm_activity.css',
         ],
     },
     'images': ['static/description/banner.jpg'],

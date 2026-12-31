@@ -83,15 +83,6 @@ ALLOWED_STATUS_TRANSITIONS = {
 
 class DriverAppController(http.Controller):
 
-    @property
-    def env(self):
-        try:
-            if request and hasattr(request, 'env') and request.env:
-                return request.env
-        except Exception:
-            _logger.debug("No request environment available", exc_info=True)
-        raise AttributeError("No active request environment")
-
     # ------------------------------------------------------------------
     # PWA shell
     # ------------------------------------------------------------------
@@ -144,22 +135,6 @@ class DriverAppController(http.Controller):
         return request.make_response(
             json.dumps(manifest, indent=2),
             headers=[('Content-Type', 'application/manifest+json')],
-        )
-
-    @http.route('/.well-known/assetlinks.json', type='http', auth='public', methods=['GET'], csrf=False, cors='*')
-    def assetlinks(self):
-        """Serve Digital Asset Links for Android Trusted Web Activity (TWA) verification."""
-        data = [{
-            "relation": ["delegate_permission/common.handle_all_urls"],
-            "target": {
-                "namespace": "android_app",
-                "package_name": "com.cybrosys.wmdriver",
-                "sha256_cert_fingerprints": [],
-            },
-        }]
-        return request.make_response(
-            json.dumps(data, indent=2),
-            headers=[('Content-Type', 'application/json')],
         )
 
     @http.route('/driver/app/sw.js', type='http', auth='public', methods=['GET'], csrf=False)

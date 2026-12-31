@@ -48,11 +48,6 @@ class WasteBatchSortWizard(models.TransientModel):
         ('consolidated', 'Single Consolidated Batch (All sorted lines in 1 batch)'),
     ], default='per_material', required=True)
     notes = fields.Text(string='Sorting Notes')
-    has_hazardous_lines = fields.Boolean(
-        string='Contains Hazardous',
-        compute='_compute_has_hazardous_lines',
-        help='True when at least one material in the sort list is hazardous.',
-    )
 
     @api.model
     def default_get(self, fields_list):
@@ -108,33 +103,6 @@ class WasteBatchSortWizard(models.TransientModel):
         res['batch_id'] = batch.id
         res['line_ids'] = line_cmds
         return res
-
-    @api.depends('line_ids.hazardous')
-    def _compute_has_hazardous_lines(self):
-        """
-        Check whether any sort wizard lines contain a hazardous-classified
-        waste material, surfacing a warning banner to remind operators of
-        special handling protocols.
-        """
-        for wizard in self:
-            wizard.has_hazardous_lines = any(wizard.line_ids.mapped('hazardous'))
-
-    def action_autofill_remaining(self):
-        """
-        Auto-populate all sort wizard lines with their maximum sortable
-        quantity (actual batch weight minus already sorted), allowing one-click
-        full-sort confirmation.
-        """
-        self.ensure_one()
-        for line in self.line_ids:
-            line.sort_qty = line.remaining_qty
-        return {
-            'type': 'ir.actions.act_window',
-            'res_model': self._name,
-            'res_id': self.id,
-            'view_mode': 'form',
-            'target': 'new',
-        }
 
     def action_confirm_sort(self):
         """

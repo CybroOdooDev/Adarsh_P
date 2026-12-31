@@ -705,7 +705,7 @@ class WmRoute(models.Model):
         self.ensure_one()
         # Only include completed orders that have not already been batched outside of this route (e.g. at a gate entry)
         completed_orders = self.collection_order_ids.filtered(
-            lambda o: o.state == 'completed' and not any(b.route_id != self for b in o._get_linked_waste_batches())
+            lambda o: o.state in ('completed', 'signed') and not any(b.route_id != self for b in o._get_linked_waste_batches())
         )
         if not completed_orders:
             return self.env['waste.batch']
@@ -1005,8 +1005,8 @@ class WmRoute(models.Model):
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
-                'title': 'Route Optimized',
-                'message': 'Collection points re-ordered for the shortest path!',
+                'title': self.env._('Route Optimized'),
+                'message': self.env._('Collection points re-ordered for the shortest path!'),
                 'sticky': False,
                 'type': 'success',
                 'next': {'type': 'ir.actions.act_window_close'}

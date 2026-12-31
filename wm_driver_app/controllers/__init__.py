@@ -20,4 +20,4 @@
 #    For full details, see https://www.odoo.com/documentation/20.0/legal/licenses/licenses.html
 #
 #############################################################################
-from . import main
+from . import main  # noqa: F401

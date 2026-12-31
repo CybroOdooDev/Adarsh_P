@@ -33,7 +33,6 @@ class WmPartnerContract(models.Model):
         string='Subscriptions'
     )
     subscription_count = fields.Integer(
-
         compute='_compute_subscription_count'
     )
 

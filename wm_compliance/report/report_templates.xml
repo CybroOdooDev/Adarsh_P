@@ -18,10 +18,9 @@
     </template>
 
     <!-- 1. Unified Compliance Manifest Template -->
-    <template id="report_compliance_manifest_template">
-        <t t-call="web.html_container">
-            <t t-foreach="docs" t-as="doc">
-                <t t-call="web.external_layout">
+    <template id="report_compliance_manifest_document">
+        <t t-call="web.external_layout">
+            <t t-set="doc" t-value="doc.with_context(lang=doc.generator_id.lang or doc.env.lang)"/>
                     <div class="page" style="font-family: 'Helvetica Neue', Arial, sans-serif; color: #212529;">
                         <style>
                             /* Strict Page Break Prevention for Wkhtmltopdf */
@@ -78,7 +77,7 @@
                                 <span style="color: #555;"><t t-out="doc.transporter_id.street"/></span><br/>
                                 <span style="color: #555;"><t t-out="doc.transporter_id.city"/></span><br/><br/>
                                 <div style="background: #fff3cd; color: #856404; padding: 5px; border-radius: 4px; font-size: 14px; border: 1px solid #ffeeba;">
-                                        <strong>Transport Mode:</strong> <t t-out="dict(doc._fields['transport_mode'].selection).get(doc.transport_mode)"/>
+                                        <strong>Transport Mode:</strong> <t t-out="dict(doc._fields['transport_mode']._description_selection(doc.env)).get(doc.transport_mode)"/>
                                     </div>
                             </div>
                             <div class="col-4" style="border-left: 1px dashed #c0d1c8; padding-left: 20px;">
@@ -161,7 +160,7 @@
                                             </thead>
                                             <tbody>
                                                 <tr>
-                                                    <td style="padding: 10px;"><strong><t t-out="dict(c._fields['action'].selection).get(c.action)"/></strong></td>
+                                                    <td style="padding: 10px;"><strong><t t-out="dict(c._fields['action']._description_selection(c.env)).get(c.action)"/></strong></td>
                                                     <td style="padding: 10px;"><t t-out="c.custodian_id.name"/></td>
                                                     <td style="padding: 10px;"><t t-out="c.timestamp"/></td>
                                                     <td style="padding: 10px;"><t t-out="c.location or ''"/></td>
@@ -193,7 +192,14 @@
                             </div>
                         </div>
                     </div>
-                </t>
+        </t>
+    </template>
+
+    <template id="report_compliance_manifest_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <!-- Printed in the waste producer's language -->
+                <t t-call="wm_compliance.report_compliance_manifest_document" t-lang="doc.generator_id.lang or doc.env.lang"/>
             </t>
         </t>
     </template>
@@ -204,10 +210,9 @@
     </template>
 
     <!-- 2. Compliance Certificate Template (Executive Theme) -->
-    <template id="report_compliance_certificate_template">
-        <t t-call="web.html_container">
-            <t t-foreach="docs" t-as="doc">
-                <t t-call="web.external_layout">
+    <template id="report_compliance_certificate_document">
+        <t t-call="web.external_layout">
+            <t t-set="doc" t-value="doc.with_context(lang=doc.manifest_id.generator_id.lang or doc.env.lang)"/>
                     <div class="page" style="font-family: 'Helvetica Neue', Arial, sans-serif; color: #212529;">
                         <style>
                             .cert-outer-wrapper {
@@ -385,7 +390,7 @@
                                         <div>
                                             <span style="color: #666;">Operation Type:</span>
                                             <span class="badge" style="background:#1b4d3e; color:#fff; font-size:11px; padding:3px 9px; margin-left:4px; text-transform:uppercase;">
-                                                <t t-out="dict(doc._fields['certificate_type'].selection).get(doc.certificate_type)"/>
+                                                <t t-out="dict(doc._fields['certificate_type']._description_selection(doc.env)).get(doc.certificate_type)"/>
                                             </span>
                                         </div>
                                         <div>
@@ -421,7 +426,7 @@
                                                 <td class="cert-lbl">Certificate Scope:</td>
                                                 <td class="cert-val"><strong style="color: #1b4d3e;"><t t-out="doc.name"/></strong></td>
                                                 <td class="cert-lbl">Operation Type:</td>
-                                                <td class="cert-val"><strong><t t-out="dict(doc._fields['certificate_type'].selection).get(doc.certificate_type)"/></strong></td>
+                                                <td class="cert-val"><strong><t t-out="dict(doc._fields['certificate_type']._description_selection(doc.env)).get(doc.certificate_type)"/></strong></td>
                                             </tr>
                                         </table>
                                     </div>
@@ -497,7 +502,7 @@
                                                 <td class="cert-lbl">Transport Mode:</td>
                                                 <td class="cert-val">
                                                     <t t-if="doc.manifest_id.transport_mode">
-                                                        <t t-out="dict(doc.manifest_id._fields['transport_mode'].selection).get(doc.manifest_id.transport_mode)"/>
+                                                        <t t-out="dict(doc.manifest_id._fields['transport_mode']._description_selection(doc.manifest_id.env)).get(doc.manifest_id.transport_mode)"/>
                                                     </t>
                                                     <t t-else="">—</t>
                                                 </td>
@@ -564,7 +569,14 @@
                         </div>
 
                     </div>
-                </t>
+        </t>
+    </template>
+
+    <template id="report_compliance_certificate_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <!-- Printed in the waste producer's language -->
+                <t t-call="wm_compliance.report_compliance_certificate_document" t-lang="doc.manifest_id.generator_id.lang or doc.env.lang"/>
             </t>
         </t>
     </template>

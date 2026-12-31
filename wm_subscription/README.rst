@@ -15,7 +15,7 @@ Recurring customer subscription plans, weight quota allowances and automatic bil
 Configuration
 =============
 * Define the plans and their benefits under ``Waste Management > Configuration > Customer > Subscription Plans``.
-* Create a subscription for a customer with a signed or confirmed contract and activate it.
+* Create a subscription for a customer with a signed, confirmed or ongoing contract and activate it.
 
 Company
 =======
@@ -28,7 +28,7 @@ Odoo Proprietary License v1.0 (OPL-1).
 
 Credits
 =======
-* Developers: (V19) Cybrosys Techno Solutions
+* Developers: (V20) Cybrosys Techno Solutions
   Contact: odoo@cybrosys.com
 
 Contacts

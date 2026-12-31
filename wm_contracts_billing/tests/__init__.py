@@ -28,8 +28,11 @@ from . import (
     test_billing_line_pricing,
     test_billing_medium_fixes,
     test_billing_run_coverage,
+    test_category_billing_fallback,
     test_contract_waste_selection,
     test_event_billing,
+    test_full_route_workflow,
+    test_gate_entry_billable_events,
     test_index_claims_billing,
     test_monthly_billing,
     test_monthly_cron_scoping,
@@ -49,3 +52,4 @@ from . import (
     test_wm_weight_revenue_report,
     test_audit_regressions,
 )
+from . import test_sample_data  # noqa: F401

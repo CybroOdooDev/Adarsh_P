@@ -31,21 +31,3 @@ class FleetVehicle(models.Model):
     pollution_cert_expiry = fields.Date(string='Pollution Certificate Expiry', help='Expiry date of pollution certificate')
     fitness_cert_expiry = fields.Date(string='Fitness Certificate Expiry', help='Expiry date of fitness certificate')
     insurance_expiry = fields.Date(string='Insurance Policy Expiry', help='Expiry date of vehicle insurance policy')
-    wm_is_running = fields.Boolean(string='Is Running', help='Provides information about is running', compute='_compute_wm_is_running')
-
-    def _compute_wm_is_running(self):
-        """
-        Determine whether this fleet vehicle is currently assigned to an active
-        (dispatched or in-progress) waste collection route, locking it from
-        concurrent route assignment.
-        """
-        for vehicle in self:
-            running_routes = self.env['wm.route'].search_count([
-                ('vehicle_id', '=', vehicle.id),
-                ('state', '=', 'running')
-            ])
-            running_orders = self.env['wm.collection.order'].search_count([
-                ('vehicle_id', '=', vehicle.id),
-                ('state', 'in', ['dispatched', 'in_progress'])
-            ])
-            vehicle.wm_is_running = bool(running_routes > 0 or running_orders > 0)

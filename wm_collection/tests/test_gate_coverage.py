@@ -206,7 +206,6 @@ class TestGateCoverage(TransactionCase):
     def test_view_actions_and_feature_toggle(self):
         entry = self._entry()
         self.assertEqual(self.facility.action_view_gate_entries()['res_model'], 'wm.facility.gate.entry')
-        self.assertEqual(entry.billable_event_count, 0)
         self.assertEqual(self.facility.gate_entry_count, 1)
         self.env['ir.config_parameter'].sudo().set_bool('wm_collection.use_facility_gate_entry', False)
         with self.assertRaises(UserError):

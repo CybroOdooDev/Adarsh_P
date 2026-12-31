@@ -23,6 +23,7 @@
     'version': '20.0.1.0.0',
     'category': 'Operations/Waste Management',
     'summary': 'Regulatory and legal compliance management for waste streams',
+    'description': 'Manage regulatory compliance manifests, chain of custody, compliance certificates, and safety incidents for waste streams.',
     'author': 'Cybrosys Techno Solutions',
     'company': 'Cybrosys Technologies Pvt. Ltd.',
     'maintainer': 'Cybrosys Techno Solutions',
@@ -30,7 +31,6 @@
     'depends': [
         'wm_base',
         'wm_collection',
-        'base',
         'web',
         'mail',
         'fleet',
@@ -57,9 +57,7 @@
         'views/compliance_custody_views.xml',
         'views/digital_signature_views.xml',
         'views/menus.xml',
-    ],
-    'demo': [
-        'demo/demo_compliance_data.xml',
+        'data/sample_data.xml',
     ],
     'assets': {
         'web.assets_tests': [

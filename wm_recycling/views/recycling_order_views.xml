@@ -40,16 +40,8 @@
         <field name="arch" type="xml">
             <kanban default_group_by="state" class="o_kanban_small_column"
                     group_create="false">
-                <field name="name"/>
-                <field name="waste_batch_id"/>
-                <field name="product_id"/>
                 <field name="hazardous"/>
-                <field name="total_recovered_qty"/>
                 <field name="overall_recovery_rate"/>
-                <field name="total_recovered_value"/>
-                <field name="state"/>
-                <field name="date_start"/>
-                <field name="responsible_id"/>
                 <templates>
                     <t t-name="card">
                         <div class="o_kanban_record_top mb-0">
@@ -138,9 +130,6 @@
                            statusbar_visible="draft,confirmed,in_progress,done"/>
                 </header>
                 <sheet>
-                    <field name="hazardous" invisible="1"/>
-                    <field name="currency_id" invisible="1"/>
-
                     <!-- Smart Buttons -->
                     <div class="oe_button_box" name="button_box">
                         <button class="oe_stat_button" type="object"
@@ -189,7 +178,7 @@
                             <label for="overall_recovery_rate" string="Batch Yield" help="Overall Yield = Total Actual Output ÷ Batch Input Qty"/>
                             <div class="o_row">
                                 <field name="overall_recovery_rate" readonly="1"/>
-                                <span>%  of batch input</span>
+                                <span>% of batch input</span>
                             </div>
                             <field name="residual_qty" readonly="state in ('done', 'cancelled')"/>
                             <field name="unaccounted_loss_qty" readonly="1"/>
@@ -251,12 +240,12 @@
                                            help="Line Target Achievement = Actual Output ÷ Target Output × 100. Measures performance against target, independent of overall batch yield."
                                            decoration-danger="recovery_rate &lt; 100 and expected_qty &gt; 0"
                                            decoration-success="recovery_rate &gt;= 100 and recovered_qty &gt; 0"/>
+                                    <field name="dest_location_id" optional="show" options="{'no_create': True}"/>
                                     <field name="co2_avoided_tons" string="Carbon Abated (tCO2e)" sum="Total tCO2e Abated"/>
                                     <field name="line_value" string="Est. Value" sum="Total Est. Value"/>
                                 </list>
                                 <form string="Recovery Line Detail">
                                     <sheet>
-                                        <field name="currency_id" invisible="1"/>
                                         <group>
                                             <group string="Output Material">
                                                 <field name="product_id" options="{'no_create': True}"/>

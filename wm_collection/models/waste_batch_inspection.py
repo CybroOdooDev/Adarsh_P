@@ -239,26 +239,6 @@ class WasteBatchInspection(models.Model):
         self.write({'state': 'failed'})
         self._post_pdf_to_chatter()
 
-        # Auto-create contamination billable event
-        if 'wm.billable.event' in self.env:
-            for rec in self.filtered(lambda r: r.state == 'failed' and r.batch_id and not r.contamination_event_id):
-                batch = rec.batch_id
-                partner = getattr(batch, 'partner_id', False) or (batch.collection_order_id and batch.collection_order_id.partner_id)
-                collection_point = getattr(batch, 'collection_point_id', False) or (batch.collection_order_id and batch.collection_order_id.collection_point_id)
-                if partner:
-                    event = self.env['wm.billable.event'].sudo().create({
-                        'partner_id': partner.id,
-                        'collection_point_id': collection_point.id if collection_point else False,
-                        'event_type': 'contamination',
-                        'collection_order_id': batch.collection_order_id.id if batch.collection_order_id else False,
-                        'event_date': fields.Date.context_today(rec),
-                        'quantity': 1.0,
-                        'state': 'confirmed',
-                        'notes': self.env._("Contaminated load from failed inspection %(rec_name)s (Batch: %(batch_name)s)", rec_name=rec.name, batch_name=batch.name),
-                    })
-                    rec.contamination_event_id = event.id
-                    rec.message_post(body=self.env._("Auto-logged Contamination Event %s.", event.name))
-
         # ── Disposal picking ─────────────────────────────────────────────────
         for rec in self.filtered(lambda r: r.state == 'failed' and r.batch_id):
             batch = rec.batch_id
@@ -344,6 +324,8 @@ class WasteBatchInspection(models.Model):
         inspection chatter thread for traceability and regulatory audit
         documentation.
         """
+        if self.env.su and self.env.context.get('wm_sample_data'):
+            return
         for rec in self:
             pdf_content, _report_type = self.env['ir.actions.report']._render_qweb_pdf(
                 'wm_collection.action_report_batch_inspection',

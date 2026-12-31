@@ -336,7 +336,8 @@ class ComplianceManifest(models.Model):
                 'company_id': rec.company_id.id,
                 'notes': self.env._("Manifest generated and submitted by %s", self.env.user.name),
             })
-            rec.action_export_and_notify()
+            if not (self.env.su and self.env.context.get('wm_sample_data')):
+                rec.action_export_and_notify()
 
     def action_collect(self):
         """

@@ -29,7 +29,6 @@ class AccountMove(models.Model):
 
     subscription_id = fields.Many2one(
         'wm.subscription',
-
         readonly=True,
         ondelete='set null',
         copy=False,

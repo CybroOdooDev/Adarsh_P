@@ -31,7 +31,6 @@ LOCATION_SOURCES = [
     ('collection_point', 'Estimated (Collection Point)'),
     ('none', 'Not Available'),
 ]
-ESTIMATED_LOCATION_SOURCES = ('telematics', 'collection_point')
 
 
 class WmCollectionOrderStatusLog(models.Model):

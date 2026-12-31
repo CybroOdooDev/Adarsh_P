@@ -8,7 +8,7 @@ Waste Management Driver App
 Offline-first Progressive Web App (PWA) that lets drivers log the status of each collection stop from a mobile device.
 
 * One-tap status updates per stop: En Route, Arrived, Started, Lifted, Weighed, Completed or Flagged.
-* REST API secured with the native Odoo API keys of the driver's user.
+* JSON API secured with the native Odoo API keys of the driver's user.
 * Client UUID de-duplication, so updates retried after a network failure are never logged twice.
 * GPS coordinates captured with every status update.
 * IndexedDB offline queue that is sent automatically when the connection returns.
@@ -18,6 +18,14 @@ Configuration
 =============
 * Generate an API key for the driver under ``Settings > Users > (the driver) > API Keys > New Key``.
 * Open ``/driver/app`` on the mobile device, paste the API key and install the app.
+
+Android app (APK)
+-----------------
+The ``.apk`` file included in the zip, next to the module folder, is the driver app for Android phones. It opens even without a connection.
+
+* Copy the APK to the phone, allow installing apps from unknown sources when asked, and open the file to install it.
+* On first launch, enter the Odoo server address, select the database and paste the driver's API key.
+* A newer APK installs over the old one; there is no need to uninstall first.
 
 Company
 =======
@@ -30,7 +38,7 @@ Odoo Proprietary License v1.0 (OPL-1).
 
 Credits
 =======
-* Developers: (V19) Cybrosys Techno Solutions
+* Developers: (V20) Cybrosys Techno Solutions
   Contact: odoo@cybrosys.com
 
 Contacts

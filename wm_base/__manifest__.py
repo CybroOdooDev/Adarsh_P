@@ -23,19 +23,19 @@
     'version': '20.0.1.0.0',
     'category': 'Operations/Waste Management',
     'summary': 'Base module for Waste Management',
+    'description': 'Base module for Waste Management operations, compliance, and digital signatures.',
     'author': 'Cybrosys Techno Solutions',
     'company': 'Cybrosys Technologies Pvt. Ltd.',
     'maintainer': 'Cybrosys Techno Solutions',
     'website': 'https://www.cybrosys.com',
     'depends': [
-        'base',
         'mail',
+        'portal',
         'product',
         'web',
     ],
     'external_dependencies': {
-        # PDF handling goes through odoo.tools.pdf (pypdf / PyPDF2, whichever
-        # Odoo itself uses), so no direct PDF library requirement here.
+        # reportlab: PDF generation for signed documents; pillow: image/signature processing.
         'python': ['reportlab', 'pillow'],
     },
     'data': [
@@ -68,10 +68,7 @@
         'reports/wm_signature_report.xml',
         'reports/wm_signature_report_templates.xml',
         'views/wm_signature_menu_views.xml',
-    ],
-    'demo': [
-        'demo/demo_waste_data.xml',
-        'demo/demo_signature_templates.xml',
+        'data/sample_data.xml',
     ],
     'assets': {
         'web._assets_primary_variables': [

@@ -75,7 +75,7 @@ class WmChangeDriverWizard(models.TransientModel):
         route.driver_id = self.new_driver_id
         related_orders = self.env['wm.collection.order'].search([
             ('route_id', '=', route.id),
-            ('state', 'not in', ['completed', 'signed', 'invoiced', 'cancelled'])
+            ('state', 'not in', ['completed', 'signed', 'cancelled'])
         ])
         for rel_order in related_orders:
             rel_order.driver_id = self.new_driver_id

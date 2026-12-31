@@ -29,7 +29,7 @@ GNU Lesser General Public License, Version 3 (LGPL-3).
 
 Credits
 =======
-* Developers: (V19) Cybrosys Techno Solutions
+* Developers: (V20) Cybrosys Techno Solutions
 * Contact: odoo@cybrosys.com
 
 Contacts
@@ -53,3 +53,9 @@ For support and more information, please visit https://www.cybrosys.com
 Further information
 ===================
 HTML Description: `<static/description/index.html>`__
+
+Dependencies
+============
+Python packages::
+
+    pip install reportlab pillow

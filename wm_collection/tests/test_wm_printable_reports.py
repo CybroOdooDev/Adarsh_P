@@ -18,23 +18,18 @@
 #    If not, see <https://www.gnu.org/licenses/>.
 #
 #############################################################################
-import unittest
-import io
 import logging
 
 from odoo.tests import TransactionCase, tagged
-
-try:
-    import openpyxl
-except ImportError:
-    openpyxl = None
 
 _logger = logging.getLogger(__name__)
 
 
 @tagged('post_install', '-at_install', 'wm_reporting')
 class TestWmPrintableReports(TransactionCase):
-    """Unit tests verifying QWeb PDF route sheet and collection summary report generation."""
+    """QWeb PDF rendering of the collection reports: the route sheet and the vehicle inspection checklist.
+
+    The pricing rule summary reports belong to wm_contracts_billing and are tested there."""
 
     @classmethod
     def setUpClass(cls):
@@ -42,8 +37,6 @@ class TestWmPrintableReports(TransactionCase):
         Set up test class fixtures and environment.
         """
         super().setUpClass()
-        if 'wm.pricing.rule' not in cls.env:
-            raise unittest.SkipTest("Needs the wm_contracts_billing module")
         # Fixtures for Route Sheet
         cls.point = cls.env['wm.collection.point'].create({'name': 'Print Point 1 TestColl'})
         cls.route = cls.env['wm.route'].create({
@@ -75,16 +68,6 @@ class TestWmPrintableReports(TransactionCase):
             'is_passed': True,
         })
 
-        # Fixtures for Pricing Rule
-        cls.category = cls.env['wm.waste.category'].create({'name': 'Print Category TestColl'})
-        cls.pricing_rule = cls.env['wm.pricing.rule'].create({
-            'name': 'Standard Tariff TestColl',
-            'waste_category_id': cls.category.id,
-            'price_per_kg': 5.0,
-            'min_weight': 50.0,
-            'min_charge': 250.0,
-        })
-
     def test_route_sheet_pdf_rendering(self):
         """
         Test that route sheet pdf rendering behaves as expected.
@@ -105,37 +88,3 @@ class TestWmPrintableReports(TransactionCase):
         self.assertTrue(pdf_content, "Vehicle inspection checklist QWeb PDF should render content without error")
         self.assertIn(content_type, ['pdf', 'html'])
         _logger.info('PASS: test_vehicle_inspection_checklist_pdf_rendering')
-
-    def test_pricing_rule_summary_pdf_rendering(self):
-        """
-        Test that pricing rule summary pdf rendering behaves as expected.
-        """
-        report_action = self.env.ref('wm_contracts_billing.action_report_pricing_rule_summary')
-        pdf_content, content_type = report_action._render_qweb_pdf(report_action, res_ids=[self.pricing_rule.id])
-        self.assertTrue(pdf_content, "Pricing rule summary QWeb PDF should render content without error")
-        self.assertIn(content_type, ['pdf', 'html'])
-        _logger.info('PASS: test_pricing_rule_summary_pdf_rendering')
-
-    def test_pricing_rule_summary_xlsx_openpyxl_roundtrip(self):
-        """
-        Test that pricing rule summary xlsx openpyxl roundtrip behaves as
-        expected.
-        """
-        if not openpyxl:
-            self.skipTest("openpyxl is not installed")
-
-        wizard = self.env['wm.pricing.rule.summary.wizard'].create({
-            'output_type': 'xlsx',
-            'rule_ids': [(6, 0, [self.pricing_rule.id])],
-        })
-        wizard.action_generate_report()
-        self.assertTrue(wizard.data_file, "XLSX file binary data should be generated")
-
-        file_data = bytes(wizard.data_file)
-        wb = openpyxl.load_workbook(io.BytesIO(file_data))
-        ws = wb.active
-
-        self.assertEqual(ws.title, "Pricing Rule Summary")
-        cell_val = ws.cell(row=2, column=1).value
-        self.assertEqual(cell_val, self.category.name, "Generated XLSX should contain category name in row 2 cell 1")
-        _logger.info('PASS: test_pricing_rule_summary_xlsx_openpyxl_roundtrip')

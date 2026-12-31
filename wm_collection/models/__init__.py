@@ -53,3 +53,6 @@ from . import wm_driver_shift
 from . import wm_facility_gate_entry
 from . import wm_fleet_expiry_report
 from . import wm_maintenance_history_report
+from . import wm_sample_data
+from . import res_partner
+from . import wm_notification_log

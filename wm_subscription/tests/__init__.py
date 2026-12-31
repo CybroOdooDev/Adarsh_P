@@ -21,16 +21,14 @@
 #
 #############################################################################
 
-from . import (
-    test_allowance_tracking,
-    test_audit_medium_regressions,
-    test_subscription_coverage,
-    test_subscription_critical_fixes,
-    test_subscription_dates,
-    test_premium_menus_hidden,
-    test_subscription_decisions,
-    test_subscription_low_fixes,
-    test_subscription_medium_fixes,
-    test_subscription_portal,
-    test_weight_rollover,
-)
+from . import test_allowance_tracking  # noqa: F401
+from . import test_audit_medium_regressions  # noqa: F401
+from . import test_subscription_coverage  # noqa: F401
+from . import test_subscription_critical_fixes  # noqa: F401
+from . import test_subscription_dates  # noqa: F401
+from . import test_premium_menus_hidden  # noqa: F401
+from . import test_subscription_decisions  # noqa: F401
+from . import test_subscription_low_fixes  # noqa: F401
+from . import test_subscription_medium_fixes  # noqa: F401
+from . import test_subscription_portal  # noqa: F401
+from . import test_weight_rollover  # noqa: F401

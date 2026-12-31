@@ -872,15 +872,14 @@ JS_SERVICE_WORKER = r"""
         delete: async (k) => { deleted.push(k); return true; },
         match: async (req) => store.get(req.url) || 'cache-miss',
     };
-    const client = {messages: [], postMessage(m) { this.messages.push(m); }};
     const fakeSelf = {
         addEventListener: (type, fn) => { handlers[type] = fn; },
         skipWaiting: () => { skipped = true; },
-        clients: {claim: async () => { claimed = true; }, matchAll: async () => [client]},
+        clients: {claim: async () => { claimed = true; }},
     };
     let networkImpl = async () => resp({});
     new Function('self', 'caches', 'fetch', 'URL', source)(fakeSelf, fakeCaches, (...a) => networkImpl(...a), URL);
-    eq(Object.keys(handlers).sort(), ['activate', 'fetch', 'install', 'sync'], 'listeners registered');
+    eq(Object.keys(handlers).sort(), ['activate', 'fetch', 'install'], 'listeners registered');
     const run = async (type, event) => {
         const pending = [];
         handlers[type]({...event, waitUntil: (p) => pending.push(p)});
@@ -926,31 +925,6 @@ JS_SERVICE_WORKER = r"""
     ev = fetchEvent('/driver/app/never-seen');
     handlers.fetch(ev);
     eq(await ev.response, 'cache-miss', 'cache miss when offline');
-
-    // background sync
-    await run('sync', {tag: 'wm-sync-queue'});
-    eq(client.messages, [{type: 'SYNC_QUEUE'}], 'clients asked to sync');
-    await run('sync', {tag: 'other'});
-    eq(client.messages.length, 1, 'other tags ignored');
-
-    // the page reacts to the worker's message
-    if (navigator.serviceWorker) {
-        await queuePut(entry({orderId: 7}));
-        stubFetch(async (url) => url.includes('/route/today') ? resp({result: {stops: []}}) : resp({result: {log_id: 3}}));
-        let registered = false;
-        for (let i = 0; i < 80 && !registered; i++) {
-            registered = !!(await navigator.serviceWorker.getRegistration('/driver/app'));
-            if (!registered) { await sleep(50); }
-        }
-        if (registered) {
-            await sleep(100);
-            navigator.serviceWorker.dispatchEvent(new MessageEvent('message', {data: {type: 'SYNC_QUEUE'}}));
-            navigator.serviceWorker.dispatchEvent(new MessageEvent('message', {data: {type: 'OTHER'}}));
-            await waitFor(() => calls.some((c) => c.url.includes('/status')), 'sync triggered by the worker message');
-        } else {
-            console.warn('service worker registration unavailable in this browser');
-        }
-    }
 """
 
 

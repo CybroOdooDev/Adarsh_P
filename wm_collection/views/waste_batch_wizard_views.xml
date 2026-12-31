@@ -40,14 +40,6 @@
         </field>
     </record>
 
-    <!-- Action: Sort Batch -->
-    <record id="action_waste_batch_sort_wizard" model="ir.actions.act_window">
-        <field name="name">Sort Batch</field>
-        <field name="res_model">waste.batch.sort.wizard</field>
-        <field name="view_mode">form</field>
-        <field name="target">new</field>
-    </record>
-
     <!-- ── Transfer Batch Wizard ───────────────────────────────────────── -->
     <record id="view_waste_batch_transfer_wizard_form" model="ir.ui.view">
         <field name="name">waste.batch.transfer.wizard.form</field>
@@ -71,13 +63,5 @@
                 </footer>
             </form>
         </field>
-    </record>
-
-    <!-- Action: Transfer Batch -->
-    <record id="action_waste_batch_transfer_wizard" model="ir.actions.act_window">
-        <field name="name">Transfer Batch Location</field>
-        <field name="res_model">waste.batch.transfer.wizard</field>
-        <field name="view_mode">form</field>
-        <field name="target">new</field>
     </record>
 </odoo>

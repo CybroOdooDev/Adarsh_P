@@ -29,7 +29,6 @@ class WmPortalServiceRequest(models.Model):
 
     active_subscription_id = fields.Many2one(
         'wm.subscription',
-
         compute='_compute_subscriber_pricing',
         store=True,
     )
@@ -67,10 +66,10 @@ class WmPortalServiceRequest(models.Model):
     @api.depends('request_type', 'category_id')
     def _compute_base_estimated_price(self):
         """Default estimate by request type; a price entered by the user is kept until the type or category changes."""
-        PricingRule = self.env['wm.pricing.rule'].sudo() if 'wm.pricing.rule' in self.env else None
+        PricingRule = self.env['wm.pricing.rule'].sudo()
         for req in self:
             if req.request_type == 'extra_pickup':
-                rule = PricingRule is not None and req.category_id and PricingRule.search([
+                rule = req.category_id and PricingRule.search([
                     ('waste_category_id', '=', req.category_id.id),
                     ('active', '=', True),
                 ], limit=1)

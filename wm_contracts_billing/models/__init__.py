@@ -40,3 +40,5 @@ from . import wm_operations_report
 from . import sale_order
 from . import wm_billable_event
 from . import wm_collection_point
+from . import wm_sample_data
+from . import wm_complaint_ticket

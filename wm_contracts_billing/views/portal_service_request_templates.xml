@@ -18,7 +18,7 @@
 
     <!-- List View Template -->
     <template id="portal_my_service_requests" name="My Service Requests">
-        <t t-call="portal.portal_layout">
+        <t t-call="portal.portal_layout" breadcrumbs_searchbar="True">
             <t t-set="breadcrumbs_searchbar" t-value="True"/>
 
             <t t-call="portal.portal_searchbar">

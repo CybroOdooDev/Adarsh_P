@@ -19,8 +19,10 @@
 #
 #############################################################################
 
-from . import recycling_order
-from . import recycling_line
-from . import waste_batch_ext
-from . import wm_recycling_efficiency_report
-from . import wm_carbon_accounting_report
+from . import recycling_order  # noqa: F401
+from . import recycling_line  # noqa: F401
+from . import waste_batch_ext  # noqa: F401
+from . import wm_recycling_efficiency_report  # noqa: F401
+from . import wm_carbon_accounting_report  # noqa: F401
+from . import wm_sample_data
+from . import recycling_treatment

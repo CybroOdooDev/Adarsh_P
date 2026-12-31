@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="partner_garage_ndiambour" model="res.partner">
+            <field name="name">Garage Ndiambour Auto</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Rue 14, quartier Colobane</field>
+            <field name="city">Dakar</field>
+            <field name="zip">11500</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 33 800 00 21</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+        </record>
+
+        <record id="partner_garage_ndiambour_contact" model="res.partner">
+            <field name="name">Ibrahima Sarr</field>
+            <field name="street">Rue 14, quartier Colobane</field>
+            <field name="city">Dakar</field>
+            <field name="zip">11500</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 77 000 00 21</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+            <field name="parent_id" ref="partner_garage_ndiambour"/>
+            <field name="function">Chef d'atelier</field>
+        </record>
+
+        <record id="partner_transport_sine" model="res.partner">
+            <field name="name">Transports Sine Voyageurs</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Route de Rufisque, km 12, Thiaroye</field>
+            <field name="city">Pikine</field>
+            <field name="zip">17000</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 33 800 00 22</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+        </record>
+
+        <record id="partner_peintures" model="res.partner">
+            <field name="name">Peintures du Cap-Vert SA</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Boulevard du Centenaire de la Commune</field>
+            <field name="city">Dakar</field>
+            <field name="zip">11000</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 33 800 00 23</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+        </record>
+
+        <record id="partner_mine_faleme" model="res.partner">
+            <field name="name">Mines d'Or de la Falémé SA</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Camp minier de Saraya</field>
+            <field name="city">Kédougou</field>
+            <field name="zip">46000</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 33 800 00 24</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+        </record>
+
+        <record id="partner_mine_faleme_contact" model="res.partner">
+            <field name="name">Fatou Cissokho</field>
+            <field name="street">Camp minier de Saraya</field>
+            <field name="city">Kédougou</field>
+            <field name="zip">46000</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 77 000 00 24</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+            <field name="parent_id" ref="partner_mine_faleme"/>
+            <field name="function">Responsable hygiène, sécurité et environnement</field>
+        </record>
+
+        <record id="partner_hotel_filaos" model="res.partner">
+            <field name="name">Hôtel Les Filaos de Saly</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Route de Ngaparou</field>
+            <field name="city">Saly Portudal</field>
+            <field name="zip">23000</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 33 800 00 25</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+        </record>
+
+        <record id="partner_conserverie" model="res.partner">
+            <field name="name">Conserverie de la Petite Côte</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Quai de pêche, Zone portuaire</field>
+            <field name="city">Mbour</field>
+            <field name="zip">23000</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 33 800 00 26</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+        </record>
+
+        <record id="partner_briqueterie" model="res.partner">
+            <field name="name">Briqueterie de Sébikotane</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Route nationale 2</field>
+            <field name="city">Sébikotane</field>
+            <field name="zip">20200</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 33 800 00 27</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+        </record>
+
+        <record id="partner_plasturgie" model="res.partner">
+            <field name="name">Plasturgie du Baol SARL</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Zone artisanale, route de Touba</field>
+            <field name="city">Diourbel</field>
+            <field name="zip">21000</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 33 800 00 28</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+        </record>
+
+        <record id="partner_cooperative" model="res.partner">
+            <field name="name">Coopérative Jokko Plastique</field>
+            <field name="is_company" eval="True"/>
+            <field name="street">Quartier Darou Salam, Keur Massar</field>
+            <field name="city">Dakar</field>
+            <field name="zip">17300</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 33 800 00 29</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+        </record>
+
+        <record id="partner_driver" model="res.partner">
+            <field name="name">Moussa Diallo</field>
+            <field name="street">Cité Sotrac, Mbao</field>
+            <field name="city">Dakar</field>
+            <field name="zip">12500</field>
+            <field name="country_id" ref="base.sn"/>
+            <field name="phone">+221 77 000 00 31</field>
+            <field name="lang">fr_FR</field>
+            <field name="tz">Africa/Dakar</field>
+            <field name="is_driver" eval="True"/>
+            <field name="licence_expiry">2029-06-30</field>
+            <field name="function">Chauffeur poids lourd</field>
+        </record>
+
+        <record id="category_used_oil" model="wm.waste.category">
+            <field name="name">Huiles usagées</field>
+            <field name="code">HUI</field>
+            <field name="default_processing">recycle</field>
+            <field name="warm_factor_co2">2.6</field>
+            <field name="description">Huiles moteur, hydrauliques et de lubrification usagées.</field>
+            <field name="price">60</field>
+        </record>
+
+        <record id="category_solvents" model="wm.waste.category">
+            <field name="name">Solvants usés</field>
+            <field name="code">SOL</field>
+            <field name="default_processing">hazardous_treatment</field>
+            <field name="warm_factor_co2">0</field>
+            <field name="description">Solvants organiques issus du nettoyage et de la fabrication de peintures.</field>
+            <field name="price">450</field>
+        </record>
+
+        <record id="category_soiled_packaging" model="wm.waste.category">
+            <field name="name">Emballages souillés</field>
+            <field name="code">EMB</field>
+            <field name="default_processing">hazardous_treatment</field>
+            <field name="warm_factor_co2">0</field>
+            <field name="description">Fûts, bidons, filtres et chiffons ayant contenu ou absorbé des produits dangereux.</field>
+            <field name="price">450</field>
+        </record>
+
+        <record id="category_plastics" model="wm.waste.category">
+            <field name="name">Plastiques recyclables</field>
+            <field name="code">PLA</field>
+            <field name="default_processing">recycle</field>
+            <field name="warm_factor_co2">1.5</field>
+            <field name="description">Bouteilles, bidons et films plastiques triés.</field>
+            <field name="price">25</field>
+        </record>
+
+        <record id="category_ordinary" model="wm.waste.category">
+            <field name="name">Déchets banals</field>
+            <field name="code">DIB</field>
+            <field name="default_processing">dispose</field>
+            <field name="warm_factor_co2">0</field>
+            <field name="description">Déchets non dangereux des camps, bureaux et cantines.</field>
+            <field name="price">40</field>
+        </record>
+
+        <record id="facility_diamniadio" model="wm.disposal.facility">
+            <field name="name">Centre de traitement de Diamniadio</field>
+            <field name="facility_type">treatment</field>
+            <field name="license_no">AUT-2025-0147</field>
+            <field name="license_authority">Ministère chargé de l'Environnement</field>
+            <field name="address">Zone industrielle de Diamniadio, Dakar</field>
+        </record>
+    </data>
+</odoo>
