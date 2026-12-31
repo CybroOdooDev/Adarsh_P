@@ -46,6 +46,8 @@ class TestAuditRegressions(TransactionCase):
         cls.dispatcher = new_test_user(cls.env, login='wm_audit_dispatcher', groups='wm_base.group_wm_dispatcher')
 
     def _sla(self):
+        if 'wm.sla' not in self.env:
+            self.skipTest("Needs the wm_contracts_billing module")
         count = self.env['wm.sla'].search_count([('name', '=like', 'Audit SLA%')])
         return self.env['wm.sla'].create({'name': 'Audit SLA %d' % count, 'terms_and_conditions': 'Terms'})
 
@@ -280,7 +282,7 @@ class TestAuditRegressions(TransactionCase):
     # Phase 4 (H3): Overweight double billing prevented when contract already bills overweight
     def test_overweight_double_billing_prevented(self):
         if 'wm.billable.event' not in self.env or 'wm.partner.contract' not in self.env:
-            return
+            self.skipTest("Needs the wm_contracts_billing module")
         ctype = self.env['wm.container.type'].create({
             'name': 'Audit 200kg Bin', 'capacity_weight': 200.0,
         })
@@ -321,7 +323,7 @@ class TestAuditRegressions(TransactionCase):
     # Phase 4 (H4): Contract cancellation retains pricing for orders performed before cancellation
     def test_contract_cancellation_retains_historical_pricing(self):
         if 'wm.partner.contract' not in self.env:
-            return
+            self.skipTest("Needs the wm_contracts_billing module")
         past_date = fields.Date.today() - timedelta(days=10)
         partner = self.env['res.partner'].create({'name': 'Audit Historic Customer'})
         point = self.env['wm.collection.point'].create({'name': 'Audit Historic Site', 'partner_id': partner.id})

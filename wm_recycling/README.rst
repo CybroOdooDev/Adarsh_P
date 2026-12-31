@@ -16,8 +16,8 @@ Material Recovery Facility (MRF) management, sorting line recovery tracking, and
 Configuration
 =============
 * Set the Recycling Facility Location and the destination location of each recovery line on the recycling order. Process-loss residue is moved to a dedicated "Recycling Process Loss" location, which is created automatically.
-* Define Recyclable Output Products and pricing under ``Waste Management > Configuration > Products``.
-* Set up carbon emission factors per material category under ``Waste Management > Configuration``.
+* Define the recovered output product and destination location for each waste material under ``Waste Management > Configuration > Material Sort Configuration``. The output product's sales price is used as the default sale price on recovery lines.
+* Set the EPA WARM carbon emission factor on each waste category under ``Waste Management > Configuration > Master Data > Waste Categories``.
 
 Company
 =======
@@ -30,7 +30,7 @@ GNU Lesser General Public License, Version 3 (LGPL-3).
 
 Credits
 =======
-* Developers: (V19) Cybrosys Techno Solutions
+* Developers: (V20) Cybrosys Techno Solutions
   Contact: odoo@cybrosys.com
 
 Contacts

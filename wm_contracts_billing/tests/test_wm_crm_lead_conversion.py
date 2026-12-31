@@ -312,13 +312,13 @@ class TestWmCrmLeadConversion(TransactionCase):
             'lead_id': lead.id,
             'category_id': category.id,
             'estimated_weight_kg': 1000.0,
-            'price_unit': 2.50,
+            'price_unit': 25.0,
         })
         contract = self._run_wizard(lead, extra_vals={'billing_basis': 'category_rate'})
         self.assertEqual(len(contract.contract_line_ids), 1,
                          'Expected exactly one contract line transferred from lead.')
         self.assertEqual(contract.contract_line_ids[0].category_id, category)
-        self.assertEqual(contract.contract_line_ids[0].price, 2.50)
+        self.assertEqual(contract.contract_line_ids[0].price, 25.0)
         _logger.info('PASS: test_quoted_lead_lines_transfer_to_contract_lines')
 
     def test_auto_create_collection_site_when_none_selected(self):
@@ -368,7 +368,7 @@ class TestWmCrmLeadConversion(TransactionCase):
             'lead_id': lead.id,
             'category_id': self.waste_category.id,
             'estimated_weight_kg': 500.0,
-            'price_unit': 3.50,
+            'price_unit': 35.0,
         })
 
         action = lead.action_create_quotation()
@@ -382,8 +382,8 @@ class TestWmCrmLeadConversion(TransactionCase):
         self.assertEqual(len(quotation.order_line), 1)
         self.assertEqual(quotation.order_line[0].product_id, self.service_product)
         self.assertEqual(quotation.order_line[0].product_uom_qty, 500.0)
-        self.assertEqual(quotation.order_line[0].price_unit, 3.50)
-        self.assertEqual(quotation.amount_untaxed, 1750.0)
+        self.assertEqual(quotation.order_line[0].price_unit, 35.0)
+        self.assertEqual(quotation.amount_untaxed, 17500.0)
         _logger.info('PASS: test_create_quotation_from_won_lead')
 
     def test_create_quotation_material_product_override(self):

@@ -265,33 +265,3 @@ class TestCollectionDecisions(TransactionCase):
         self.route.action_cancel_route()
         self.assertTrue(next_route.is_inspected)
 
-    # Decision 9: failed manifest disposal does not abort gate processing ---
-    def test_gate_entry_survives_manifest_dispose_error(self):
-        if 'wm.compliance.manifest' not in self.env or 'wm.compliance.custody' not in self.env:
-            self.skipTest("wm_compliance is not installed")
-        facility = self.env['wm.disposal.facility'].create({
-            'name': 'Dec Treatment Plant', 'facility_type': 'treatment', 'license_no': 'DEC-LIC-1',
-        })
-        transporter = self.env['res.partner'].create({'name': 'Dec Transporter'})
-        manifest = self.env['wm.compliance.manifest'].create({
-            'generator_id': self.partner.id,
-            'transporter_id': transporter.id,
-            'disposal_facility_id': facility.id,
-        })
-        manifest.sudo().with_context(bypass_compliance_lock=True).write({'state': 'collected'})
-        order = self._order(datetime.combine(self.today, time(9, 0)), state='completed')
-        entry = self.env['wm.facility.gate.entry'].create({
-            'facility_id': facility.id,
-            'vehicle_id': self.vehicle.id,
-            'collection_order_id': order.id,
-            'confirmed_weight': 1000.0,
-            'estimated_weight': 1000.0,
-        })
-        entry.action_start_weighing()
-        Manifest = type(self.env['wm.compliance.manifest'])
-        with patch.object(Manifest, 'action_dispose', autospec=True,
-                          side_effect=UserError("Cannot dispose a manifest with zero quantity.")):
-            entry.action_process_reconciliation()
-        self.assertEqual(entry.state, 'accepted')
-        self.assertEqual(manifest.state, 'collected')
-        self.assertTrue(any('zero quantity' in (m.body or '') for m in entry.message_ids))

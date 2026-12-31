@@ -88,9 +88,10 @@ class WmPremiumFeatureWizard(models.TransientModel):
             wizard.module_name = {'driver_app': 'wm_driver_app'}.get(wizard.feature, 'wm_subscription')
 
     def action_get_addon(self):
-        """Open the vendor website where the paid add-on can be obtained."""
+        """Open the Odoo Apps page where the paid add-on can be obtained."""
+        url = f'https://apps.odoo.com/apps/modules/20.0/{self.module_name}'
         return {
             'type': 'ir.actions.act_url',
-            'url': 'https://www.cybrosys.com',
+            'url': url,
             'target': 'new',
         }

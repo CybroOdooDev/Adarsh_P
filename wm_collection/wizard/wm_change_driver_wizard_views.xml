@@ -19,19 +19,4 @@
         </field>
     </record>
 
-    <!-- History List View -->
-    <record id="view_wm_driver_change_history_list" model="ir.ui.view">
-        <field name="name">wm.driver.change.history.list</field>
-        <field name="model">wm.driver.change.history</field>
-        <field name="arch" type="xml">
-            <list string="Driver Change History" create="false" edit="false" delete="false">
-                <field name="date_changed"/>
-                <field name="route_id"/>
-                <field name="old_driver_id"/>
-                <field name="new_driver_id"/>
-                <field name="reason"/>
-                <field name="changed_by_id"/>
-            </list>
-        </field>
-    </record>
 </odoo>

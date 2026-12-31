@@ -25,8 +25,8 @@ class ProductTemplate(models.Model):
     """Extends Product Template with waste category, compliance code and hazardous/recyclable flags."""
     _inherit = 'product.template'
 
-    is_waste_material = fields.Boolean(help='Provides information about is waste material', default=False)
-    hazardous = fields.Boolean(help='Provides information about hazardous status', default=False)
-    recyclable = fields.Boolean(help='Provides information about recyclable status', default=True)
-    wm_waste_category_id = fields.Many2one('wm.waste.category', string='Waste Category', help='Provides information about waste category')
-    compliance_code_id = fields.Many2one('wm.compliance.code', help='Provides information about compliance code')
+    is_waste_material = fields.Boolean(help='Check if this product represents a waste material.', default=False)
+    hazardous = fields.Boolean(help='Check if this waste material is classified as hazardous.', default=False)
+    recyclable = fields.Boolean(help='Check if this waste material can be recycled.', default=True)
+    wm_waste_category_id = fields.Many2one('wm.waste.category', string='Waste Category', help='Waste category assigned to this product.')
+    compliance_code_id = fields.Many2one('wm.compliance.code', help='Regulatory compliance code applicable to this waste material.')

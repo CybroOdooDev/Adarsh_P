@@ -101,13 +101,13 @@ class TestBillingMediumFixes(TransactionCase):
         self.env['wm.category.billing.rule'].create({
             'category_id': self.category.id,
             'partner_id': self.partner.id,
-            'price': 0.35,
+            'price': 3.0,
             'billing_basis': 'per_kg',
         })
         self._create_order(30.0)
         line = self._run().invoice_ids.invoice_line_ids.filtered(lambda ln: ln.display_type == 'product')
         self.assertEqual(line.quantity, 30.0)
-        self.assertAlmostEqual(line.price_subtotal, 10.5)
+        self.assertAlmostEqual(line.price_subtotal, 90.0)
 
     def test_zero_weight_fallback_not_billed(self):
         """B-08: a category with no weight left is not billed one unit at full price."""

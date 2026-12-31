@@ -17,6 +17,7 @@
 #    (LGPL v3) along with this program.
 #    If not, see <https://www.gnu.org/licenses/>.
 #
+#############################################################################
 import logging
 from datetime import datetime
 
@@ -205,7 +206,15 @@ class WasteBatchLine(models.Model):
                         name=batch.name,
                         status=dict(batch._fields['status'].selection).get(batch.status, batch.status),
                     ))
-        return super().create(vals_list)
+        lines = super().create(vals_list)
+        # Show the unit of a quantity entered without one. Only a weight unit: a
+        # product counted in units must not turn the batch from kg into units.
+        kg_uom = self.env.ref('uom.product_uom_kgm', raise_if_not_found=False)
+        for line in lines:
+            product_uom = line.product_id.uom_id
+            if not line.uom_id and product_uom and kg_uom and product_uom._has_common_reference(kg_uom):
+                line.uom_id = product_uom
+        return lines
 
     def write(self, vals):
         """
@@ -1023,29 +1032,6 @@ class WasteBatch(models.Model):
     # Action helpers (smart buttons)
     # ────────────────────────────────────────────────────────────────────────
 
-    def action_view_lot(self):
-        """
-        Open the stock lot record linked to this waste batch's inventory move,
-        allowing users to inspect lot tracking details and trace material
-        movement.
-        """
-        self.ensure_one()
-        lots = self.line_ids.mapped('lot_id')
-        if not lots:
-            raise UserError(self.env._("No stock lot is assigned to this batch."))
-        action = {
-            'name': self.env._('Lots — %s', self.name),
-            'type': 'ir.actions.act_window',
-            'res_model': 'stock.lot',
-            'domain': [('id', 'in', lots.ids)],
-            'context': {'create': False},
-        }
-        if len(lots) == 1:
-            action.update({'view_mode': 'form', 'res_id': lots.id})
-        else:
-            action.update({'view_mode': 'list,form'})
-        return action
-
     def action_view_pickings(self):
         """
         Open the list of all stock picking operations (receipts, internal
@@ -1798,16 +1784,6 @@ class WasteBatch(models.Model):
 
         return child_batches
 
-    def _execute_grouped_sort_moves(self, lines_data, dest_location, dest_product=None):
-        """
-        Process multiple material sort lines in a single batch operation,
-        creating all child batches and stock moves atomically to ensure data
-        consistency.
-        """
-        self.ensure_one()
-        child_batches = self._create_sorted_child_batch(lines_data, dest_location, mode='consolidated')
-        return child_batches[0]
-
     def action_dispose_batch(self):
         """ Mark waste batch as disposed and clear stock quants to scrap location. """
         for batch in self:
@@ -1857,15 +1833,6 @@ class WasteBatch(models.Model):
 
                 batch.write({'status': 'disposed'})
 
-    def action_print_label(self):
-        """
-        Generate and open the printable batch label PDF containing barcode,
-        batch reference, material category, weight, and handler information for
-        physical labelling.
-        """
-        self.ensure_one()
-        return self.env.ref('wm_collection.action_waste_batch_label').report_action(self)
-
     def action_start_inspection(self):
         """
         Launch the waste batch inspection workflow by creating a new inspection
@@ -1883,7 +1850,7 @@ class WasteBatch(models.Model):
         })
         return {
             'type': 'ir.actions.act_window',
-            'name': 'Batch Inspection',
+            'name': self.env._('Batch Inspection'),
             'res_model': 'wm.batch.inspection',
             'view_mode': 'form',
             'res_id': inspection.id,

@@ -17,7 +17,6 @@
                         <field name="subscriber_discount_pct" readonly="1"/>
                         <field name="discount_amount" widget="monetary" readonly="1"/>
                         <field name="final_estimated_price" widget="monetary" class="fw-bold"/>
-                        <field name="currency_id" invisible="1"/>
                     </group>
                 </group>
             </xpath>

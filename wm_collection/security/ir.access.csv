@@ -138,3 +138,6 @@ rule_wm_survey_user_input_driver,Survey answers: WM vehicle checklists only,surv
 rule_wm_survey_user_input_dispatcher,Survey answers: WM vehicle checklists (dispatchers),survey.user_input,wm_base.group_wm_dispatcher,cru,"[('checklist_type', '!=', False)]"
 rule_wm_survey_user_input_line_driver,Survey answer lines: WM vehicle checklists only,survey.user_input.line,wm_base.group_wm_driver,r,"[('user_input_id.checklist_type', '!=', False), ('user_input_id.create_uid', '=', user.id)]"
 rule_wm_survey_user_input_line_dispatcher,Survey answer lines: WM vehicle checklists (dispatchers),survey.user_input.line,wm_base.group_wm_dispatcher,r,"[('user_input_id.checklist_type', '!=', False)]"
+access_wm_notification_log_user,wm.notification.log.user,wm.notification.log,base.group_user,r,
+access_wm_notification_log_driver,wm.notification.log.driver,wm.notification.log,wm_base.group_wm_driver,cru,
+access_wm_notification_log_dispatcher,wm.notification.log.dispatcher,wm.notification.log,wm_base.group_wm_dispatcher,crud,

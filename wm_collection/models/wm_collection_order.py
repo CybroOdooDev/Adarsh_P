@@ -334,7 +334,7 @@ class WmCollectionOrder(models.Model):
                 order.valid_vehicle_ids = self.env['fleet.vehicle'].search([('active', '=', True)])
 
     # Worked or closed orders keep the vehicle, driver and container they had.
-    _FINAL_STATES = ('completed', 'signed', 'invoiced', 'missed', 'cancelled')
+    _FINAL_STATES = ('completed', 'signed', 'missed', 'cancelled')
 
     @api.depends('route_id.vehicle_id')
     def _compute_vehicle_id(self):
@@ -537,6 +537,9 @@ class WmCollectionOrder(models.Model):
             'missed_reason_id': reason.id if reason else False,
             'missed_notes': notes or '',
         })
+        self.env['wm.notification.log'].send_collection_notification(
+            self, 'missed', reason=reason.name if reason else None
+        )
 
         if not self.missed_collection_id:
             missed_record = self.env['wm.missed.collection'].sudo().create({
@@ -640,7 +643,7 @@ class WmCollectionOrder(models.Model):
             }
             if restricted_fields.intersection(vals.keys()):
                 for order in self:
-                    if order.state in ('completed', 'signed', 'invoiced', 'cancelled'):
+                    if order.state in ('completed', 'signed', 'cancelled'):
                         raise UserError(self.env._(
                             "Cannot modify collection order '%(name)s' because it is in '%(state)s' state.",
                             name=order.name,
@@ -659,7 +662,7 @@ class WmCollectionOrder(models.Model):
     def _unlink_except_locked_order(self):
         """ Prevent deletion of completed, signed, or invoiced collection orders. """
         for order in self:
-            if order.state in ('completed', 'signed', 'invoiced'):
+            if order.state in ('completed', 'signed'):
                 raise UserError(self.env._(
                     "Cannot delete collection order '%(name)s' because it is in '%(state)s' state.",
                     name=order.name,
@@ -739,10 +742,12 @@ class WmCollectionOrder(models.Model):
                 if self.route_id and not self.route_id.is_inspected:
                     raise ValidationError(self.env._("Cannot dispatch order '%(order)s': Pre-trip inspection for vehicle '%(vehicle_id_name)s' has not passed.", order=self.name, vehicle_id_name=self.vehicle_id.name))
                 if not self.route_id:
+                    check_date = self.scheduled_start.date() if self.scheduled_start else fields.Date.context_today(self)
                     maint_pre_trips = self.env['wm.vehicle.maintenance.checklist'].search([
                         ('vehicle_id', '=', self.vehicle_id.id),
                         ('checklist_type', '=', 'pre_trip'),
-                        ('state', '=', 'checked')
+                        ('state', '=', 'checked'),
+                        ('date', '=', check_date),
                     ], limit=1)
                     if not maint_pre_trips:
                         raise ValidationError(self.env._("Cannot dispatch order '%(order)s': Vehicle '%(vehicle_id_name)s' has not completed a pre-trip inspection.", order=self.name, vehicle_id_name=self.vehicle_id.name))
@@ -763,6 +768,7 @@ class WmCollectionOrder(models.Model):
             'state': 'in_progress',
             'actual_start': self.actual_start or fields.Datetime.now()
         })
+        self.env['wm.notification.log'].send_collection_notification(self, 'arrival')
 
     def action_complete(self):
         """
@@ -812,6 +818,7 @@ class WmCollectionOrder(models.Model):
             'state': 'completed',
             'actual_end': now,
         })
+        self.env['wm.notification.log'].send_collection_notification(self, 'completion')
 
         # Automatically create category-level waste batches upon collection completion for standalone orders
         if not self.route_id:
@@ -890,6 +897,8 @@ class WmCollectionOrder(models.Model):
         Manifest = self.env['wm.compliance.manifest'].sudo()
         ManifestLine = self.env['wm.compliance.manifest.line'].sudo()
         today = fields.Date.today()
+        # Order weights are recorded in kg
+        kg_uom = self.env.ref('uom.product_uom_kgm', raise_if_not_found=False)
         for order in self:
             if not order.partner_id:
                 continue
@@ -910,6 +919,7 @@ class WmCollectionOrder(models.Model):
             line_vals = [{
                 'waste_category_id': line.category_id.id,
                 'quantity': line.weight or 1.0,
+                'uom_id': kg_uom.id if kg_uom else False,
                 'collection_order_id': order.id,
                 'notes': marker,
             } for line in order.order_line_ids if line.category_id]
@@ -986,6 +996,8 @@ class WmCollectionOrder(models.Model):
         Set the default signature template, generate the Proof of Service
         PDF and post it to the chatter.
         """
+        if self.env.su and self.env.context.get('wm_sample_data'):
+            return
         default_template = self.env.ref('wm_collection.sig_template_collection_order', raise_if_not_found=False)
         for order in self:
             if not order.signature_template_id and default_template:
@@ -1047,7 +1059,6 @@ class WmCollectionOrder(models.Model):
 
         return self.search(domain)
 
-    @api.model
     @api.model
     def _get_billable_volume_m3(self, orders):
         """Volume billed by a per-m3 rule: the capacity of each order's
@@ -1647,7 +1658,7 @@ class WmCollectionOrderLine(models.Model):
         for vals in vals_list:
             if vals.get('order_id') and not self.env.su:
                 order = self.env['wm.collection.order'].browse(vals['order_id'])
-                if order.state in ('completed', 'signed', 'invoiced', 'cancelled'):
+                if order.state in ('completed', 'signed', 'cancelled'):
                     raise UserError(self.env._(
                         "Cannot add lines to collection order '%(name)s' because it is in '%(state)s' state.",
                         name=order.name,
@@ -1661,7 +1672,7 @@ class WmCollectionOrderLine(models.Model):
         """
         if not self.env.su:
             for line in self:
-                if line.order_id and line.order_id.state in ('completed', 'signed', 'invoiced', 'cancelled'):
+                if line.order_id and line.order_id.state in ('completed', 'signed', 'cancelled'):
                     raise UserError(self.env._(
                         "Cannot modify line on collection order '%(name)s' because it is in '%(state)s' state.",
                         name=line.order_id.name,
@@ -1676,7 +1687,7 @@ class WmCollectionOrderLine(models.Model):
         """
         if not self.env.su:
             for line in self:
-                if line.order_id and line.order_id.state in ('completed', 'signed', 'invoiced', 'cancelled'):
+                if line.order_id and line.order_id.state in ('completed', 'signed', 'cancelled'):
                     raise UserError(self.env._(
                         "Cannot delete line from collection order '%(name)s' because it is in '%(state)s' state.",
                         name=line.order_id.name,

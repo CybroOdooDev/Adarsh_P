@@ -72,6 +72,27 @@ window.bootstrap = window.bootstrap || {Modal: window.Modal, Tab: window.Tab};
                             viewport: viewport,
                         }).promise;
 
+                        const container = pdfSignCanvas.parentElement;
+                        if (container && pdf.numPages > 1) {
+                            for (let pageNum = 2; pageNum <= pdf.numPages; pageNum++) {
+                                const extraPage = await pdf.getPage(pageNum);
+                                const extraInitial = extraPage.getViewport({ scale: 1 });
+                                const extraScale = desiredWidth / extraInitial.width;
+                                const extraViewport = extraPage.getViewport({ scale: extraScale });
+                                const extraCanvas = document.createElement('canvas');
+                                extraCanvas.className = 'wm-pdf-extra-page d-block mx-auto mt-3 shadow-sm';
+                                extraCanvas.width = extraViewport.width;
+                                extraCanvas.height = extraViewport.height;
+                                extraCanvas.style.width = `${extraViewport.width}px`;
+                                extraCanvas.style.height = `${extraViewport.height}px`;
+                                container.appendChild(extraCanvas);
+                                await extraPage.render({
+                                    canvasContext: extraCanvas.getContext('2d'),
+                                    viewport: extraViewport,
+                                }).promise;
+                            }
+                        }
+
                         // Fallback: If no signature fields were pre-designed on template, auto-create signature field at bottom
                         if (!templateItems || templateItems.length === 0) {
                             templateItems = [
@@ -385,7 +406,7 @@ window.bootstrap = window.bootstrap || {Modal: window.Modal, Tab: window.Tab};
                         const consentLabel = document.querySelector('.form-check-label');
                         consentLabel.style.color = '#dc3545';
                         consentLabel.classList.add('fw-bold');
-                        alert('Please check the agreement checkbox to adopt and sign your signature.');
+                        alert('Please confirm the agreement checkbox before adopting your signature.');
                         return;
                     }
                     if (!currentTargetField) return;

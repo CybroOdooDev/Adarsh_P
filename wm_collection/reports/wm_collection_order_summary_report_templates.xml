@@ -88,7 +88,7 @@
                                     </td>
                                     <td class="align-middle text-center">
                                         <t t-set="status_color" t-value="'text-secondary'"/>
-                                        <t t-if="line.state in ['completed', 'signed', 'invoiced']" t-set="status_color" t-value="'text-success'"/>
+                                        <t t-if="line.state in ['completed', 'signed']" t-set="status_color" t-value="'text-success'"/>
                                         <t t-if="line.state == 'missed'" t-set="status_color" t-value="'text-danger'"/>
                                         <t t-if="line.state in ['dispatched', 'in_progress']" t-set="status_color" t-value="'text-info'"/>
                                         

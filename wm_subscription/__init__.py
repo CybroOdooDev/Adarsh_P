@@ -21,6 +21,6 @@
 #
 #############################################################################
 
-from . import controllers
-from . import models
-from .hooks import uninstall_hook
+from . import controllers  # noqa: F401
+from . import models  # noqa: F401
+from .hooks import uninstall_hook  # noqa: F401

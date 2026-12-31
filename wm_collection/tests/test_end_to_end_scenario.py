@@ -28,8 +28,8 @@ class TestEndToEndScenario(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        if 'wm.sla' not in cls.env:
-            raise unittest.SkipTest("Needs the wm_contracts_billing module")
+        if 'wm.sla' not in cls.env or 'wm.compliance.manifest' not in cls.env:
+            raise unittest.SkipTest("Needs the wm_contracts_billing and wm_compliance modules")
         env = cls.env
         # features that gate the flow are off, exactly as in the other workflow tests
         env['ir.config_parameter'].sudo().set_bool('wm_collection.use_batch_approval', False)

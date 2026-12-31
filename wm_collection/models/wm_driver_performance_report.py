@@ -67,11 +67,11 @@ class WmDriverPerformanceReport(models.Model):
                     company_id,
                     COUNT(DISTINCT route_id) AS route_count,
                     COUNT(id) AS total_orders,
-                    COUNT(CASE WHEN state IN ('completed', 'signed', 'invoiced') THEN 1 END) AS completed_orders,
+                    COUNT(CASE WHEN state IN ('completed', 'signed') THEN 1 END) AS completed_orders,
                     COUNT(CASE WHEN is_missed = TRUE OR state = 'missed' THEN 1 END) AS missed_orders,
                     CASE
                         WHEN COUNT(id) > 0 THEN
-                            (COUNT(CASE WHEN state IN ('completed', 'signed', 'invoiced') THEN 1 END)::float / COUNT(id)::float) * 100.0
+                            (COUNT(CASE WHEN state IN ('completed', 'signed') THEN 1 END)::float / COUNT(id)::float) * 100.0
                         ELSE 0.0
                     END AS completion_rate,
                     CASE

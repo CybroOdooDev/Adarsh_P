@@ -25,6 +25,7 @@
     'version': '20.0.1.0.0',
     'category': 'Industries',
     'summary': 'Customer recurring subscription plans, weight quota allowances, and automatic billing runs',
+    'description': 'Manage customer recurring waste subscription plans, weight quota allowances, and automated billing runs.',
     'author': 'Cybrosys Techno Solutions',
     'company': 'Cybrosys Technologies Pvt. Ltd.',
     'maintainer': 'Cybrosys Techno Solutions',

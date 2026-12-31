@@ -22,5 +22,5 @@
             <field name="implied_ids" eval="[(4, ref('group_sort_by_material')), (4, ref('stock.group_stock_user'))]"/>
         </record>
 
-        </data>
+    </data>
 </odoo>

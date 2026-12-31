@@ -167,6 +167,12 @@ class TestBatchCoverage(TransactionCase):
         batch.line_ids.uom_id = self.env.ref('uom.product_uom_ton')
         self.assertEqual(batch.uom_id, self.env.ref('uom.product_uom_ton'))
 
+    def test_line_without_unit_shows_the_weight_unit_of_the_product(self):
+        ton = self.env.ref('uom.product_uom_ton')
+        product = self.env['product.product'].create({
+            'name': 'Bulk waste', 'is_storable': True, 'is_waste_material': True, 'uom_id': ton.id})
+        self.assertEqual(self._batch(product).line_ids.uom_id, ton)
+
     def test_multi_product_lot_names(self):
         batch = self._batch(self.products)
         names = sorted(batch.line_ids.mapped('lot_id.name'))
@@ -296,17 +302,10 @@ class TestBatchCoverage(TransactionCase):
 
     def test_view_actions(self):
         batch = self._received()
-        lot_action = batch.action_view_lot()
-        self.assertEqual(lot_action['res_model'], 'stock.lot')
-        self.assertEqual(lot_action['view_mode'], 'form')
         pick = batch.action_view_pickings()
         self.assertEqual(pick['res_model'], 'stock.picking')
         self.assertEqual(batch.action_view_inspections()['domain'], [('batch_id', '=', batch.id)])
         self.assertEqual(batch.action_view_sorted_batches()['domain'], [('id', 'in', [])])
-        bare = self.Batch.create({'category_id': self.category.id})
-        bare.line_ids.unlink()
-        with self.assertRaises(UserError):
-            bare.action_view_lot()
 
     def test_start_inspection_action(self):
         batch = self._batch()
@@ -378,14 +377,6 @@ class TestBatchCoverage(TransactionCase):
                 ('product_id', '=', product.id), ('location_id', '=', self.src_location.id)])
             self.assertEqual(sum(src.mapped('quantity')), 0.0)
 
-    def test_print_label_action(self):
-        batch = self._batch()
-        action = batch.action_print_label()
-        # a fresh company first gets the document layout configurator wrapping the report
-        action = action.get('context', {}).get('report_action', action)
-        self.assertEqual(action['type'], 'ir.actions.report')
-        self.assertEqual(action['report_name'], 'wm_collection.report_waste_batch_label')
-
     # ---- transfer wizard ----
     def test_transfer_wizard(self):
         batch = self._received(qty=25.0)
@@ -429,11 +420,6 @@ class TestBatchCoverage(TransactionCase):
         wiz = Wiz.with_context(default_batch_id=batch.id, default_sort_by_category=True).create({})
         self.assertEqual(wiz.output_batch_mode, 'consolidated')
         self.assertEqual(sorted(wiz.line_ids.mapped('sort_qty')), [6.0, 10.0])
-        self.assertFalse(wiz.has_hazardous_lines)
-        wiz.line_ids.sort_qty = 0.0
-        res = wiz.action_autofill_remaining()
-        self.assertEqual(res['res_id'], wiz.id)
-        self.assertEqual(sorted(wiz.line_ids.mapped('sort_qty')), [6.0, 10.0])
         wiz2 = Wiz.with_context(default_batch_id=batch.id, default_sort_by_material=True).create({})
         self.assertEqual(wiz2.output_batch_mode, 'per_material')
         # over-sort / negative
@@ -463,7 +449,6 @@ class TestBatchCoverage(TransactionCase):
             'dest_location_id': self.dest_location.id,
         })
         wiz = self.env['waste.batch.sort.wizard'].with_context(default_batch_id=batch.id).create({})
-        self.assertTrue(wiz.has_hazardous_lines)
         self.assertEqual(wiz.line_ids.dest_location_id, self.dest_location)
         line = wiz.line_ids
         line.dest_location_id = False

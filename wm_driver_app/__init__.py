@@ -20,4 +20,5 @@
 #    For full details, see https://www.odoo.com/documentation/20.0/legal/licenses/licenses.html
 #
 #############################################################################
-from . import controllers
+from . import controllers  # noqa: F401
+from . import models

@@ -57,12 +57,12 @@ class WmRouteEfficiencyReport(models.Model):
                     COALESCE(r.estimated_distance_km, 0.0) AS distance_km,
                     COALESCE(r.estimated_duration * 60.0, 0.0) AS estimated_mins,
                     COUNT(DISTINCT rl.id) AS points_planned,
-                    COUNT(DISTINCT CASE WHEN o.state IN ('completed', 'signed', 'invoiced') THEN o.id END) AS orders_completed,
+                    COUNT(DISTINCT CASE WHEN o.state IN ('completed', 'signed') THEN o.id END) AS orders_completed,
                     -- Completed orders over the route's non-cancelled orders,
                     -- so the rate can never exceed 100 percent.
                     CASE
                         WHEN COUNT(DISTINCT CASE WHEN o.state != 'cancelled' THEN o.id END) > 0 THEN
-                            (COUNT(DISTINCT CASE WHEN o.state IN ('completed', 'signed', 'invoiced') THEN o.id END)::float
+                            (COUNT(DISTINCT CASE WHEN o.state IN ('completed', 'signed') THEN o.id END)::float
                              / COUNT(DISTINCT CASE WHEN o.state != 'cancelled' THEN o.id END)::float) * 100.0
                         ELSE 0.0
                     END AS completion_rate

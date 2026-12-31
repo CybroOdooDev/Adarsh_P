@@ -25,7 +25,7 @@ from datetime import date, datetime, time, timedelta
 
 from dateutil.relativedelta import relativedelta
 
-from odoo import api, fields, models
+from odoo import Command, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
@@ -54,7 +54,6 @@ class WmSubscription(models.Model):
     )
     contract_id = fields.Many2one(
         'wm.partner.contract',
-
         required=True,
         domain="[('partner_id', '=', partner_id)]",
         tracking=True,
@@ -86,7 +85,6 @@ class WmSubscription(models.Model):
         help='Subscription expiration date, auto-calculated based on billing cycle duration.'
     )
     auto_renew = fields.Boolean(
-
         default=True,
         help='If true, the subscription automatically renews upon reaching the end date.'
     )
@@ -97,15 +95,12 @@ class WmSubscription(models.Model):
 
     currency_id = fields.Many2one(
         'res.currency',
-
     )
     recurring_price = fields.Monetary(
-
         currency_field='currency_id',
     )
     company_id = fields.Many2one(
         'res.company',
-
         required=True,
         default=lambda self: self.env.company,
     )
@@ -168,7 +163,6 @@ class WmSubscription(models.Model):
         readonly=True,
     )
     invoice_count = fields.Integer(
-
         compute='_compute_invoice_count',
     )
 
@@ -207,7 +201,7 @@ class WmSubscription(models.Model):
         customer's.
         """
         self.ensure_one()
-        if not self.partner_id or 'wm.collection.order' not in self.env:
+        if not self.partner_id:
             return 0.0
         scope = ([('contract_id', '=', self.contract_id.id)] if self.contract_id
                  else [('partner_id', '=', self.partner_id.id)])
@@ -259,6 +253,15 @@ class WmSubscription(models.Model):
         return (start + relativedelta(months=months),
                 start + relativedelta(months=months + 1) - timedelta(days=1))
 
+    def _get_term_step(self):
+        """Length of one billing term minus a day: start + step = last day of the term."""
+        self.ensure_one()
+        return {
+            'monthly': relativedelta(months=1, days=-1),
+            'quarterly': relativedelta(months=3, days=-1),
+            'annually': relativedelta(years=1, days=-1),
+        }.get(self.plan_id.billing_cycle, relativedelta(months=1, days=-1))
+
     @api.depends('date_start', 'plan_id', 'plan_id.billing_cycle')
     def _compute_date_end(self):
         """
@@ -270,13 +273,7 @@ class WmSubscription(models.Model):
                 # billing cycle must not rewrite its end date.
                 continue
             if sub.date_start and sub.plan_id:
-                cycle = sub.plan_id.billing_cycle or 'monthly'
-                step = {
-                    'monthly': relativedelta(months=1, days=-1),
-                    'quarterly': relativedelta(months=3, days=-1),
-                    'annually': relativedelta(years=1, days=-1),
-                }.get(cycle, relativedelta(months=1, days=-1))
-                sub.date_end = sub.date_start + step
+                sub.date_end = sub.date_start + sub._get_term_step()
             elif not sub.date_end:
                 sub.date_end = False
 
@@ -296,8 +293,8 @@ class WmSubscription(models.Model):
     @api.onchange('plan_id', 'date_start')
     def _onchange_plan_id(self):
         """
-        Copy pricing and benefits from plan_id onto the subscription if in draft state.
-        Recalculate date_end based on start date and billing cycle.
+        Copy pricing and benefits from plan_id onto the subscription if in draft state
+        (date_end follows from ``_compute_date_end``).
         """
         if self.plan_id and (not self.state or self.state == 'draft'):
             self.currency_id = self.plan_id.currency_id
@@ -306,14 +303,6 @@ class WmSubscription(models.Model):
             self.included_monthly_weight_kg = self.plan_id.included_monthly_weight_kg
             self.free_container_swaps_per_year = self.plan_id.free_container_swaps_per_year
             self.priority_sla_level = self.plan_id.priority_sla_level or 'standard'
-            if self.date_start:
-                cycle = self.plan_id.billing_cycle or 'monthly'
-                step = {
-                    'monthly': relativedelta(months=1, days=-1),
-                    'quarterly': relativedelta(months=3, days=-1),
-                    'annually': relativedelta(years=1, days=-1),
-                }.get(cycle, relativedelta(months=1, days=-1))
-                self.date_end = self.date_start + step
 
     @api.depends('invoice_ids')
     def _compute_invoice_count(self):
@@ -354,7 +343,7 @@ class WmSubscription(models.Model):
         """Free container swaps already granted this year (pending, approved
         or completed), optionally ignoring one request (the one being priced)."""
         self.ensure_one()
-        if not self.partner_id or 'wm.portal.service.request' not in self.env:
+        if not self.partner_id:
             return 0
         year_start = date(fields.Date.today().year, 1, 1)
         year_end = date(fields.Date.today().year, 12, 31)
@@ -382,7 +371,7 @@ class WmSubscription(models.Model):
         year_end = date(current_year, 12, 31)
 
         for sub in self:
-            if not sub.partner_id or 'wm.portal.service.request' not in self.env:
+            if not sub.partner_id:
                 sub.used_free_swaps_count = 0
                 continue
 
@@ -458,7 +447,7 @@ class WmSubscription(models.Model):
         Returns (invoices_created_or_found, next_term_start_date).
         """
         self.ensure_one()
-        cycle = self.plan_id.billing_cycle if self.plan_id else 'monthly'
+        cycle = self.plan_id.billing_cycle
         step = {'monthly': relativedelta(months=1),
                 'quarterly': relativedelta(months=3),
                 'annually': relativedelta(years=1)}.get(cycle, relativedelta(months=1))
@@ -483,7 +472,7 @@ class WmSubscription(models.Model):
                 continue
             if self.recurring_price <= 0:
                 continue
-            with (self.company_id or self.env.company)._wm_invoicing_guard():
+            with self.company_id._wm_invoicing_guard():
                 invoice = self.env['account.move'].sudo().create({
                     'move_type': 'out_invoice',
                     'partner_id': self.partner_id.id,
@@ -493,7 +482,7 @@ class WmSubscription(models.Model):
                     'currency_id': (self.currency_id or self.company_id.currency_id).id,
                     'ref': self.env._("%(name)s - Cycle %(cycle)d/%(total)d", name=self.name, cycle=i, total=len(cycle_dates)),
                     'subscription_id': self.id,
-                    'invoice_line_ids': [(0, 0, {
+                    'invoice_line_ids': [Command.create({
                         'name': self.env._("Subscription Recurring Fee — %(plan)s (%(name)s) [Cycle %(cycle)d/%(total)d]", plan=self.plan_id.name, name=self.name, cycle=i, total=len(cycle_dates)),
                         'quantity': 1.0,
                         'price_unit': self.recurring_price,
@@ -527,16 +516,6 @@ class WmSubscription(models.Model):
             # a whole new term of invoices
             if sub.state != 'draft':
                 raise UserError(self.env._("Only draft subscriptions can be activated (%(sub_name)s is %(state)s).", sub_name=sub.name, state=sub.state))
-            if not sub.partner_id:
-                raise ValidationError(self.env._("Customer is required to activate a subscription."))
-            if not sub.contract_id:
-                raise ValidationError(self.env._("Contract is required to activate a subscription."))
-            if not sub.plan_id:
-                raise ValidationError(self.env._("Subscription Plan is required to activate a subscription."))
-
-            if sub.contract_id.partner_id != sub.partner_id:
-                raise ValidationError(self.env._("Selected contract %(contract)s does not belong to customer %(customer)s.", contract=sub.contract_id.name, customer=sub.partner_id.name))
-
             valid_states = ('signed', 'confirmed', 'ongoing')
             if sub.contract_id.state not in valid_states:
                 raise ValidationError(self.env._("Cannot activate subscription %(sub_name)s: Linked contract %(contract)s is in state '%(state)s'. "
@@ -547,13 +526,7 @@ class WmSubscription(models.Model):
             if sub.date_end:
                 end = sub.date_end
             else:
-                cycle = sub.plan_id.billing_cycle if sub.plan_id else 'monthly'
-                step = {
-                    'monthly': relativedelta(months=1, days=-1),
-                    'quarterly': relativedelta(months=3, days=-1),
-                    'annually': relativedelta(years=1, days=-1),
-                }.get(cycle, relativedelta(months=1, days=-1))
-                end = start + step
+                end = start + sub._get_term_step()
 
             invoices, next_term_start = sub._generate_term_invoices(start, end)
 
@@ -697,7 +670,7 @@ class WmSubscription(models.Model):
             if sub.next_invoice_date and sub.next_invoice_date > today:
                 raise UserError(self.env._("Subscription %(sub_name)s is not due for renewal yet: the next term starts on %(next_invoice_date)s.", sub_name=sub.name, next_invoice_date=sub.next_invoice_date))
             valid_contract_states = ('signed', 'confirmed', 'ongoing')
-            if sub.contract_id and sub.contract_id.state not in valid_contract_states:
+            if sub.contract_id.state not in valid_contract_states:
                 _logger.warning(
                     "Cannot renew subscription %s: Linked contract %s is in state '%s'.",
                     sub.name, sub.contract_id.name, sub.contract_id.state
@@ -706,13 +679,7 @@ class WmSubscription(models.Model):
                 continue
 
             new_start = sub.next_invoice_date or fields.Date.today()
-            cycle = sub.plan_id.billing_cycle if sub.plan_id else 'monthly'
-            step = {
-                'monthly': relativedelta(months=1, days=-1),
-                'quarterly': relativedelta(months=3, days=-1),
-                'annually': relativedelta(years=1, days=-1),
-            }.get(cycle, relativedelta(months=1, days=-1))
-            new_end = new_start + step
+            new_end = new_start + sub._get_term_step()
 
             invoices, next_term_start = sub._generate_term_invoices(new_start, new_end)
 

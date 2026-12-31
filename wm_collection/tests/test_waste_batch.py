@@ -253,6 +253,7 @@ class TestWasteBatch(TransactionCase):
         """
         # (a) Setting enabled + no inspection -> receive blocked
         self.env['ir.config_parameter'].sudo().set_bool('wm_collection.use_batch_inspection', True)
+        self.env['ir.config_parameter'].sudo().set_bool('wm_collection.use_hazardous_waste', False)
         batch_a = self.env['waste.batch'].create({
             'warehouse_id': self.warehouse.id,
             'location_id': self.location.id,

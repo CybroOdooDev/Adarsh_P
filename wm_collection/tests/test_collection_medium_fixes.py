@@ -217,7 +217,7 @@ class TestCollectionMediumFixes(TransactionCase):
             {'batch_line': line, 'sort_qty': qty, 'dest_product': dest_product}
             for line, qty in zip(batch.line_ids, (30.0, 20.0))
         ]
-        child = batch._execute_grouped_sort_moves(lines_data, warehouse.lot_stock_id)
+        child = batch._create_sorted_child_batch(lines_data, warehouse.lot_stock_id, mode='consolidated')[0]
         self.assertEqual(len(child.line_ids), 1)
         self.assertEqual(child.line_ids.product_id, dest_product)
         self.assertAlmostEqual(child.line_ids.quantity, 50.0)

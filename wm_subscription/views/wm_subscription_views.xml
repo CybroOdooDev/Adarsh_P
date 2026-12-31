@@ -37,12 +37,11 @@
                             <field name="next_invoice_date"/>
                             <field name="date_end"/>
                             <field name="recurring_price" widget="monetary"/>
-                            <field name="currency_id" invisible="1"/>
                         </group>
                     </group>
 
                     <!-- Read-only projections from Contract (DO NOT DUPLICATE DATA) -->
-                    <group string="Contract Projections (Read-Only)">
+                    <group string="Contract Details">
                         <field name="related_sla_id" readonly="1"/>
                         <field name="related_site_ids" widget="many2many_tags" readonly="1"/>
                     </group>
@@ -106,11 +105,6 @@
         <field name="model">wm.subscription</field>
         <field name="arch" type="xml">
             <kanban default_group_by="state" sample="1">
-                <field name="name"/>
-                <field name="partner_id"/>
-                <field name="plan_id"/>
-                <field name="recurring_price"/>
-                <field name="state"/>
                 <templates>
                     <t t-name="card">
                         <div class="card-body p-2">

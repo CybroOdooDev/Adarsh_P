@@ -101,12 +101,12 @@
                     </div>
                     <group>
                         <group>
-                            <field name="partner_id" readonly="state in ('completed', 'signed', 'invoiced', 'cancelled')"/>
-                            <field name="collection_point_id" domain="[('partner_id', '=', partner_id)] if partner_id else []" context="{'default_partner_id': partner_id}" readonly="state in ('completed', 'signed', 'invoiced', 'cancelled')"/>
+                            <field name="partner_id" readonly="state in ('completed', 'signed', 'cancelled')"/>
+                            <field name="collection_point_id" domain="[('partner_id', '=', partner_id)] if partner_id else []" context="{'default_partner_id': partner_id}" readonly="state in ('completed', 'signed', 'cancelled')"/>
                         </group>
                         <group>
-                            <field name="scheduled_start" readonly="state in ('completed', 'signed', 'invoiced', 'cancelled')"/>
-                            <field name="scheduled_end" readonly="state in ('completed', 'signed', 'invoiced', 'cancelled')"/>
+                            <field name="scheduled_start" readonly="state in ('completed', 'signed', 'cancelled')"/>
+                            <field name="scheduled_end" readonly="state in ('completed', 'signed', 'cancelled')"/>
                             <field name="actual_start" readonly="1"/>
                             <field name="actual_end" readonly="1"/>
                             <field name="schedule_status" widget="badge" decoration-success="schedule_status == 'on_time'" decoration-warning="schedule_status == 'early'" decoration-danger="schedule_status == 'late'"/>
@@ -115,7 +115,7 @@
                     <notebook>
                         <page string="Waste Information" name="waste_info">
                             <field name="collection_point_category_ids" invisible="1"/>
-                            <field name="order_line_ids" readonly="state in ('completed', 'signed', 'invoiced', 'cancelled')">
+                            <field name="order_line_ids" readonly="state in ('completed', 'signed', 'cancelled')">
                                 <list editable="bottom">
                                     <field name="category_id" domain="[('id', 'in', parent.collection_point_category_ids)] if parent.collection_point_category_ids else []"/>
                                     <field name="product_id"
@@ -131,7 +131,7 @@
                         <page string="Logistics" name="logistics">
                             <group>
                                 <group>
-                                    <field name="route_id" domain="[('state', '!=', 'completed')]" readonly="state in ('completed', 'signed', 'invoiced', 'cancelled')"/>
+                                    <field name="route_id" domain="[('state', '!=', 'completed')]" readonly="state in ('completed', 'signed', 'cancelled')"/>
                                     <field name="valid_vehicle_ids" invisible="1"/>
                                     <field name="vehicle_id" domain="[('id', 'in', valid_vehicle_ids)]" readonly="1" force_save="1"/>
                                     <field name="driver_id" readonly="1" force_save="1"/>
@@ -139,19 +139,19 @@
                                 </group>
                                 <group>
                                     <field name="completed_date" readonly="1"/>
-                                    <field name="estimated_weight" readonly="state in ('completed', 'signed', 'invoiced', 'cancelled')"/>
-                                    <field name="confirmed_weight" readonly="state in ('completed', 'signed', 'invoiced', 'cancelled')"/>
+                                    <field name="estimated_weight" readonly="state in ('completed', 'signed', 'cancelled')"/>
+                                    <field name="confirmed_weight" readonly="state in ('completed', 'signed', 'cancelled')"/>
                                 </group>
                             </group>
                         </page>
                         <page string="Other Info" name="other_info" invisible="state not in ('completed', 'signed')">
                             <group>
                                 <group>
-                                    <field name="driver_photo" widget="image" readonly="state in ('completed', 'signed', 'invoiced', 'cancelled')"/>
-                                    <field name="geolocation_tag" readonly="state in ('completed', 'signed', 'invoiced', 'cancelled')"/>
+                                    <field name="driver_photo" widget="image" readonly="state in ('completed', 'signed', 'cancelled')"/>
+                                    <field name="geolocation_tag" readonly="state in ('completed', 'signed', 'cancelled')"/>
                                 </group>
                                 <group>
-                                    <field name="signature_template_id" readonly="state in ('completed', 'signed', 'invoiced', 'cancelled')"/>
+                                    <field name="signature_template_id" readonly="state in ('completed', 'signed', 'cancelled')"/>
                                 </group>
                             </group>
                         </page>
@@ -287,41 +287,6 @@
                     <filter name="groupby_schedule_status" context="{'group_by': 'schedule_status'}" string="Schedule Status"/>
                 </group>
             </search>
-        </field>
-    </record>
-    <!-- View: wm.collection.order - wm.collection.order.graph (Graph) -->
-    <record id="view_wm_collection_order_graph" model="ir.ui.view">
-        <field name="name">wm.collection.order.graph</field>
-        <field name="model">wm.collection.order</field>
-        <field name="arch" type="xml">
-            <graph string="Collection Orders Analysis" sample="1">
-                <field name="state" type="row"/>
-                <field name="estimated_weight" type="measure"/>
-            </graph>
-        </field>
-    </record>
-
-    <!-- View: wm.collection.order - wm.collection.order.pivot (Pivot) -->
-    <record id="view_wm_collection_order_pivot" model="ir.ui.view">
-        <field name="name">wm.collection.order.pivot</field>
-        <field name="model">wm.collection.order</field>
-        <field name="arch" type="xml">
-            <pivot string="Collection Orders Analysis" sample="1">
-                <field name="scheduled_start" type="row" interval="month"/>
-                <field name="state" type="col"/>
-                <field name="estimated_weight" type="measure"/>
-            </pivot>
-        </field>
-    </record>
-
-    <!-- Action: Collection Orders Analysis -->
-    <record id="action_wm_collection_order_report" model="ir.actions.act_window">
-        <field name="name">Collection Orders Analysis</field>
-        <field name="res_model">wm.collection.order</field>
-        <field name="view_mode">graph,pivot</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">No data to display</p>
-            <p>There are no records matching the current filters yet.</p>
         </field>
     </record>
     <!-- Action: Collection Orders -->

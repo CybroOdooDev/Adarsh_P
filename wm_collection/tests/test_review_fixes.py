@@ -115,63 +115,10 @@ class TestCollectionReviewFixes(TransactionCase):
                 self.assertEqual(len(events), 1)
                 self.assertAlmostEqual(events.quantity, 10.0)
 
-    # Finding 3: manifest reuse ---------------------------------------------
+    # Manifest reuse tests moved to wm_compliance (test_collection_manifest_automation).
     def _manifest_lines(self, order):
         return self.env['wm.compliance.manifest.line'].search([
             ('collection_order_id', '=', order.id)])
-
-    def test_same_day_orders_both_on_manifests(self):
-        """Two orders of one generator on one day both get their waste on a
-        manifest (a new one once the first has left draft)."""
-        if 'wm.compliance.manifest' not in self.env:
-            self.skipTest("Compliance module not installed")
-        self.env['wm.disposal.facility'].create({'name': 'Rev Plant', 'facility_type': 'landfill'})
-        order1 = self._completed(self._order())
-        order2 = self._completed(self._order(
-            start=datetime.combine(self.today, time(14, 0)),
-            lines=[(self.category, self.product, 30.0), (self.category2, self.product2, 20.0)]))
-        order1._automate_compliance_manifest()
-        order2._automate_compliance_manifest()
-
-        lines1, lines2 = self._manifest_lines(order1), self._manifest_lines(order2)
-        self.assertEqual(sorted(lines1.mapped('quantity')), [50.0])
-        self.assertEqual(sorted(lines2.mapped('quantity')), [20.0, 30.0])
-        self.assertEqual(set(lines2.mapped('waste_category_id').ids), {self.category.id, self.category2.id})
-        for manifest in (lines1 | lines2).manifest_id:
-            self.assertEqual(manifest.company_id, order1.company_id)
-            self.assertEqual(manifest.generator_id, self.partner)
-
-        # Called again: the order's lines are not added twice
-        order2._automate_compliance_manifest()
-        self.assertEqual(len(self._manifest_lines(order2)), 2)
-
-    def test_draft_manifest_reused_and_extended(self):
-        """A manifest still in draft (e.g. blocked on compliance codes) gets
-        the next order's lines appended; non-draft manifests are not reused."""
-        if 'wm.compliance.manifest' not in self.env:
-            self.skipTest("Compliance module not installed")
-        self.env['wm.disposal.facility'].create({'name': 'Rev Plant', 'facility_type': 'landfill'})
-        Manifest = type(self.env['wm.compliance.manifest'])
-        order1 = self._completed(self._order())
-        order2 = self._completed(self._order(
-            start=datetime.combine(self.today, time(14, 0)),
-            lines=[(self.category2, self.product2, 25.0)]))
-        with patch.object(Manifest, 'action_submit', autospec=True,
-                          side_effect=UserError("Missing compliance codes")):
-            order1._automate_compliance_manifest()
-            order2._automate_compliance_manifest()
-        manifest = self._manifest_lines(order1).manifest_id
-        self.assertEqual(len(manifest), 1)
-        self.assertEqual(manifest.state, 'draft')
-        self.assertEqual(self._manifest_lines(order2).manifest_id, manifest)
-        self.assertEqual(sorted(manifest.line_ids.mapped('quantity')), [25.0, 50.0])
-
-        # Once submitted it is no longer extended
-        manifest.sudo().with_context(bypass_compliance_lock=True).write({'state': 'submitted'})
-        order3 = self._completed(self._order(start=datetime.combine(self.today, time(16, 0))))
-        order3._automate_compliance_manifest()
-        self.assertNotEqual(self._manifest_lines(order3).manifest_id, manifest)
-        self.assertTrue(self._manifest_lines(order3))
 
     # Finding 7: vehicle change on routes ------------------------------------
     def test_route_vehicle_change_rules(self):

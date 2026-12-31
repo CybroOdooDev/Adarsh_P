@@ -30,6 +30,8 @@ class TestUiMapTours(HttpCase):
 
     def setUp(self):
         super().setUp()
+        # The maps must show only the points of this test
+        self.env['wm.collection.point'].search([]).write({'latitude': 0.0, 'longitude': 0.0})
         self.user = new_test_user(self.env, login='wm_tour_admin',
                                   groups='base.group_user,wm_base.group_wm_admin')
         self.partner = self.env['res.partner'].create({'name': 'Tour Customer ' + XSS_NAME})

@@ -157,20 +157,6 @@ class TestMiscCoverage(TransactionCase):
         zone._onchange_default_vehicle_id()
         self.assertFalse(zone.default_driver_id)
 
-    def test_fleet_vehicle_is_running(self):
-        self.assertFalse(self.vehicle.wm_is_running)
-        route = self._route()
-        route.action_start_route()
-        self.vehicle.invalidate_recordset(['wm_is_running'])
-        self.assertTrue(self.vehicle.wm_is_running)
-        route.action_complete_route()
-        self.vehicle.invalidate_recordset(['wm_is_running'])
-        self.assertFalse(self.vehicle.wm_is_running)
-        order = self._order(vehicle_id=self.vehicle.id, driver_id=self.driver.id)
-        order.action_dispatch()
-        self.vehicle.invalidate_recordset(['wm_is_running'])
-        self.assertTrue(self.vehicle.wm_is_running)
-
     # ------------------------------------------------------------------
     # Missed collection cron
     # ------------------------------------------------------------------

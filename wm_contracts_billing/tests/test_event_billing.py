@@ -50,7 +50,7 @@ class TestEventBilling(TransactionCase):
             'name': 'General Overweight Fee',
             'event_type': 'overweight',
             'partner_id': False,
-            'price_unit': 0.25,  # per kg excess
+            'price_unit': 2.0,  # per kg excess
             'sequence': 10,
         })
         cls.general_contamination_rule = cls.env['wm.event.pricing.rule'].create({
@@ -124,8 +124,8 @@ class TestEventBilling(TransactionCase):
         ], limit=1)
         self.assertTrue(event)
         self.assertEqual(event.quantity, 150.0)
-        self.assertEqual(event.price_unit, 0.25)
-        self.assertEqual(event.amount, 37.50)
+        self.assertEqual(event.price_unit, 2.0)
+        self.assertEqual(event.amount, 300.0)
 
     def test_03_contamination_auto_detection(self):
         """Test contamination billable event creation upon inspection failure."""

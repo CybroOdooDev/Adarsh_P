@@ -39,7 +39,6 @@ class WmCollectionReport(models.Model):
         ('in_progress', 'In Progress'),
         ('completed', 'Completed'),
         ('signed', 'Signed'),
-        ('invoiced', 'Invoiced'),
         ('missed', 'Missed'),
         ('cancelled', 'Cancelled'),
     ], string='Status', readonly=True)

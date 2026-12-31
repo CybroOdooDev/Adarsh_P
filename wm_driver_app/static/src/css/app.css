@@ -436,16 +436,6 @@ input:focus, select.form-select:focus { outline: none; border-color: var(--accen
 .btn:active { transform: scale(0.97); }
 .btn-primary { background: var(--accent-gradient); color: #fff; box-shadow: 0 4px 14px rgba(16,185,129,0.35); }
 .btn-primary:hover { opacity: 0.92; box-shadow: 0 6px 20px rgba(16,185,129,0.45); }
-.btn-outline-primary {
-  background: rgba(16,185,129,0.12);
-  color: var(--accent-light);
-  border: 1px solid rgba(16,185,129,0.35);
-}
-.btn-outline-primary:hover {
-  background: rgba(16,185,129,0.22);
-  border-color: var(--accent);
-  box-shadow: 0 0 16px rgba(16,185,129,0.25);
-}
 .btn-ghost   { background: var(--bg-raised); color: var(--text-primary); border: 1px solid var(--border); }
 .btn-ghost:hover { border-color: var(--accent); }
 .btn-danger  { background: var(--danger); color: #fff; box-shadow: 0 4px 14px rgba(239,68,68,0.35); }

@@ -18,4 +18,4 @@
 #    DEALINGS IN THE SOFTWARE.
 #
 
-from . import portal
+from . import portal  # noqa: F401

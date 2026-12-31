@@ -31,3 +31,4 @@ from . import wm_compliance_rule_set
 from . import wm_safety_incident
 from . import compliance_dashboard
 from . import ir_actions_report
+from . import wm_sample_data

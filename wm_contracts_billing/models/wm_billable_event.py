@@ -281,6 +281,31 @@ class WasteBatchInspectionInherit(models.Model):
         help='Billable event auto-generated when this inspection failed due to contamination.'
     )
 
+    def action_fail_inspection(self):
+        res = super().action_fail_inspection()
+        for rec in self.filtered(lambda r: r.state == 'failed' and r.batch_id and not r.contamination_event_id):
+            batch = rec.batch_id
+            partner = getattr(batch, 'partner_id', False) or (batch.collection_order_id and batch.collection_order_id.partner_id)
+            collection_point = getattr(batch, 'collection_point_id', False) or (batch.collection_order_id and batch.collection_order_id.collection_point_id)
+            if partner:
+                event = self.env['wm.billable.event'].sudo().create({
+                    'partner_id': partner.id,
+                    'collection_point_id': collection_point.id if collection_point else False,
+                    'event_type': 'contamination',
+                    'collection_order_id': batch.collection_order_id.id if batch.collection_order_id else False,
+                    'event_date': fields.Date.context_today(rec),
+                    'quantity': 1.0,
+                    'state': 'confirmed',
+                    'notes': self.env._(
+                        "Contaminated load from failed inspection %(rec_name)s (Batch: %(batch_name)s)",
+                        rec_name=rec.name,
+                        batch_name=batch.name,
+                    ),
+                })
+                rec.contamination_event_id = event.id
+                rec.message_post(body=self.env._("Auto-logged Contamination Event %s.", event.name))
+        return res
+
 
 class WmFacilityGateEntryBillingExt(models.Model):
     _inherit = 'wm.facility.gate.entry'
@@ -290,6 +315,19 @@ class WmFacilityGateEntryBillingExt(models.Model):
         'gate_entry_id',
         string='Billable Events'
     )
+    billable_event_count = fields.Integer(compute='_compute_billable_event_count')
+
+    @api.depends('billable_event_ids')
+    def _compute_billable_event_count(self):
+        for rec in self:
+            rec.billable_event_count = len(rec.billable_event_ids)
+
+    def action_view_billable_events(self):
+        self.ensure_one()
+        action = self.env["ir.actions.actions"]._for_xml_id("wm_contracts_billing.action_wm_billable_event")
+        action['domain'] = [('gate_entry_id', '=', self.id)]
+        action['context'] = {'default_gate_entry_id': self.id}
+        return action
 
 
 class WmFacilityGateEntryRejectionLineBillingExt(models.Model):

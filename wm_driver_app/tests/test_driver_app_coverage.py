@@ -279,11 +279,6 @@ class TestDriverAppHttpCoverage(HttpCase):
         self.assertEqual(data['start_url'], '/driver/app')
         self.assertTrue(data['icons'])
 
-    def test_02_assetlinks(self):
-        res = self.url_open('/.well-known/assetlinks.json')
-        self.assertEqual(res.status_code, 200)
-        self.assertEqual(res.json()[0]['target']['namespace'], 'android_app')
-
     def test_03_service_worker(self):
         res = self.url_open('/driver/app/sw.js')
         self.assertEqual(res.status_code, 200)

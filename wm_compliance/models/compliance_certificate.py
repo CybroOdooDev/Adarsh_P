@@ -119,7 +119,8 @@ class ComplianceCertificate(models.Model):
                 # and issued certificates always carry the correct date.
                 'issued_date': fields.Date.context_today(rec),
             })
-            rec._generate_signed_pdf()
+            if not (self.env.su and self.env.context.get('wm_sample_data')):
+                rec._generate_signed_pdf()
 
     def _generate_signed_pdf(self):
         """

@@ -32,7 +32,7 @@ GNU Lesser General Public License, Version 3 (LGPL-3).
 
 Credits
 =======
-* Developers: (V19) Cybrosys Techno Solutions
+* Developers: (V20) Cybrosys Techno Solutions
   Contact: odoo@cybrosys.com
 
 Contacts
