@@ -20,7 +20,8 @@
                             <field name="vehicle_id" required="1"/>
                             <field name="checklist_type" required="1"/>
                             <field name="date"/>
-                        </group>
+                                                    <field name="company_id" groups="base.group_multi_company"/>
+</group>
                         <group>
                             <field name="inspector_id" required="1"/>
                         </group>

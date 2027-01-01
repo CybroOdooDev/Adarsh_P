@@ -286,6 +286,7 @@ class WMChecklistLine(models.Model):
 class WMVehicleMaintenanceChecklist(models.Model):
     """Vehicle pre-trip or post-trip maintenance inspection record linked to a route and driver."""
     _name = 'wm.vehicle.maintenance.checklist'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Vehicle Maintenance Checklist'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 

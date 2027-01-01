@@ -46,6 +46,7 @@ class WmCollectionOrderStatusLog(models.Model):
     the latest value of each moment.
     """
     _name = 'wm.collection.order.status.log'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Collection Order Stop Status Log'
     _order = 'timestamp asc, id asc'
     _rec_name = 'status'

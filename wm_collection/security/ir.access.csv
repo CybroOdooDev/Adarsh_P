@@ -141,3 +141,15 @@ rule_wm_survey_user_input_line_dispatcher,Survey answer lines: WM vehicle checkl
 access_wm_notification_log_user,wm.notification.log.user,wm.notification.log,base.group_user,r,
 access_wm_notification_log_driver,wm.notification.log.driver,wm.notification.log,wm_base.group_wm_driver,cru,
 access_wm_notification_log_dispatcher,wm.notification.log.dispatcher,wm.notification.log,wm_base.group_wm_dispatcher,crud,
+rule_wm_collection_point_multi_company,Collection Point: multi-company,wm.collection.point,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_schedule_multi_company,Schedule: multi-company,wm.schedule,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_service_zone_multi_company,Service Zone: multi-company,wm.service.zone,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_driver_shift_multi_company,Driver Shift: multi-company,wm.driver.shift,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_missed_collection_multi_company,Missed Collection: multi-company,wm.missed.collection,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_notification_log_multi_company,Notification Log: multi-company,wm.notification.log,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_vehicle_maintenance_checklist_multi_company,Vehicle Checklist: multi-company,wm.vehicle.maintenance.checklist,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_signature_multi_company,Signature: multi-company,wm.signature,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_waste_category_sort_config_multi_company,Category Sort Config: multi-company,wm.waste.category.sort.config,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_waste_material_sort_config_multi_company,Material Sort Config: multi-company,wm.waste.material.sort.config,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_collection_order_status_log_multi_company,Order Status Log: multi-company,wm.collection.order.status.log,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_driver_change_history_multi_company,Driver Change History: multi-company,wm.driver.change.history,,crud,"[('company_id', 'in', company_ids + [False])]"

@@ -33,7 +33,8 @@
                             <field name="document_filename" invisible="1"/>
                             <field name="document" filename="document_filename" widget="binary"/>
                             <field name="role_ids" widget="many2many_tags" placeholder="Add required signer roles..."/>
-                        </group>
+                                                    <field name="company_id" groups="base.group_multi_company"/>
+</group>
                         <group>
                             <field name="active"/>
                         </group>

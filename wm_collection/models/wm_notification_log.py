@@ -7,6 +7,7 @@ _logger = logging.getLogger(__name__)
 
 class WmNotificationLog(models.Model):
     _name = 'wm.notification.log'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Collection Notification Log'
     _order = 'create_date desc, id desc'
 

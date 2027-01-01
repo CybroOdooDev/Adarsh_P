@@ -28,6 +28,7 @@ _logger = logging.getLogger(__name__)
 class WmStatusTransitionLog(models.Model):
     """Audit log recording state changes, transition timestamps, and authorizing users."""
     _name = 'wm.status.transition.log'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Status Transition Log'
     _order = 'transition_date desc, id desc'
 

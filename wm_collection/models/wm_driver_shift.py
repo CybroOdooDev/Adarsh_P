@@ -24,6 +24,7 @@ from odoo import api, fields, models
 class WMDriverShift(models.Model):
     """Tracks driver shift logs, operating hours, and route assignments for collection operations."""
     _name = 'wm.driver.shift'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Driver Shift'
     _inherit = ['mail.thread', 'mail.activity.mixin', 'wm.audit.mixin']
 

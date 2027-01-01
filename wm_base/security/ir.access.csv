@@ -43,3 +43,8 @@ rule_wm_waste_category_company,Waste Category Multi-Company,wm.waste.category,,c
 rule_wm_container_type_company,Container Type Multi-Company,wm.container.type,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
 rule_wm_signature_request_company,Signature Request Multi-Company,wm.signature.request,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
 rule_wm_disposal_facility_company_base,Disposal Facility Multi-Company (Base),wm.disposal.facility,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
+rule_wm_category_billing_rule_multi_company,Category Billing Rule: multi-company,wm.category.billing.rule,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_audit_log_multi_company,Audit Log: multi-company,wm.audit.log,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_status_transition_log_multi_company,Status Transition Log: multi-company,wm.status.transition.log,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_waste_material_multi_company,Waste Material: multi-company,wm.waste.material,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_wm_signature_template_multi_company,Signature Template: multi-company,wm.signature.template,,crud,"[('company_id', 'in', company_ids + [False])]"

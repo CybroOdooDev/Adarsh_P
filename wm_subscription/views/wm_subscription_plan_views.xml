@@ -19,7 +19,8 @@
                             <field name="code" placeholder="e.g. PLAN-BIZ-PLUS"/>
                             <field name="billing_cycle"/>
                             <field name="active" widget="boolean_toggle"/>
-                        </group>
+                                                    <field name="company_id" groups="base.group_multi_company"/>
+</group>
                         <group>
                             <field name="recurring_price"/>
                             <field name="currency_id" groups="base.group_multi_currency"/>

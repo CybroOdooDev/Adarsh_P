@@ -32,7 +32,8 @@
                             <field name="category_id"/>
                             <field name="category_ids" widget="many2many_tags"/>
                             <field name="compliance_code_id"/>
-                        </group>
+                                                    <field name="company_id" groups="base.group_multi_company"/>
+</group>
                         <group>
                             <field name="hazardous"/>
                             <field name="recyclable"/>

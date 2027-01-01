@@ -22,7 +22,8 @@
                     <group>
                         <field name="name"/>
                         <field name="signature" widget="image"/>
-                    </group>
+                                                <field name="company_id" groups="base.group_multi_company"/>
+</group>
                 </sheet>
             </form>
         </field>

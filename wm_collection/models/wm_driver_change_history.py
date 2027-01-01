@@ -24,6 +24,7 @@ from odoo import fields, models
 class WmDriverChangeHistory(models.Model):
     """Audit log capturing mid-route driver reassignment events with reason and timestamp."""
     _name = 'wm.driver.change.history'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Driver Change History'
     _order = 'create_date desc'
 

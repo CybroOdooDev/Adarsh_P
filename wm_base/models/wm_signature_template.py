@@ -34,6 +34,7 @@ _logger = logging.getLogger(__name__)
 class WmSignatureTemplate(models.Model):
     """Reusable digital signature document template with configurable visual field overlays."""
     _name = 'wm.signature.template'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Signature Template'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 

@@ -35,9 +35,11 @@
                         <field name="resolution_date"/>
                     </group>
                 </group>
-                <group string="Resolution Notes" invisible="not is_complaint">
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Resolution Notes" name="resolution_notes" invisible="not is_complaint">
                     <field name="resolution_notes" nolabel="1"/>
-                </group>
+                </page>
             </xpath>
         </field>
     </record>

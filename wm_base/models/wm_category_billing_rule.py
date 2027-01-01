@@ -24,6 +24,7 @@ from odoo import fields, models
 class WmCategoryBillingRule(models.Model):
     """ Model to store category-based billing rules. """
     _name = 'wm.category.billing.rule'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Category Billing Rule'
     _order = 'category_id, effective_date desc'
 

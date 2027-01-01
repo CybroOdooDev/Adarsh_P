@@ -27,7 +27,7 @@
                         type="object"
                         class="oe_highlight"
                         groups="wm_base.group_wm_finance,account.group_account_manager"
-                        invisible="state not in ('completed', 'signed') or is_billed"/>
+                        invisible="state not in ('completed', 'signed') or is_billed or collection_billing_type != 'customer_bill'"/>
             </xpath>
             <xpath expr="//div[@name='button_box']" position="inside">
                 <button name="action_view_invoices" type="object" class="oe_stat_button" icon="edit_square" invisible="invoice_count == 0">

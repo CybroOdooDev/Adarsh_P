@@ -137,12 +137,6 @@
                             class="btn-secondary"
                             groups="wm_base.group_wm_inventory_operator,wm_base.group_wm_ops_manager"
                             invisible="is_material_batch or wm_sort_based_on != 'category_and_material' or not is_received or status in ('recycled','sold','sorted','disposed')"/>
-                    <button name="action_dispose_batch"
-                            string="Dispose Batch"
-                            type="object"
-                            class="btn-secondary"
-                            groups="wm_base.group_wm_inventory_operator,wm_base.group_wm_ops_manager"
-                            invisible="status in ('recycled','sold','disposed') or is_fully_sorted"/>
                     <button name="action_transfer_wizard"
                             string="Transfer Location"
                             type="object"
