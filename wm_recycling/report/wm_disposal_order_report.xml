@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_wm_disposal_order" model="ir.actions.report">
+        <field name="name">Certificate of Destruction / Disposal</field>
+        <field name="model">wm.disposal.order</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">wm_recycling.report_wm_disposal_order_document</field>
+        <field name="print_report_name">'Certificate_of_Destruction_%s' % (object.name or 'DO')</field>
+        <field name="binding_model_id" ref="model_wm_disposal_order"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_wm_disposal_order_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <div class="row mb-4">
+                            <div class="col-7">
+                                <h2 class="mb-1">Certificate of Destruction / Disposal</h2>
+                                <p class="text-muted mb-0">Official Waste Treatment &amp; Final Disposal Record</p>
+                            </div>
+                            <div class="col-5 text-end">
+                                <strong>Order Ref:</strong> <span t-field="o.name"/><br/>
+                                <t t-if="o.destruction_certificate_ref">
+                                    <strong>Certificate Ref:</strong> <span t-field="o.destruction_certificate_ref"/><br/>
+                                </t>
+                                <strong>Destruction Date:</strong>
+                                <span t-field="o.destruction_date" t-options='{"widget": "datetime"}'/>
+                            </div>
+                        </div>
+
+                        <div class="row mb-4 border rounded p-3 bg-light">
+                            <div class="col-6">
+                                <h5 class="border-bottom pb-1 mb-2">Batch &amp; Treatment Details</h5>
+                                <p class="mb-1"><strong>Waste Batch:</strong> <span t-field="o.waste_batch_id"/></p>
+                                <p class="mb-1"><strong>Waste Category:</strong> <span t-field="o.waste_category_id"/></p>
+                                <p class="mb-1"><strong>Treatment Method:</strong> <span t-field="o.treatment_method"/></p>
+                                <p class="mb-0"><strong>Status:</strong> <span t-field="o.state"/></p>
+                            </div>
+                            <div class="col-6">
+                                <h5 class="border-bottom pb-1 mb-2">Facility &amp; Weight Verification</h5>
+                                <p class="mb-1"><strong>Disposal Facility:</strong> <span t-field="o.disposal_facility_id"/></p>
+                                <p class="mb-1"><strong>Batch Input Weight:</strong> <span t-field="o.input_qty"/> kg</p>
+                                <p class="mb-1"><strong>Treated / Destroyed Weight:</strong> <span t-field="o.destroyed_weight"/> kg</p>
+                                <p class="mb-0" t-if="o.witness_name"><strong>Supervisor / Witness:</strong> <span t-field="o.witness_name"/></p>
+                            </div>
+                        </div>
+
+                        <h5 class="mb-2">Waste Composition</h5>
+                        <table class="table table-sm table-bordered mb-4">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Material</th>
+                                    <th>Category</th>
+                                    <th class="text-center">Hazardous</th>
+                                    <th class="text-end">Quantity</th>
+                                    <th>UoM</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.waste_line_ids" t-as="line">
+                                    <td><span t-field="line.product_id"/></td>
+                                    <td><span t-field="line.category_id"/></td>
+                                    <td class="text-center">
+                                        <span t-if="line.hazardous">Yes</span>
+                                        <span t-else="">No</span>
+                                    </td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td><span t-field="line.uom_id"/></td>
+                                    <td><span t-field="line.notes"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <t t-if="o.treatment_notes">
+                            <div class="mb-4">
+                                <h5>Treatment / Destruction Notes</h5>
+                                <p t-field="o.treatment_notes"/>
+                            </div>
+                        </t>
+
+                        <div class="border rounded p-3 mb-5 bg-light">
+                            <strong>Certification &amp; Attestation:</strong>
+                            <p class="mb-0 mt-1">
+                                This is to certify that the waste materials listed above have been received,
+                                processed, and irreversibly treated or disposed of in accordance with applicable
+                                environmental and regulatory standards.
+                            </p>
+                        </div>
+
+                        <div class="row mt-5 pt-4">
+                            <div class="col-6">
+                                <div class="border-top pt-2 me-4">
+                                    <strong>Authorized Facility Representative</strong><br/>
+                                    <span class="text-muted">Name, Signature &amp; Date</span>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="border-top pt-2 ms-4">
+                                    <strong>Supervisor / Witness</strong><br/>
+                                    <span t-if="o.witness_name" t-field="o.witness_name"/>
+                                    <span t-else="" class="text-muted">Name, Signature &amp; Date</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

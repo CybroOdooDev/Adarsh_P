@@ -24,6 +24,7 @@ from odoo import fields, models
 class WmSignature(models.Model):
     """Stores a captured digital signature (image + timestamp) for a collection order handover acknowledgement."""
     _name = 'wm.signature'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Signature'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 

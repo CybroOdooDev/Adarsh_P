@@ -30,7 +30,8 @@
                         <group>
                             <field name="code"/>
                             <field name="active"/>
-                        </group>
+                                                    <field name="company_id" groups="base.group_multi_company"/>
+</group>
                         <group>
                             <field name="default_vehicle_id"/>
                             <field name="default_driver_id"/>

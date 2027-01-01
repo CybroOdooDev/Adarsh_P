@@ -26,3 +26,5 @@ from . import wm_recycling_efficiency_report  # noqa: F401
 from . import wm_carbon_accounting_report  # noqa: F401
 from . import wm_sample_data
 from . import recycling_treatment
+from . import wm_disposal_order
+from . import wm_customer_waste_report

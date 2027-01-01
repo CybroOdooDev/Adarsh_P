@@ -32,6 +32,7 @@ _logger = logging.getLogger(__name__)
 class WmCollectionPoint(models.Model):
     """A physical waste pickup location linked to a partner, zone, and service frequency configuration."""
     _name = 'wm.collection.point'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Collection Point'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 

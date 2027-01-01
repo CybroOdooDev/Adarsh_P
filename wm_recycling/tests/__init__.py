@@ -30,3 +30,4 @@ from . import test_structured_errors  # noqa: F401
 from . import test_audit_regressions  # noqa: F401
 from . import test_sample_data  # noqa: F401
 from . import test_sorted_batch_input  # noqa: F401
+from . import test_disposal_order

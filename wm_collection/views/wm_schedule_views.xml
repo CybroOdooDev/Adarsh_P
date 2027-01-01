@@ -30,7 +30,8 @@
                         <group>
                             <field name="route_id" domain="[('state', '!=', 'completed')]"/>
                             <field name="recurrence"/>
-                        </group>
+                                                    <field name="company_id" groups="base.group_multi_company"/>
+</group>
                         <group>
                             <field name="next_run_date"/>
                             <field name="active" widget="boolean_toggle"/>

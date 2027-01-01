@@ -274,7 +274,7 @@ class TestRecyclingBatch(TransactionCase):
         # Confirm order
         order.action_confirm()
         self.assertEqual(order.state, 'confirmed')
-        self.assertEqual(batch.status, 'sorting')
+        self.assertEqual(batch.status, 'received')
 
         # Start processing
         order.action_start()
@@ -336,7 +336,7 @@ class TestRecyclingBatch(TransactionCase):
         })
         order.action_confirm()
         self.assertEqual(order.state, 'confirmed')
-        self.assertEqual(batch.status, 'sorting')
+        self.assertEqual(batch.status, 'received')
 
         # Cancel
         order.action_cancel()

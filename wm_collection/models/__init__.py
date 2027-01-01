@@ -56,3 +56,4 @@ from . import wm_maintenance_history_report
 from . import wm_sample_data
 from . import res_partner
 from . import wm_notification_log
+from . import wm_collection_billing

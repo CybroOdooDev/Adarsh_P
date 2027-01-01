@@ -20,4 +20,11 @@
               parent="menu_wm_recycling"
               action="action_recycling_line"
               sequence="20"/>
+
+    <!-- Menu: Treatment & Disposal Orders -->
+    <menuitem id="menu_wm_disposal_orders"
+              name="Treatment &amp; Disposal Orders"
+              parent="menu_wm_recycling"
+              action="action_wm_disposal_order"
+              sequence="30"/>
 </odoo>

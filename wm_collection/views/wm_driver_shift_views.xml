@@ -21,7 +21,8 @@
                         <group>
                             <field name="driver_id"/>
                             <field name="vehicle_id"/>
-                        </group>
+                                                    <field name="company_id" groups="base.group_multi_company"/>
+</group>
                         <group>
                             <field name="shift_start"/>
                             <field name="shift_end"/>

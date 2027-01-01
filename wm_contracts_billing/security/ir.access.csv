@@ -64,3 +64,4 @@ access_wm_event_pricing_rule_finance,wm.event.pricing.rule.finance,wm.event.pric
 rule_wm_event_pricing_rule_company,Event Pricing Rule Multi-Company Rule,wm.event.pricing.rule,,crud,"['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]"
 access_wm_portal_request_reject_wizard_dispatcher,wm.portal.request.reject.wizard.dispatcher,wm.portal.request.reject.wizard,wm_base.group_wm_dispatcher,crud,
 access_wm_portal_request_reject_wizard_contract,wm.portal.request.reject.wizard.contract,wm.portal.request.reject.wizard,wm_contracts_billing.group_wm_contract_manager,crud,
+rule_wm_sla_multi_company,SLA: multi-company,wm.sla,,crud,"[('company_id', 'in', company_ids + [False])]"

@@ -27,6 +27,7 @@ from odoo.exceptions import ValidationError
 class WmSubscriptionPlan(models.Model):
     """Reusable catalog of recurring subscription plans/tiers for waste management customers."""
     _name = 'wm.subscription.plan'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Waste Management Subscription Plan'
     _order = 'name asc'
 
@@ -76,7 +77,7 @@ class WmSubscriptionPlan(models.Model):
     )
 
     _code_uniq = models.Constraint(
-        'unique(code)',
+        'unique(code, company_id)',
         'The subscription plan code must be unique!'
     )
 

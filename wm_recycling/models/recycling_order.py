@@ -481,8 +481,6 @@ class RecyclingOrder(models.Model):
                     self.env._("Please add at least one recovery line before confirming.")
                 )
             order.write({'state': 'confirmed'})
-            if order.waste_batch_id:
-                order.waste_batch_id.write({'status': 'sorting'})
 
     def action_start(self):
         """
@@ -519,13 +517,12 @@ class RecyclingOrder(models.Model):
                 if order.input_qty <= 0:
                     raise UserError(self.env._("Recycling order '%s' has no waste quantity available to process.", order.name))
 
-                if order.treatment_method == 'recycling':
-                    lines_without_qty = order.line_ids.filtered(lambda line: not line.recovered_qty)
-                    if lines_without_qty:
-                        raise UserError(
-                            self.env._("All recovery lines must have a non-zero recovered quantity before "
-                              "closing. Please fill in the recovered quantity for: %s", ', '.join(lines_without_qty.mapped('product_id.display_name')))
-                        )
+                lines_without_qty = order.line_ids.filtered(lambda line: not line.recovered_qty)
+                if lines_without_qty:
+                    raise UserError(
+                        self.env._("All recovery lines must have a non-zero recovered quantity before "
+                          "closing. Please fill in the recovered quantity for: %s", ', '.join(lines_without_qty.mapped('product_id.display_name')))
+                    )
 
                 if order.total_recovered_qty + (order.residual_qty or 0.0) > order.input_qty + 0.001:
                     raise UserError(self.env._("Cannot complete recycling order %(order_name)s: Recovered quantity (%(total_recovered_qty).3f kg) "
@@ -591,8 +588,6 @@ class RecyclingOrder(models.Model):
             if order.state == 'cancelled':
                 raise UserError(self.env._("Recycling order '%s' is already cancelled.", order.name))
             order.write({'state': 'cancelled'})
-            if order.waste_batch_id and order.waste_batch_id.status == 'recycling':
-                order.waste_batch_id.write({'status': 'received'})
 
     def action_reset_draft(self):
         """
@@ -605,8 +600,6 @@ class RecyclingOrder(models.Model):
             if order.state != 'cancelled':
                 raise UserError(self.env._("Only cancelled orders can be reset to draft."))
             order.write({'state': 'draft'})
-            if order.waste_batch_id:
-                order.waste_batch_id.write({'status': 'received'})
 
     def action_create_sale_order(self):
         """

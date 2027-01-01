@@ -28,6 +28,7 @@ _logger = logging.getLogger(__name__)
 class WmAuditLog(models.Model):
     """Immutable audit log repository storing field-level changes across auditable models."""
     _name = 'wm.audit.log'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Waste Management Audit Log'
     _order = 'log_date desc, id desc'
 

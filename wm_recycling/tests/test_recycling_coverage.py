@@ -75,7 +75,7 @@ class TestRecyclingCoverage(TransactionCase):
         order = self._order()
         order.with_user(self.operator).action_confirm()
         self.assertEqual(order.state, 'confirmed')
-        self.assertEqual(order.waste_batch_id.status, 'sorting')
+        self.assertEqual(order.waste_batch_id.status, 'received')
 
     # ── Lines ───────────────────────────────────────────────────────────────
     def test_recovery_rate_and_line_value(self):

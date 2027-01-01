@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="sig_role_customer" model="wm.signature.role">
+            <field name="name">Customer (Driver App)</field>
+        </record>
+        <record id="sig_template_pickup" model="wm.signature.template">
+            <field name="name">Pickup Confirmation (Driver App)</field>
+            <field name="role_ids" eval="[Command.set([ref('sig_role_customer')])]"/>
+        </record>
+        <record id="sig_item_pickup" model="wm.signature.item">
+            <field name="template_id" ref="sig_template_pickup"/>
+            <field name="role_id" ref="sig_role_customer"/>
+            <field name="type">signature</field>
+            <field name="page">1</field>
+            <field name="x">12</field>
+            <field name="y">78</field>
+            <field name="width">42</field>
+            <field name="height">8</field>
+        </record>
+    </data>
+</odoo>

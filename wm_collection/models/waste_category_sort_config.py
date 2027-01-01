@@ -25,6 +25,7 @@ from odoo.exceptions import ValidationError
 class WasteCategorySortConfig(models.Model):
     """Per-category default for the Sort Batch wizard."""
     _name = 'wm.waste.category.sort.config'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Waste Category Sort Configuration'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'name desc, category_id'
@@ -54,7 +55,7 @@ class WasteCategorySortConfig(models.Model):
     )
     notes = fields.Char(tracking=True)
 
-    _category_uniq = models.Constraint('UNIQUE(category_id)', 'A sort configuration already exists for this waste category.')
+    _category_uniq = models.Constraint('UNIQUE(category_id, company_id)', 'A sort configuration already exists for this waste category in this company.')
 
     @api.constrains('category_id')
     def _check_unique_category(self):

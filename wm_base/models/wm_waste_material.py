@@ -24,6 +24,7 @@ from odoo import fields, models
 class WmWasteMaterial(models.Model):
     """Master data model for specific waste material products and recovery properties."""
     _name = 'wm.waste.material'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Waste Material'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 

@@ -28,6 +28,7 @@ from odoo import api, fields, models
 class WmSchedule(models.Model):
     """Recurring collection schedule definition for automated collection order generation."""
     _name = 'wm.schedule'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Collection Schedule'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 

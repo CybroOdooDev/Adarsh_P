@@ -27,6 +27,7 @@ from odoo import api, fields, models
 class WmMissedCollection(models.Model):
     """Records a collection order that could not be completed, capturing the reason and rescheduling status."""
     _name = 'wm.missed.collection'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Missed Collection'
     _inherit = ['mail.thread', 'mail.activity.mixin']
 

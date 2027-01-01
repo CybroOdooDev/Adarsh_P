@@ -24,6 +24,7 @@ from odoo import api, fields, models
 class WmServiceZone(models.Model):
     """Geographic or operational zone used to automatically match collection points to routes."""
     _name = 'wm.service.zone'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Service Zone'
     _order = 'name'
 

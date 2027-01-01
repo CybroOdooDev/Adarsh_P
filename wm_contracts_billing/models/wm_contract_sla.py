@@ -25,6 +25,7 @@ from odoo.exceptions import ValidationError
 class WmSla(models.Model):
     """Reusable SLA tier (e.g. Standard, Premium) attachable to contracts with measurable commitments."""
     _name = 'wm.sla'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _inherit = ['mail.thread']
     _description = 'Service Level Agreement'
     _order = 'name'
@@ -40,7 +41,7 @@ class WmSla(models.Model):
     description = fields.Text()
     terms_and_conditions = fields.Html(string='Terms & Conditions', default='<p>Standard Terms &amp; Conditions</p>')
 
-    _name_uniq = models.Constraint('UNIQUE(name)', 'An SLA with this name already exists.')
+    _name_uniq = models.Constraint('UNIQUE(name, company_id)', 'An SLA with this name already exists for this company.')
 
     def action_open_send_email_wizard(self):
         """

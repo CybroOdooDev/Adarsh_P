@@ -114,6 +114,7 @@
         'views/wm_driver_change_history_views.xml',
         'views/wm_signature_views.xml',
         'views/wm_notification_log_views.xml',
+        'views/wm_collection_billing_views.xml',
         'views/menu_views.xml',
         'views/menuitems.xml',
         'views/inventory_menu.xml',

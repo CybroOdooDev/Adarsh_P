@@ -25,6 +25,7 @@ from odoo.exceptions import ValidationError
 class WasteMaterialSortConfig(models.Model):
     """Per-material sorting default: defines the recycling method and destination location for the sort wizard."""
     _name = 'wm.waste.material.sort.config'
+    company_id = fields.Many2one('res.company', string='Company', default=lambda self: self.env.company, index=True)
     _description = 'Waste Material Sort Configuration'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     _order = 'name desc, material_id'
@@ -71,7 +72,7 @@ class WasteMaterialSortConfig(models.Model):
     )
     notes = fields.Char(tracking=True)
 
-    _material_uniq = models.Constraint('UNIQUE(material_id)', 'A sort configuration already exists for this waste material.')
+    _material_uniq = models.Constraint('UNIQUE(material_id, company_id)', 'A sort configuration already exists for this waste material in this company.')
 
     @api.onchange('material_id')
     def _onchange_material_id(self):

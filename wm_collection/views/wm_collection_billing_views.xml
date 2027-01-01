@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wm_collection_order_form_billing_type" model="ir.ui.view">
+        <field name="name">wm.collection.order.form.billing.type</field>
+        <field name="model">wm.collection.order</field>
+        <field name="inherit_id" ref="wm_collection.view_wm_collection_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_vendor_bill"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="receipt_long"
+                        invisible="not vendor_bill_id">
+                    <div class="o_stat_info">
+                        <span class="o_stat_text">Supplier Bill</span>
+                    </div>
+                </button>
+            </xpath>
+            <xpath expr="//field[@name='partner_id']" position="after">
+                <field name="collection_billing_type" readonly="state in ('completed', 'signed', 'cancelled')"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

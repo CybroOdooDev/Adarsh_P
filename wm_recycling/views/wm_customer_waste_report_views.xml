@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_wm_customer_waste_report_list" model="ir.ui.view">
+        <field name="name">wm.customer.waste.report.list</field>
+        <field name="model">wm.customer.waste.report</field>
+        <field name="arch" type="xml">
+            <list string="Customer-Wise Consolidated Waste Report" create="false" edit="false" delete="false">
+                <field name="collection_date"/>
+                <field name="partner_id"/>
+                <field name="collection_point_id"/>
+                <field name="order_id"/>
+                <field name="category_id"/>
+                <field name="product_id"/>
+                <field name="collected_weight" sum="Total Collected (kg)"/>
+                <field name="treatment_method"/>
+                <field name="disposal_facility_id"/>
+                <field name="certificate_ref"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_wm_customer_waste_report_pivot" model="ir.ui.view">
+        <field name="name">wm.customer.waste.report.pivot</field>
+        <field name="model">wm.customer.waste.report</field>
+        <field name="arch" type="xml">
+            <pivot string="Customer-Wise Waste Analysis">
+                <field name="partner_id" type="row"/>
+                <field name="collection_point_id" type="row"/>
+                <field name="treatment_method" type="col"/>
+                <field name="collected_weight" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_wm_customer_waste_report_search" model="ir.ui.view">
+        <field name="name">wm.customer.waste.report.search</field>
+        <field name="model">wm.customer.waste.report</field>
+        <field name="arch" type="xml">
+            <search string="Search Customer Waste Report">
+                <field name="partner_id"/>
+                <field name="collection_point_id"/>
+                <field name="category_id"/>
+                <field name="product_id"/>
+                <field name="treatment_method"/>
+                <filter string="Collection Date" name="filter_date" date="collection_date"/>
+                <group>
+                    <filter string="Customer" name="group_partner" context="{'group_by': 'partner_id'}"/>
+                    <filter string="Site / Location" name="group_site" context="{'group_by': 'collection_point_id'}"/>
+                    <filter string="Waste Category" name="group_category" context="{'group_by': 'category_id'}"/>
+                    <filter string="Treatment Method" name="group_treatment" context="{'group_by': 'treatment_method'}"/>
+                    <filter string="Collection Date" name="group_date" context="{'group_by': 'collection_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="view_wm_customer_waste_report_graph" model="ir.ui.view">
+        <field name="name">wm.customer.waste.report.graph</field>
+        <field name="model">wm.customer.waste.report</field>
+        <field name="arch" type="xml">
+            <graph string="Customer-Wise Waste Analysis" type="bar">
+                <field name="partner_id"/>
+                <field name="treatment_method"/>
+                <field name="collected_weight" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_wm_customer_waste_report" model="ir.actions.act_window">
+        <field name="name">Customer-Wise Waste Report</field>
+        <field name="res_model">wm.customer.waste.report</field>
+        <field name="view_mode">list,pivot,graph</field>
+        <field name="context">{'search_default_group_partner': 1}</field>
+    </record>
+
+    <menuitem id="menu_wm_customer_waste_report"
+              name="Customer-Wise Waste Report"
+              parent="wm_base.menu_wm_reporting"
+              action="action_wm_customer_waste_report"
+              sequence="40"/>
+</odoo>

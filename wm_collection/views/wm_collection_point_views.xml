@@ -52,7 +52,8 @@
                             <field name="latitude"/>
                             <field name="longitude"/>
                             <field name="geo_pending" readonly="1" invisible="not geo_pending"/>
-                        </group>
+                                                    <field name="company_id" groups="base.group_multi_company"/>
+</group>
                         <group>
                             <span class="o_form_label o_td_label" name="address_name">
                                 <b>Address</b>
